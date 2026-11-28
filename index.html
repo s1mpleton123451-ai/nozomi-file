@@ -347,36 +347,8 @@ function tagDrips(){
 (document.fonts ? document.fonts.load('400 100px "Sedgwick Ave Display"') : Promise.resolve()).then(tagDrips);
 addEventListener('resize', () => { clearTimeout(window.__td); window.__td = setTimeout(tagDrips, 250); });
 
-/* --- распад имени --- */
-const name = $('#name');
-name.querySelectorAll('.w').forEach(w => { w.innerHTML = [...w.textContent].map(ch => `<span>${ch}</span>`).join(''); });
-const letters = [...name.querySelectorAll('.w span')];
-const seeds = letters.map(() => ({ x:(Math.random()-.5)*2, y:(Math.random()-.5)*2, r:(Math.random()-.5)*2 }));
-let px = -1e4, py = -1e4, drift = 0;
-function shatter() {
-  letters.forEach((el, i) => {
-    const b = el.getBoundingClientRect(), cx = b.left + b.width/2 - (el._tx||0), cy = b.top + b.height/2 - (el._ty||0);
-    const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), R = 170;
-    let f = d < R ? (1 - d/R) : 0;
-    const s = seeds[i];
-    const tx = (d ? dx/d : 0) * f * 30 + s.x * drift * 120;
-    const ty = (d ? dy/d : 0) * f * 30 + s.y * drift * 70;
-    el._tx = tx; el._ty = ty;
-    el.style.transform = `translate(${tx*.35}px,${ty*.35}px)`;
-    el.style.opacity = String(1 - drift*.75);
-    el.classList.toggle('hot', f > .55);
-  });
-}
-if (!reduce) {
-  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; shatter(); }, { passive:true });
-  name.addEventListener('pointerleave', () => { px = py = -1e4; shatter(); });
-  addEventListener('scroll', () => {
-    const h = name.getBoundingClientRect();
-    drift = Math.min(1, Math.max(0, -h.top / (h.height*1.6) + .05));
-    if (scrollY < 4) drift = 0;
-    shatter();
-  }, { passive:true });
-}
+let px = -1e4, py = -1e4;
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive:true });
 addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 10), { passive:true });
 
 /* --- волны: линии океана, слышат бит --- */
