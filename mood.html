@@ -307,12 +307,8 @@ body::after{opacity:.05!important}
 .leaks{opacity:.18!important}
 .flashbulb{display:none!important}
 .name{position:relative}
-.name span{transition:color 1.2s ease,transform 1.6s cubic-bezier(.5,0,.3,1)!important}
-.name:hover span{color:color-mix(in srgb,var(--ink) 45%,var(--paper))!important;text-shadow:none!important}
-.name:hover span:nth-child(odd){transform:translateY(.06em) rotate(-2.5deg)!important}
-.name:hover span:nth-child(even){transform:translateY(.1em) rotate(2deg)!important}
-.name:hover span:nth-child(3n){transform:translateY(.16em) rotate(-4deg)!important}
-@media (prefers-reduced-motion:reduce){.name span{transition:none!important}}
+/* дождь по стеклу */
+.name{filter:url(#rain)}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -743,6 +739,10 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 </script>
 
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rain" x="-4%" y="-12%" width="108%" height="130%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.05 0.011" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="9s" values="0.05 0.011;0.056 0.017;0.05 0.011" repeatCount="indefinite"/></feTurbulence>
+<feDisplacementMap id="rainmap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feGaussianBlur id="rainblur" in="d" stdDeviation="0"/></filter></svg>
 <div class="flashbulb" aria-hidden="true"></div><div class="grade" aria-hidden="true"></div><div class="leaks" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="vignette" aria-hidden="true"></div>
 <script>
@@ -757,5 +757,22 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 </script>
 
 
+
+<script>
+(() => {
+  /* дождь по стеклу: при наведении имя плывёт, как за мокрым окном, потом стекло «высыхает» */
+  const nm = document.getElementById('name'), map = document.getElementById('rainmap'), bl = document.getElementById('rainblur');
+  if (!nm || !map) return;
+  let cur = 0, target = 0, raf = 0;
+  const step = () => {
+    cur += (target - cur) * (target > cur ? .05 : .03);
+    map.setAttribute('scale', cur.toFixed(2)); bl.setAttribute('stdDeviation', (cur / 40).toFixed(2));
+    if (Math.abs(target - cur) > .05) raf = requestAnimationFrame(step); else { cur = target; map.setAttribute('scale', cur); raf = 0; }
+  };
+  const go = v => { target = v; if (!raf) raf = requestAnimationFrame(step); };
+  nm.addEventListener('pointerenter', () => go(26));
+  nm.addEventListener('pointerleave', () => go(0));
+})();
+</script>
 </body>
 </html>
