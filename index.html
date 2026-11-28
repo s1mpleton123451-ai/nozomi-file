@@ -349,7 +349,7 @@ function draw(now){
 requestAnimationFrame(draw);
 
 /* --- данные --- */
-Promise.all([fetch('beats.json').then(r=>r.json()), fetch('tracks.json').then(r=>r.json())]).then(([beats, tracks]) => {
+Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json())]).then(([beats, tracks]) => {
   const total = tracks.reduce((a,t)=>a+t.p,0);
   const top = [...tracks].sort((a,b)=>b.p-a.p)[0];
   $('#stats').innerHTML =
