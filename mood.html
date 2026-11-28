@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://nozomifile.ru/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Pixelify+Sans:wght@400;600&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: белый лист, чёрная тушь, кровь. Логотип-череп за всей страницей, подтёки с шапки и с логотипа; заставка с распадающимся именем, ниже биты, треки, связь. */
 :root{
@@ -246,6 +246,24 @@ body::after{content:"";position:fixed;inset:-40%;z-index:30;pointer-events:none;
 .btn.page{border-radius:0;font-family:var(--body);font-weight:400;font-size:15px;letter-spacing:.04em;border:1px solid var(--ink)}
 .btn.page[aria-current="page"]{background:var(--ink);color:var(--paper)}
 h2{font-weight:300}
+
+/* ===== низкое качество: пиксельный шрифт, растр, развёртка, курсор-лого ===== */
+:root{--body:"Pixelify Sans",Verdana,sans-serif;--mono:"Pixelify Sans",monospace;--cur:url(img/cur/dark.png);--cur-hot:url(img/cur/dark-hot.png)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cur:url(img/cur/light.png);--cur-hot:url(img/cur/light-hot.png)}}
+:root[data-theme="dark"]{--cur:url(img/cur/light.png);--cur-hot:url(img/cur/light-hot.png)}
+html,body{cursor:var(--cur) 17 17,auto}
+a,button,.tr,.beat,[role="button"],input[type="range"],label{cursor:var(--cur-hot) 17 17,pointer!important}
+body{font-size:15px;-webkit-font-smoothing:none;font-smooth:never}
+h2,.btn.page,.chip,.search,.top b,.top nav,.tr .t,.beat .k,.pt,.contact a.row{font-family:"Pixelify Sans",var(--body)!important;letter-spacing:.02em}
+h2{font-weight:600;filter:url(#px6)}
+.name{filter:url(#px10)}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv img.px{z-index:1;image-rendering:pixelated;image-rendering:crisp-edges;filter:none!important;opacity:.92;transition:opacity .25s steps(3)}
+:root[data-theme="dark"] .cv img.px{filter:invert(0) brightness(.8)!important}
+.cv img.real{filter:saturate(.9) contrast(1.05)!important}
+.tr:hover .cv img.px,.tr.on .cv img.px{opacity:0}
+.vignette{background:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px),radial-gradient(ellipse 80% 70% at 50% 45%,transparent 55%,rgba(10,14,8,.38) 100%),linear-gradient(rgba(120,140,95,.07),rgba(120,140,95,.07))}
+.top b .mk,.bgmark img{image-rendering:pixelated}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -658,7 +676,7 @@ function drawTracks(){
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
   $('#grid').innerHTML = t.map(x => {
-    const img = x.c ? `<img src="${x.c}" alt="" loading="lazy" decoding="async" width="240" height="240">` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
+    const img = x.c ? `<img class="px" src="${x.c.replace('covers/','covers_px/').replace('.webp','.png')}" alt="" loading="lazy" decoding="async" width="84" height="84"><img class="real" src="${x.c}" alt="" loading="lazy" decoding="async" width="240" height="240">` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
     return `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>
         <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
@@ -676,6 +694,10 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 </script>
 
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="px10" x="0" y="0"><feFlood x="5" y="5" height="1" width="1"/><feComposite width="10" height="10"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="5"/></filter>
+<filter id="px6" x="0" y="0"><feFlood x="3" y="3" height="1" width="1"/><feComposite width="6" height="6"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="3"/></filter>
+</svg>
 <div class="vignette" aria-hidden="true"></div>
 <script>
 (() => {
@@ -699,7 +721,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
     requestAnimationFrame(frame);
     if (!ready || document.hidden) return;
     const r = hero.getBoundingClientRect(); if (r.bottom < 0) return;
-    const cols = innerWidth < 600 ? 160 : 300, rows = Math.max(40, Math.round(cols * r.height / r.width));
+    const cols = innerWidth < 600 ? 120 : 210, rows = Math.max(40, Math.round(cols * r.height / r.width));
     if (off.width !== cols || off.height !== rows) { off.width = cv.width = cols; off.height = cv.height = rows; }
     const t = (now - t0) / 1000, flash = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flash')) || 0;
     /* медленное «дыхание» камеры */
@@ -724,7 +746,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
   }
   requestAnimationFrame(frame);
   /* когда играет композиция, фон становится её обложкой */
-  setInterval(() => { const on = document.querySelector('.tr.on img'); load(on ? on.getAttribute('src') : 'img/hero/h0.webp'); }, 600);
+  setInterval(() => { const on = document.querySelector('.tr.on img.real'); load(on ? on.getAttribute('src') : 'img/hero/h0.webp'); }, 600);
 })();
 </script>
 </body>
