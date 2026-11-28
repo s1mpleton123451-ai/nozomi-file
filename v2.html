@@ -36,10 +36,10 @@ a,button{color:inherit;font:inherit;cursor:inherit}
 
 /* имя: огромный контур, обрезан правым краем */
 .wall{position:fixed;top:0;right:0;bottom:0;width:min(46vw,620px);overflow:hidden;pointer-events:none;z-index:0}
-.giant{position:absolute;top:50%;right:-0.18em;transform:translateY(-50%) rotate(90deg);transform-origin:center;white-space:nowrap;
-  font-family:var(--display);font-weight:900;font-size:min(30vh,300px);line-height:.8;letter-spacing:-.04em;
+.giant{position:absolute;top:-.06em;right:-.14em;writing-mode:vertical-rl;white-space:nowrap;
+  font-family:var(--display);font-weight:900;font-size:clamp(120px,21vw,330px);line-height:.82;letter-spacing:-.04em;
   color:transparent;-webkit-text-stroke:2px var(--blood);text-transform:uppercase}
-.giant .fill{position:absolute;inset:0;color:var(--blood);-webkit-text-stroke:0;clip-path:inset(0 calc(100% - var(--lvl,0%)) 0 0)}
+.giant .fill{position:absolute;inset:0;color:var(--blood);-webkit-text-stroke:0;clip-path:inset(calc(100% - var(--lvl,0%)) 0 0 0)}
 
 .shake{will-change:transform}
 
@@ -254,8 +254,7 @@ function frame(now){
   else if (src === 'sc' && scPlaying) { const t = (now - t0) / 1000; low = Math.max(0, Math.sin(t * Math.PI * 2 * 1.15)) ** 8 * .9; }
   const rise = low - avg;
   avg += (low - avg) * .1;
-  window.__nf = { low, avg };
-  if (rise > .09 && low > .3 && now - lastKick > 160) { kick = 1; lastKick = now; }
+    if (rise > .09 && low > .3 && now - lastKick > 160) { kick = 1; lastKick = now; }
   kick *= .84;
   lvl += ((low > .05 ? low : 0) - lvl) * .15;
   if (!reduce) {
