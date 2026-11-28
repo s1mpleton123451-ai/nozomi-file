@@ -10,6 +10,10 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#fbfafa">
 <script>try{var t=localStorage.getItem('nf-theme');if(t)document.documentElement.dataset.theme=t;var q=new URLSearchParams(location.search).get('style');if(q==='brutal'||q==='clean')localStorage.setItem('nf-style',q);var st=localStorage.getItem('nf-style');if(st==='brutal')document.documentElement.dataset.style='brutal'}catch(e){}</script>
+<!-- Yandex.Metrika counter -->
+<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(114755635,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114755635" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:image" content="https://nozomifile.ru/img/og.jpg">
@@ -502,6 +506,7 @@ $('#beatList').addEventListener('click', e => {
 });
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4200); }
 function buy(i){
+  try { ym(114755635,'reachGoal','buy_beat'); } catch (e) {}
   const b = list[i], msg = `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за 1000 ₽.`;
   const done = ok => toast(ok ? 'Текст заявки скопирован. Вставь его в Telegram и отправь.' : 'Напиши в Telegram: ' + msg);
   try { navigator.clipboard.writeText(msg).then(() => done(true), () => done(false)); } catch (e) { done(false); }
