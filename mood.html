@@ -312,18 +312,7 @@ body::after{opacity:.05!important}
 .name:hover span:nth-child(odd){transform:translateY(.06em) rotate(-2.5deg)!important}
 .name:hover span:nth-child(even){transform:translateY(.1em) rotate(2deg)!important}
 .name:hover span:nth-child(3n){transform:translateY(.16em) rotate(-4deg)!important}
-/* тушь стекает из букв */
-.mascara{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.mascara i{position:absolute;top:var(--y);left:var(--x);width:var(--w);height:0;border-radius:0 0 3px 3px;background:linear-gradient(#0b0b0c,#2a1830);opacity:.85;transition:height var(--t) cubic-bezier(.4,0,.3,1) var(--dl),opacity .8s}
-.mascara i::after{content:"";position:absolute;left:50%;bottom:-3px;width:calc(var(--w) * 1.8);height:calc(var(--w) * 2.2);transform:translateX(-50%);border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:#1a0f1e}
-.name:hover .mascara i{height:var(--h)}
-:root[data-theme="dark"] .mascara i,:root[data-theme="dark"] .mascara i::after{background:#050405}
-/* статус как во вконтакте 2008 */
-.status{display:block;min-height:1.4em;margin-top:.3em;font:italic 400 clamp(14px,1.6vw,18px)/1.4 Verdana,Tahoma,sans-serif;letter-spacing:.02em;color:var(--muted);opacity:0;transition:opacity .8s}
-.name:hover + .status,.status.on{opacity:1}
-.status::after{content:"|";margin-left:1px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.name span,.mascara i{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.name span{transition:none!important}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -345,7 +334,6 @@ body::after{opacity:.05!important}
   <canvas id="sea" aria-hidden="true"></canvas><div class="fog" aria-hidden="true"></div>
   <div class="wrap">
     <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
-    <span class="status" id="status" aria-hidden="true"></span>
     <div class="cta pages">
       <a class="btn page" href="#tracks" data-page="tracks">композиции</a>
       <a class="btn page" href="#beats" data-page="beats">биты</a>
@@ -769,33 +757,5 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 </script>
 
 
-<script>
-(() => {
-  const nm = document.getElementById('name'), st = document.getElementById('status'); if (!nm || !st) return;
-  /* тушь: потёки из нижних краёв букв */
-  const box = document.createElement('div'); box.className = 'mascara'; nm.appendChild(box);
-  const build = () => {
-    box.innerHTML = ''; const base = nm.getBoundingClientRect();
-    nm.querySelectorAll('.w span').forEach((l, i) => {
-      if (i % 2) return;
-      const r = l.getBoundingClientRect(), w = Math.max(2, r.width * (.05 + Math.random() * .05));
-      const d = document.createElement('i');
-      d.style.cssText = `--x:${r.left - base.left + r.width * (.25 + Math.random() * .5)}px;--y:${r.bottom - base.top - r.height * .18}px;--w:${w}px;--h:${(30 + Math.random() * 110).toFixed(0)}px;--t:${(2.5 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 1.2).toFixed(1)}s`;
-      box.appendChild(d);
-    });
-  };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build); addEventListener('resize', build);
-  /* статус печатается по буквам */
-  const lines = ['...и никто не заметит', 'мне просто всё равно', 'ты всё равно не поймёшь', 'снова один. как всегда', 'не пиши мне больше', 'дождь за окном и в голове', 'улыбаюсь. но это не правда'];
-  let k = 0, timer = 0, on = false;
-  const type = () => {
-    const txt = lines[k++ % lines.length]; let i = 0; st.textContent = '';
-    clearInterval(timer);
-    timer = setInterval(() => { st.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(timer); timer = setTimeout(() => on && type(), 2200); } }, 70);
-  };
-  nm.addEventListener('pointerenter', () => { on = true; st.classList.add('on'); type(); });
-  nm.addEventListener('pointerleave', () => { on = false; clearInterval(timer); clearTimeout(timer); st.classList.remove('on'); });
-})();
-</script>
 </body>
 </html>
