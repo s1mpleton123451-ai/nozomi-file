@@ -331,7 +331,7 @@ function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.cli
 addEventListener('resize', size); size();
 const css = getComputedStyle(document.documentElement);
 let LINE, LAMP; const readColors = () => { const c = getComputedStyle(document.documentElement); LINE = c.getPropertyValue('--wave').trim(); LAMP = c.getPropertyValue('--blood').trim(); }; readColors();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drips(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -366,7 +366,7 @@ $('#theme').addEventListener('click', () => {
   const t = dark ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('nf-theme', t); } catch (e) {}
-  readColors(); drips();
+  readColors();
 });
 
 /* --- подтёки: тонкие, разной длины, с каплей на конце --- */
@@ -377,8 +377,8 @@ function drips(){
   const blood = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim();
   const dark = getComputedStyle(document.documentElement).getPropertyValue('--blood-2').trim();
   let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${blood}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>`;
-  out += `<rect x="0" y="0" width="${w}" height="1.5" fill="${blood}"/>`;
+  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blood)"/><stop offset="1" style="stop-color:var(--blood-2)"/></linearGradient></defs>`;
+  out += `<rect x="0" y="0" width="${w}" height="1.5" style="fill:var(--blood)"/>`;
   tips = [];
   for (let x = 18 + R()*40; x < w - 10; x += 46 + R()*150) {
     const big = R() < .28, ww = big ? 2.2 + R()*1.6 : .9 + R()*1.3;
