@@ -367,6 +367,7 @@ function draw(now){
   else if (analyser && !audio.paused) { analyser.getByteFrequencyData(freq); let s=0; for (let i=0;i<48;i++) s+=freq[i]; level += ((s/48/255) - level) * .25; } else level *= .95;
   if (src === 'beat' && analyser && !audio.paused) {
     let b = 0; for (let i = 1; i <= 3; i++) b += freq[i]; b /= 3*255;
+    window.__bass = b;
     if (b > .62 && b - bassSlow > .07 && now - lastHit > 130) { shakeK = Math.min(1, .55 + (b - .62) * 1.6); lastHit = now; }
     bassSlow += (b - bassSlow) * .08;
   } else if (src === 'sc' && scPlaying && wave && scDur) {
