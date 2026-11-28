@@ -699,7 +699,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
     requestAnimationFrame(frame);
     if (!ready || document.hidden) return;
     const r = hero.getBoundingClientRect(); if (r.bottom < 0) return;
-    const cols = innerWidth < 600 ? 120 : 200, rows = Math.max(40, Math.round(cols * r.height / r.width));
+    const cols = innerWidth < 600 ? 160 : 300, rows = Math.max(40, Math.round(cols * r.height / r.width));
     if (off.width !== cols || off.height !== rows) { off.width = cv.width = cols; off.height = cv.height = rows; }
     const t = (now - t0) / 1000, flash = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flash')) || 0;
     /* медленное «дыхание» камеры */
@@ -709,14 +709,14 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
     ox.drawImage(img, x, y, w, h);
     const d = ox.getImageData(0, 0, cols, rows), p = d.data;
     const cs = getComputedStyle(document.documentElement), lo = hex(cs.getPropertyValue('--paper')), hi = hex(cs.getPropertyValue('--paper-2'));
-    const dark = lo[0] < 100, A = dark ? lo : hex(cs.getPropertyValue('--line')), Bc = dark ? hex(cs.getPropertyValue('--line')) : lo;
+    const dark = lo[0] < 100, mu = hex(cs.getPropertyValue('--muted')), A = dark ? lo : mu, Bc = dark ? mu.map(v => Math.round(v * .8)) : lo;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const k = (j * cols + i) * 4;
       let l = (p[k] * .3 + p[k+1] * .59 + p[k+2] * .11) / 255;
-      l = (l - .5) * 1.35 + .5 + flash * .35;
+      l = (l - .48) * 1.7 + .5 + flash * .35;
       if (mx >= 0) { const dx = i / cols - mx, dy = (j / rows - my) * rows / cols; l += Math.max(0, .32 - Math.hypot(dx, dy) * 1.6); }
       /* слева темнее, чтобы читалось имя */
-      l *= .55 + .45 * Math.min(1, i / cols * 1.8);
+      l *= .72 + .28 * Math.min(1, i / cols * 1.8);
       const on = l > B[(j & 3) * 4 + (i & 3)];
       const c = on ? Bc : A; p[k] = c[0]; p[k+1] = c[1]; p[k+2] = c[2]; p[k+3] = 255;
     }
