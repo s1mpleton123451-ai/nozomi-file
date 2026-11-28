@@ -301,6 +301,23 @@ body::after{opacity:.05!important}
 .cv::after{display:none!important}
 .cv img.real{filter:grayscale(1) contrast(1.08)!important;transition:filter .35s}
 .tr:hover .cv img.real,.tr:focus-visible .cv img.real,.tr.on .cv img.real{filter:none!important}
+
+/* ===== без засветов на басе; эмо-2000 при наведении на имя ===== */
+.leaks{opacity:.18!important}
+.flashbulb{display:none!important}
+.name{position:relative}
+.name:hover span{color:transparent!important;
+  background:radial-gradient(circle at 20% 30%,#fff 0 1.2px,transparent 1.6px) 0 0/9px 9px,
+             radial-gradient(circle at 70% 60%,#ffd1ec 0 1px,transparent 1.5px) 0 0/13px 11px,
+             linear-gradient(115deg,#ff2d95 0%,#14090f 22%,#ff5fb2 40%,#14090f 58%,#ff2d95 76%,#14090f 100%) 0 0/260% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  animation:glitter .9s steps(6) infinite,sheen 3s linear infinite;
+  text-shadow:none!important;filter:drop-shadow(0 0 .06em rgba(255,45,149,.65))}
+@keyframes glitter{0%{background-position:0 0,0 0,0 0}100%{background-position:9px 9px,-13px 11px,0 0}}
+@keyframes sheen{from{background-size:9px 9px,13px 11px,260% 100%;background-position-x:0,0,0%}to{background-position-x:9px,-13px,260%}}
+.spark{position:absolute;pointer-events:none;color:#fff;font-size:var(--s,22px);line-height:1;text-shadow:0 0 6px #ff4fae,0 0 14px #ff2d95;animation:twinkle var(--d,.9s) ease-out forwards;z-index:3}
+@keyframes twinkle{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.1) rotate(25deg);opacity:1}100%{transform:scale(.2) rotate(70deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.name:hover span{animation:none}.spark{display:none}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -741,6 +758,24 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
   const tick = () => { const d = new Date(); st.textContent = `${p2(d.getDate())} ${p2(d.getMonth()+1)} '${String(d.getFullYear()).slice(2)}  ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   tick(); setInterval(tick, 20000);
   const pl = document.getElementById('player'); pl.after(st);
+})();
+</script>
+
+<script>
+(() => {
+  /* блёстки вокруг имени, пока на него наведён курсор */
+  const nm = document.getElementById('name'); if (!nm) return;
+  let t = 0; const glyphs = ['✦','✧','★','☆','✦','♡'];
+  const spawn = () => {
+    const r = nm.getBoundingClientRect(), el = document.createElement('span');
+    el.className = 'spark'; el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    el.style.left = (Math.random()*r.width) + 'px'; el.style.top = (Math.random()*r.height) + 'px';
+    el.style.setProperty('--s', (14 + Math.random()*26) + 'px'); el.style.setProperty('--d', (.6 + Math.random()*.7) + 's');
+    if (Math.random() < .3) el.style.color = '#ff7cc4';
+    nm.appendChild(el); setTimeout(() => el.remove(), 1400);
+  };
+  nm.addEventListener('pointerenter', () => { clearInterval(t); spawn(); t = setInterval(spawn, 110); });
+  nm.addEventListener('pointerleave', () => clearInterval(t));
 })();
 </script>
 </body>
