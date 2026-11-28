@@ -247,19 +247,20 @@ if (window.SC && SC.Widget) {
 
 /* удар: тряска страницы на бочке, имя наливается кровью */
 const stage = $('#stage'), giant = $('#giant');
-let lvl = 0, avg = 0, kick = 0, t0 = performance.now();
+let lvl = 0, avg = 0, kick = 0, lastKick = 0, t0 = performance.now();
 function frame(now){
   let low = 0;
   if (src === 'beat' && an && !audio.paused) { an.getByteFrequencyData(fr); for (let i = 1; i < 6; i++) low += fr[i]; low /= 5*255; }
   else if (src === 'sc' && scPlaying) { const t = (now - t0) / 1000; low = Math.max(0, Math.sin(t * Math.PI * 2 * 1.15)) ** 8 * .9; }
-  avg += (low - avg) * .05;
-  if (low > avg * 1.25 && low > .55) kick = 1;
-  kick *= .82;
-  lvl += ((low > .05 ? low : 0) - lvl) * .2;
+  const rise = low - avg;
+  avg = low;
+  if (rise > .06 && low > .35 && now - lastKick > 160) { kick = 1; lastKick = now; }
+  kick *= .84;
+  lvl += ((low > .05 ? low : 0) - lvl) * .15;
   if (!reduce) {
-    const k = kick * 7;
-    stage.style.transform = k > .3 ? `translate(${(Math.random()-.5)*k}px,${(Math.random()-.5)*k}px)` : '';
-    giant.style.setProperty('--lvl', Math.min(100, lvl * 130) + '%');
+    const k = kick * 9;
+    stage.style.transform = k > .4 ? `translate(${(Math.random()-.5)*k}px,${(Math.random()-.5)*k}px) skewX(${(Math.random()-.5)*k*.25}deg)` : '';
+    giant.style.setProperty('--lvl', Math.min(100, lvl * 55 + kick * 45) + '%');
   }
   requestAnimationFrame(frame);
 }
