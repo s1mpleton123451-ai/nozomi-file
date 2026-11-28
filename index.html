@@ -372,9 +372,12 @@ function draw(now){
   }
   env = e > env ? e : env * .86;
   const cone = env * env;
-  mark.style.transform = `translate(-50%,-46%) scale(${(1 + cone*.06 + (Math.random()-.5)*.006*cone).toFixed(4)})`;
-  if (headMark) headMark.style.transform = `scale(${(1 + cone*.18).toFixed(3)})`;
-  const tiny = cone > .55 ? `translate(${((Math.random()-.5)*1.4*cone).toFixed(2)}px,${((Math.random()-.5)*1.4*cone).toFixed(2)}px)` : '';
+  /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
+  const buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
+  mark.style.transform = `translate(calc(-50% + ${(j()*7*buzz).toFixed(2)}px), calc(-46% + ${(j()*7*buzz).toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*.8*buzz).toFixed(3)}deg)`;
+  if (headMark) headMark.style.transform = `translate(${(j()*1.5*buzz).toFixed(2)}px,${(j()*1.5*buzz).toFixed(2)}px) scale(${(1 + cone*.2).toFixed(3)})`;
+  /* сайт: совсем немного вместе с басом */
+  const tiny = buzz ? `translate(${(j()*2.2*buzz).toFixed(2)}px,${(j()*1.8*buzz).toFixed(2)}px)` : '';
   shakeEls.forEach(el => el.style.transform = tiny);
   veinFill.style.setProperty('--pulse', (1 + cone*1.5).toFixed(2));
   ctx.clearRect(0,0,W,H);
