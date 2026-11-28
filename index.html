@@ -9,6 +9,7 @@
 <meta property="og:description" content="Треки и биты «тихий океан»">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#fbfafa">
+<script>try{var t=localStorage.getItem('nf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:image" content="https://s1mpleton123451-ai.github.io/nozomi-file/img/og.jpg">
@@ -25,11 +26,18 @@
   --muted:#6f6467;      /* второстепенный текст */
   --blood:#a8061a;      /* кровь, единственный акцент */
   --blood-2:#6e000e;    /* запёкшаяся кровь */
+  --wave:#d9cfd0;       /* линии волн */
+  --mark-op:.07;        /* прозрачность фонового черепа */
+  --mark-filter:none;
   --display:"Unbounded","Arial Black",system-ui,sans-serif;
   --body:"Onest","Helvetica Neue",Arial,system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0d0a0b;--paper-2:#1a1416;--line:#2b2225;--ink:#ece6e6;--muted:#9a8d90;--blood:#c8102e;--blood-2:#7d0012;--wave:#2a2124;--mark-op:.09;--mark-filter:invert(1);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0d0a0b;--paper-2:#1a1416;--line:#2b2225;--ink:#ece6e6;--muted:#9a8d90;--blood:#c8102e;--blood-2:#7d0012;--wave:#2a2124;--mark-op:.09;--mark-filter:invert(1);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
@@ -60,6 +68,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lead{max-width:34ch;font-size:clamp(17px,2vw,20px);color:var(--ink);margin:0}
 .lead em{font-style:normal;color:var(--blood)}
 .stats{display:flex;flex-wrap:wrap;gap:10px 32px;font-family:var(--mono);font-size:14px;color:var(--muted)}
+.stat-link{text-decoration:none}.stat-link:hover strong{color:var(--blood)}
 .stats strong{display:block;font-family:var(--display);font-weight:300;font-size:28px;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px var(--body);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
@@ -158,13 +167,10 @@ footer{padding-block:32px 120px;color:var(--muted);font-size:13px}
 main,.hero,footer{position:relative;z-index:1}
 .bgmark{position:fixed;left:50%;top:50%;width:min(94vw,860px);max-width:100%;aspect-ratio:800/810;transform:translate(-50%,-46%);z-index:0;pointer-events:none}
 .bgmark img{position:absolute;inset:0;width:100%;height:100%}
-.bgmark .ink{opacity:.07}
+.bgmark .ink{opacity:var(--mark-op);filter:var(--mark-filter)}
+.top b .mk img:first-child{filter:var(--mark-filter)}
 .bgmark .drip{opacity:.55;animation:bleed 3.6s cubic-bezier(.55,0,.2,1) .3s both}
 @keyframes bleed{from{clip-path:inset(0 0 52% 0)}to{clip-path:inset(0 0 0 0)}}
-.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='34' viewBox='0 0 260 34'%3E%3Cpath fill='%23a8061a' d='M0 0h260v3c-6 0-9 1-10 4-1 4-1 9-4 9s-3-6-4-9c-2-3-8-4-14-4-9 0-12 1-13 5-1 5 0 17-4 17s-4-12-5-17c-1-4-5-5-12-5H98c-6 0-8 1-9 4-1 3 0 8-3 8s-3-5-4-8c-1-3-4-4-10-4H52c-7 0-9 1-10 6-1 7 0 20-5 20s-4-13-5-20c-1-5-4-6-10-6H0z'/%3E%3C/svg%3E") repeat-x;
-  transform-origin:top;animation:drip 2.4s cubic-bezier(.55,0,.2,1) both}
-@keyframes drip{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
 .top b{display:flex;align-items:center;gap:10px}
 .top b .mk{position:relative;width:26px;height:26px;flex:none}
 .top b .mk img{position:absolute;inset:0;width:100%;height:100%}
@@ -175,7 +181,15 @@ main,.hero,footer{position:relative;z-index:1}
 .label{color:var(--blood)}
 .beat:hover{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
 .cv{box-shadow:0 1px 0 var(--line)}
-@media (prefers-reduced-motion:reduce){.bgmark .drip,.top::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.bgmark .drip{animation:none}}
+#drips{position:absolute;left:0;top:100%;width:100%;height:110px;pointer-events:none;overflow:visible}
+#drips .d{transform-box:fill-box;transform-origin:50% 0;animation:grow var(--t) cubic-bezier(.6,0,.25,1) var(--dl) both}
+@keyframes grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
+.drop{position:fixed;width:5px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood);pointer-events:none;z-index:8}
+.theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.theme svg{width:15px;height:15px;fill:currentColor}
+.top .right{display:flex;align-items:center;gap:20px}
+@media (prefers-reduced-motion:reduce){#drips .d{animation:none}}
 </style>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -185,16 +199,18 @@ main,.hero,footer{position:relative;z-index:1}
 <header class="top" id="top">
   <div class="wrap">
     <b><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</b>
-    <nav><a href="#beats">биты</a><a href="#tracks">треки</a><a href="#contact">связь</a></nav>
+    <div class="right">
+      <nav><a href="#beats">биты</a><a href="#tracks">треки</a><a href="#contact">связь</a></nav>
+      <button class="theme" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
+    </div>
   </div>
+  <svg id="drips" aria-hidden="true"></svg>
 </header>
 
 <div class="hero">
   <canvas id="sea" aria-hidden="true"></canvas>
   <div class="wrap">
-    <span class="label">кстово · москва · рэп и биты</span>
     <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
-    <p class="lead">Пишу треки и биты сам, от звука до сведения. Биты выходят под именем <em>тихий океан</em>.</p>
     <div class="stats" id="stats"></div>
     <div class="cta">
       <a class="btn main" href="#beats" id="heroPlay">▶ слушать биты</a>
@@ -207,11 +223,6 @@ main,.hero,footer{position:relative;z-index:1}
 <section id="beats">
   <div class="wrap">
     <div class="head">
-      <div>
-        <span class="label">тихий океан type</span>
-        <h2>Биты</h2>
-        <p>Играют прямо здесь. Тональность и темп в названии каждого бита.</p>
-      </div>
       <div class="chips" role="group" aria-label="Фильтр битов">
         <button class="chip" data-mode="all" aria-pressed="true">все</button>
         <button class="chip" data-mode="major" aria-pressed="false">мажор</button>
@@ -247,7 +258,7 @@ main,.hero,footer{position:relative;z-index:1}
   <div class="wrap">
     <div class="head"><div><span class="label">связь и букинг</span><h2>Связь</h2></div></div>
     <div class="rows">
-      <a class="row" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener"><span>SoundCloud</span><span>nozomi-file ↗</span></a>
+      <a class="row" href="https://t.me/nozomifile" target="_blank" rel="noopener"><span>Telegram</span><span>@nozomifile ↗</span></a>
     </div>
   </div>
 </section>
@@ -319,7 +330,8 @@ let W=0, H=0, dpr=1, level=0, analyser=null, freq=null, t0=performance.now();
 function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
 addEventListener('resize', size); size();
 const css = getComputedStyle(document.documentElement);
-const LINE = '#d9cfd0', LAMP = css.getPropertyValue('--blood').trim();
+let LINE, LAMP; const readColors = () => { const c = getComputedStyle(document.documentElement); LINE = c.getPropertyValue('--wave').trim(); LAMP = c.getPropertyValue('--blood').trim(); }; readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drips(); });
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -348,15 +360,59 @@ function draw(now){
 }
 requestAnimationFrame(draw);
 
+/* --- тема --- */
+$('#theme').addEventListener('click', () => {
+  const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark');
+  const t = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('nf-theme', t); } catch (e) {}
+  readColors(); drips();
+});
+
+/* --- подтёки: тонкие, разной длины, с каплей на конце --- */
+const NS = 'http://www.w3.org/2000/svg';
+let tips = [];
+function drips(){
+  const svg = $('#drips'), w = svg.clientWidth || innerWidth;
+  const blood = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim();
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--blood-2').trim();
+  let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${blood}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>`;
+  out += `<rect x="0" y="0" width="${w}" height="1.5" fill="${blood}"/>`;
+  tips = [];
+  for (let x = 18 + R()*40; x < w - 10; x += 46 + R()*150) {
+    const big = R() < .28, ww = big ? 2.2 + R()*1.6 : .9 + R()*1.3;
+    const L = big ? 30 + R()*70 : 4 + R()*20, r = ww * (1.15 + R()*.35);
+    const neck = L - r*1.6;
+    const d = `M${x-ww*2.2},0 C${x-ww*1.1},2 ${x-ww*.9},${neck*.4} ${x-ww*.55},${neck} C${x-r*1.05},${L-r*.9} ${x-r},${L} ${x},${L+r*.15} C${x+r},${L} ${x+r*1.05},${L-r*.9} ${x+ww*.55},${neck} C${x+ww*.9},${neck*.4} ${x+ww*1.1},2 ${x+ww*2.2},0Z`;
+    const t = (2 + R()*5).toFixed(2), dl = (R()*1.8).toFixed(2);
+    out += `<path class="d" style="--t:${t}s;--dl:${dl}s" d="${d}" fill="url(#dg)"/>`;
+    if (big) tips.push({ x, y: L, delay: (+t + +dl) * 1000 });
+  }
+  svg.setAttribute('viewBox', `0 0 ${w} 110`); svg.setAttribute('width', w);
+  svg.innerHTML = out;
+}
+drips();
+let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(drips, 200); });
+if (!reduce) setInterval(() => {
+  if (!tips.length || document.hidden) return;
+  const tp = tips[Math.floor(Math.random()*tips.length)];
+  const top = $('#drips').getBoundingClientRect().top;
+  const el = document.createElement('div'); el.className = 'drop';
+  el.style.left = (tp.x - 2.5) + 'px'; el.style.top = (top + tp.y - 2) + 'px';
+  document.body.appendChild(el);
+  el.animate([{ transform: 'translateY(0) scaleY(1)', opacity: 1 }, { transform: 'translateY(46vh) scaleY(1.6)', opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.5,0,1,1)' }).onfinish = () => el.remove();
+}, 5200);
+
 /* --- данные --- */
 Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json())]).then(([beats, tracks]) => {
   const total = tracks.reduce((a,t)=>a+t.p,0);
   const top = [...tracks].sort((a,b)=>b.p-a.p)[0];
+  const rounded = Math.floor(total/1e4)*10;
   $('#stats').innerHTML =
-    `<span><strong>${fmt(total)}</strong>прослушиваний</span>` +
+    `<a class="stat-link" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener"><strong>${rounded}+ тыс.</strong>прослушиваний на SoundCloud, ноябрь 2026 ↗</a>` +
     `<span><strong>${tracks.length}</strong>${plural(tracks.length,'трек','трека','треков')}</span>` +
-    `<span><strong>${beats.length}</strong>${plural(beats.length,'бит','бита','битов')}</span>` +
-    `<span><strong>${fmt(top.p)}</strong>«${top.t.replace(/ feat\..*/,'')}»</span>`;
+    `<span><strong>${beats.length}</strong>${plural(beats.length,'бит','бита','битов')}</span>`;
   initBeats(beats); initTracks(tracks);
 });
 
@@ -491,7 +547,7 @@ function drawTracks(){
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>${x.rank?`<span class="rank">топ ${x.rank}</span>`:''}
         <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
       <div class="t">${esc(x.t)}</div>
-      <div class="m">${fmt(x.p)} · ${x.d.slice(0,4)}</div></div>`;
+      <div class="m">${x.d.slice(0,4)}</div></div>`;
   }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
 }
 $('#grid').addEventListener('click', e => { if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
