@@ -256,7 +256,11 @@ a,button,.tr,.beat,[role="button"],input[type="range"],label{cursor:var(--cur-ho
 /* цветокор: приподнятые тени, жёлто-зелёный каст, тёплые света */
 .grade{position:fixed;inset:0;z-index:27;pointer-events:none}
 .grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,214,150,.10),rgba(150,175,120,.12));mix-blend-mode:soft-light}
-.grade::after{content:"";position:absolute;inset:0;background:rgba(48,40,30,.10);mix-blend-mode:lighten}
+.grade::after{content:"";position:absolute;inset:0;background:rgba(48,40,30,.10);mix-blend-mode:lighten;opacity:0}
+:root[data-theme="dark"] .grade::after{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grade::after{opacity:1}}
+:root[data-theme="light"] .leaks{mix-blend-mode:soft-light}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .leaks{mix-blend-mode:soft-light}}
 /* засветы плёнки по краям: медленно плывут, вспыхивают на басе */
 .leaks{position:fixed;inset:0;z-index:28;pointer-events:none;mix-blend-mode:screen;opacity:calc(.55 + var(--flash,0) * .6)}
 .leaks i{position:absolute;border-radius:50%;filter:blur(60px)}
