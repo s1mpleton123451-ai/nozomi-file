@@ -332,7 +332,7 @@ body::after{opacity:.05!important}
   background:
     radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.05),transparent 60%),
     radial-gradient(90% 70% at 85% 90%,rgba(0,0,0,.18),transparent 60%),
-    repeating-linear-gradient(0deg,transparent 0 88px,rgba(0,0,0,.14) 88px 90px),
+    linear-gradient(180deg,transparent 57.6%,rgba(0,0,0,.35) 57.8%,rgba(0,0,0,.35) 58.2%,transparent 58.4%),
     linear-gradient(180deg,#77786f 0%,#6b6c63 58%,#4d5a4f 58.2%,#43503f 100%)}
 .wall::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -918,9 +918,13 @@ window.__quake = quake;
       const el = document.createElement('div');
       el.className = 'ins ' + it.c + (it.id === newId ? ' new' : '');
       el.textContent = it.t;
-      const size = 20 + rnd(it.id, 's') * 22 - Math.min(10, it.t.length / 5);
-      el.style.cssText = `left:${(2 + rnd(it.id,'x') * 70).toFixed(1)}%;top:${(4 + rnd(it.id,'y') * 86).toFixed(1)}%;font-size:${size.toFixed(0)}px;transform:rotate(${((rnd(it.id,'r') - .5) * 16).toFixed(1)}deg);opacity:${(1 - age * .72).toFixed(2)};z-index:${k}`;
+      const size = (box.clientWidth < 600 ? 22 : 30) + rnd(it.id, 's') * 24 - Math.min(12, it.t.length / 4);
+      el.style.cssText = `left:${(2 + rnd(it.id,'x') * Math.max(5, 92 - it.t.length * 1.6)).toFixed(1)}%;top:${(4 + rnd(it.id,'y') * 86).toFixed(1)}%;font-size:${size.toFixed(0)}px;transform:rotate(${((rnd(it.id,'r') - .5) * 16).toFixed(1)}deg);opacity:${(1 - age * .72).toFixed(2)};z-index:${k}`;
       box.appendChild(el);
+      /* не вылезать за край стены */
+      const over = el.offsetLeft + el.offsetWidth - box.clientWidth + 8;
+      if (over > 0) el.style.left = Math.max(4, el.offsetLeft - over) + 'px';
+      if (el.offsetWidth > box.clientWidth - 8) el.style.fontSize = (parseFloat(el.style.fontSize) * (box.clientWidth - 8) / el.offsetWidth).toFixed(0) + 'px';
     });
   }
   function load(){ fetch(API, { cache: 'no-store' }).then(r => r.json()).then(j => { items = j; draw(); }).catch(() => { $('#wallEmpty').textContent = 'стена сейчас недоступна'; }); }
