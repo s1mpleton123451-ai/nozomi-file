@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nozomi file</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<script>try{var t=localStorage.getItem('nf2-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;900&family=Golos+Text:wght@400;500&display=swap">
+<style>
+/* Пустота и удар. Белый/чёрный лист, одна кровь. Справа обрезанное имя-контур, слева узкая колонка со списком.
+   Агрессия: страница трясётся на бочке, имя наливается кровью, строки режет лезвие, прокрутка = струя крови. */
+:root{
+  --bg:#fff; --fg:#000; --dim:#8a8a8a; --hair:#e4e4e4; --blood:#c4001f; --mark-filter:none;
+  --display:"Unbounded","Arial Black",sans-serif; --body:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--dim:#6f6f6f;--hair:#1c1c1c;--blood:#e0002a;--mark-filter:invert(1);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--dim:#6f6f6f;--hair:#1c1c1c;--blood:#e0002a;--mark-filter:invert(1);color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;overflow-x:hidden;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 0v22M0 11h22' stroke='%23c4001f' stroke-width='2'/%3E%3C/svg%3E") 11 11,crosshair}
+a,button{color:inherit;font:inherit;cursor:inherit}
+:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+::selection{background:var(--blood);color:#fff}
+
+/* струя крови = прокрутка */
+.vein{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:0;width:6px;height:0;background:var(--blood);z-index:20;border-radius:0 0 3px 3px}
+.vein::after{content:"";position:absolute;left:50%;bottom:-7px;width:11px;height:13px;transform:translateX(-50%);background:var(--blood);border-radius:50% 50% 50% 50%/40% 40% 60% 60%}
+
+/* имя: огромный контур, обрезан правым краем */
+.wall{position:fixed;top:0;right:0;bottom:0;width:min(46vw,620px);overflow:hidden;pointer-events:none;z-index:0}
+.giant{position:absolute;top:50%;right:-0.18em;transform:translateY(-50%) rotate(90deg);transform-origin:center;white-space:nowrap;
+  font-family:var(--display);font-weight:900;font-size:min(30vh,300px);line-height:.8;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:2px var(--blood);text-transform:uppercase}
+.giant .fill{position:absolute;inset:0;color:var(--blood);-webkit-text-stroke:0;clip-path:inset(0 calc(100% - var(--lvl,0%)) 0 0)}
+
+.shake{will-change:transform}
+
+/* колонка */
+.col{position:relative;z-index:1;max-width:560px;padding-block:28px 140px;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:13px}
+.brand .mk{position:relative;width:28px;height:28px;flex:none}
+.brand .mk img{position:absolute;inset:0;width:100%;height:100%}
+.brand .mk img:first-child{filter:var(--mark-filter)}
+.brand:hover .mk{animation:twitch .25s steps(2) 3}
+@keyframes twitch{0%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px) skewX(8deg)}100%{transform:none}}
+.theme{background:none;border:0;padding:4px;font-size:13px;color:var(--dim)}
+.theme:hover{color:var(--blood)}
+
+.switch{display:flex;gap:22px;margin:22vh 0 34px}
+.switch button{background:none;border:0;padding:0;font-family:var(--display);font-weight:900;font-size:clamp(44px,9vw,84px);line-height:.9;letter-spacing:-.05em;color:var(--hair);transition:color .15s}
+.switch button[aria-pressed="true"]{color:var(--fg)}
+.switch button:hover{color:var(--blood)}
+
+/* строка, которую режет лезвие */
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px;align-items:baseline;padding:11px 0;border-top:1px solid var(--hair);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.row:last-child{border-bottom:1px solid var(--hair)}
+.row .n{min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.row .buy{background:none;border:0;padding:0;font-size:13px;color:var(--blood);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.row .buy:hover{text-decoration-thickness:3px}
+.cut{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cut i{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--blood);transform:scaleX(0);transform-origin:left}
+.row:hover .cut i{transform:scaleX(1);transition:transform .14s cubic-bezier(.7,0,.3,1)}
+.row:hover .n{clip-path:polygon(0 0,100% 0,100% 50%,0 50%);transform:translateX(0)}
+.row .n2{position:absolute;left:0;top:11px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 140px);clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);opacity:0}
+.row:hover .n2{opacity:1;transform:translate(6px,2px);transition:transform .14s .08s}
+.row.on .n,.row.on .n2{color:var(--blood)}
+.row.on .m::before{content:"● ";color:var(--blood)}
+
+.tg{display:inline-block;margin-top:56px;font-family:var(--display);font-weight:900;font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;text-decoration:none}
+.tg:hover{color:var(--blood)}
+.empty{color:var(--dim);padding:14px 0}
+.search{width:100%;margin-bottom:10px;background:none;border:0;border-bottom:1px solid var(--hair);padding:6px 0;color:var(--fg);font:15px var(--body)}
+.search::placeholder{color:var(--dim)}
+.search:focus{outline:none;border-bottom-color:var(--blood)}
+
+/* плеер: одна строка снизу */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--fg);display:flex;gap:16px;align-items:center;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(40px,env(safe-area-inset-left,0px));transform:translateY(110%);transition:transform .2s}
+.player.show{transform:none}
+.player button{background:none;border:0;padding:2px 4px;font-size:15px}
+.player button:hover{color:var(--blood)}
+.pt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.prog{position:absolute;left:0;top:-1px;height:3px;background:var(--blood);width:0}
+.ptime{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:max(40px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--blood);color:#fff;padding:8px 12px;font-size:14px;max-width:calc(100vw - 56px);opacity:0;transition:opacity .15s;pointer-events:none}
+.toast.show{opacity:1}
+#scw{position:fixed;width:1px;height:1px;left:-9999px;bottom:0;border:0}
+
+@media (max-width:720px){
+  .wall{width:38vw;opacity:.5}
+  .col{padding-left:max(28px,env(safe-area-inset-left,0px))}
+  .switch{margin-top:14vh}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row .m{display:none}
+  .player{padding-left:max(28px,env(safe-area-inset-left,0px))}
+}
+@media (hover:none){body{cursor:auto}}
+@media (prefers-reduced-motion:reduce){.brand:hover .mk{animation:none}.row:hover .n2{transition:none}}
+</style>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+</head>
+<body>
+<div class="vein" id="vein" aria-hidden="true"></div>
+<div class="wall" aria-hidden="true"><div class="giant" id="giant">nozomi file<span class="fill">nozomi file</span></div></div>
+
+<div class="shake" id="stage">
+<div class="col">
+  <div class="head">
+    <a class="brand" href="./"><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</a>
+    <button class="theme" id="theme">тема</button>
+  </div>
+
+  <div class="switch" role="group" aria-label="Раздел">
+    <button data-v="beats" aria-pressed="true">биты</button>
+    <button data-v="tracks" aria-pressed="false">треки</button>
+  </div>
+
+  <div id="beats"></div>
+  <div id="tracks" hidden><input class="search" id="q" type="search" placeholder="найти трек" aria-label="Найти трек"><div id="tlist"></div></div>
+
+  <a class="tg" href="https://t.me/nozomifile" target="_blank" rel="noopener">@nozomifile</a>
+</div>
+</div>
+
+<div class="player" id="player">
+  <span class="prog" id="prog"></span>
+  <button id="prev" aria-label="Предыдущий">⏮</button>
+  <button id="pp" aria-label="Пауза">❚❚</button>
+  <button id="next" aria-label="Следующий">⏭</button>
+  <div class="pt" id="ptitle"></div>
+  <div class="ptime" id="ptime">0:00</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="none"></audio>
+<iframe id="scw" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/nozomi-file&auto_play=false"></iframe>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss = s => !isFinite(s) ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const prettyKey = k => k.replace(/\s*(major|minor)/i, (m, x) => ' ' + (x.toLowerCase()==='major'?'мажор':'минор')).replace(/^([a-g])/i, c => c.toUpperCase()).replace('#','♯');
+
+/* тема */
+$('#theme').onclick = () => {
+  const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark'), t = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; try { localStorage.setItem('nf2-theme', t); } catch (e) {}
+};
+
+/* струя крови = прокрутка */
+function vein(){ const max = document.documentElement.scrollHeight - innerHeight; $('#vein').style.height = (max > 0 ? scrollY / max : 0) * (innerHeight - 14) + 'px'; }
+addEventListener('scroll', vein, { passive:true }); addEventListener('resize', vein);
+
+/* разделы */
+document.querySelectorAll('.switch button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.switch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#beats').hidden = b.dataset.v !== 'beats'; $('#tracks').hidden = b.dataset.v !== 'tracks'; vein();
+});
+
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4000); };
+
+/* данные */
+const audio = $('#audio');
+let beats = [], tracks = [], src = 'beat', cur = -1, scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [];
+Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json())]).then(([b, t]) => {
+  beats = b.map((x,i) => ({ ...x, i, title: prettyKey(x.k) }));
+  tracks = t.map((x,i) => ({ ...x, i })).sort((a,b) => b.d.localeCompare(a.d));
+  drawBeats(); drawTracks(); vein();
+});
+const row = (cls, i, name, meta, extra) => `<div class="row ${cls}" data-i="${i}" role="button" tabindex="0"><span class="n">${name}</span><span class="m">${meta}</span>${extra}<span class="n2" aria-hidden="true">${name}</span><span class="cut"><i></i></span></div>`;
+function drawBeats(){
+  $('#beats').innerHTML = beats.map(b => row('b' + (src==='beat'&&cur===b.i?' on':''), b.i, esc(b.title), `${b.bpm} bpm${b.w?' · с '+b.w:''}`, `<button class="buy" data-buy="${b.i}">1000 ₽</button>`)).join('');
+}
+let q = '';
+function drawTracks(){
+  const t = tracks.filter(x => !q || x.t.toLowerCase().includes(q)); tview = t.map(x => x.i);
+  $('#tlist').innerHTML = t.map(x => row('t' + (src==='sc'&&scCur===x.i?' on':''), x.i, esc(x.t), x.d.slice(0,4), `<a class="buy" href="${x.u}" target="_blank" rel="noopener">sc</a>`)).join('') || '<div class="empty">Ничего не нашлось.</div>';
+}
+$('#q').oninput = e => { q = e.target.value.trim().toLowerCase(); drawTracks(); vein(); };
+
+document.addEventListener('click', e => {
+  const buy = e.target.closest('[data-buy]');
+  if (buy) {
+    const b = beats[+buy.dataset.buy], msg = `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за 1000 ₽.`;
+    try { navigator.clipboard.writeText(msg).then(() => toast('Текст заявки скопирован. Вставь в Telegram.'), () => toast('Напиши в Telegram: ' + msg)); } catch (x) { toast('Напиши в Telegram: ' + msg); }
+    window.open('https://t.me/nozomifile', '_blank', 'noopener'); return;
+  }
+  if (e.target.closest('a')) return;
+  const r = e.target.closest('.row'); if (!r) return;
+  r.classList.contains('b') ? playBeat(+r.dataset.i) : playTrack(+r.dataset.i);
+});
+document.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
+
+/* звук + анализ бочки */
+let ac = null, an = null, fr = null;
+function graph(){ if (an) return; try { ac = new (window.AudioContext||window.webkitAudioContext)(); const s = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 512; fr = new Uint8Array(an.frequencyBinCount); s.connect(an); an.connect(ac.destination); } catch (e) {} }
+function playBeat(i){
+  if (src === 'sc' && scW) scW.pause();
+  src = 'beat'; graph(); if (ac && ac.state === 'suspended') ac.resume();
+  const b = beats[i]; $('#ptitle').textContent = `${b.title} · ${b.bpm} bpm · 1000 ₽`; $('#player').classList.add('show');
+  if (i === cur) { audio.paused ? audio.play() : audio.pause(); return; }
+  cur = i; audio.src = b.f; audio.play();
+}
+function playTrack(i){
+  const x = tracks.find(t => t.i === i); if (!x) return;
+  if (!scW) { window.open(x.u, '_blank', 'noopener'); return; }
+  audio.pause(); src = 'sc';
+  if (i === scCur) { scW.toggle(); return; }
+  scCur = i; scDur = 0; $('#ptitle').textContent = x.t; $('#player').classList.add('show');
+  scW.load(x.u, { auto_play:true, visual:false, show_artwork:false, callback: () => { scW.play(); scW.getDuration(d => scDur = d); } });
+  sync();
+}
+function step(d){
+  if (src === 'sc') { if (!tview.length) return; let k = tview.indexOf(scCur); k = (k + d + tview.length) % tview.length; playTrack(tview[k]); return; }
+  let k = beats.findIndex(b => b.i === cur); k = (k + d + beats.length) % beats.length; playBeat(beats[k].i);
+}
+$('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+$('#pp').onclick = () => src === 'sc' ? scW && scW.toggle() : cur >= 0 && playBeat(cur);
+function sync(){
+  const on = src === 'sc' ? scPlaying : !audio.paused;
+  $('#pp').textContent = on ? '❚❚' : '▶'; $('#pp').setAttribute('aria-label', on ? 'Пауза' : 'Играть');
+  document.querySelectorAll('.row.b').forEach(r => r.classList.toggle('on', src === 'beat' && +r.dataset.i === cur));
+  document.querySelectorAll('.row.t').forEach(r => r.classList.toggle('on', src === 'sc' && +r.dataset.i === scCur));
+}
+audio.onplay = sync; audio.onpause = sync; audio.onended = () => step(1);
+audio.ontimeupdate = () => { if (src !== 'beat') return; $('#prog').style.width = (audio.duration ? audio.currentTime/audio.duration*100 : 0) + '%'; $('#ptime').textContent = mmss(audio.currentTime); };
+addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|A/.test(document.activeElement.tagName) && !(document.activeElement.closest && document.activeElement.closest('.row'))) { e.preventDefault(); $('#pp').click(); } });
+
+if (window.SC && SC.Widget) {
+  scW = SC.Widget($('#scw')); const E = SC.Widget.Events;
+  scW.bind(E.PLAY, () => { scPlaying = true; sync(); scW.getDuration(d => scDur = d); });
+  scW.bind(E.PAUSE, () => { scPlaying = false; sync(); });
+  scW.bind(E.FINISH, () => { scPlaying = false; step(1); });
+  scW.bind(E.PLAY_PROGRESS, e => { if (src !== 'sc') return; $('#prog').style.width = (e.relativePosition*100) + '%'; $('#ptime').textContent = mmss(e.currentPosition/1000); });
+}
+
+/* удар: тряска страницы на бочке, имя наливается кровью */
+const stage = $('#stage'), giant = $('#giant');
+let lvl = 0, avg = 0, kick = 0, t0 = performance.now();
+function frame(now){
+  let low = 0;
+  if (src === 'beat' && an && !audio.paused) { an.getByteFrequencyData(fr); for (let i = 1; i < 6; i++) low += fr[i]; low /= 5*255; }
+  else if (src === 'sc' && scPlaying) { const t = (now - t0) / 1000; low = Math.max(0, Math.sin(t * Math.PI * 2 * 1.15)) ** 8 * .9; }
+  avg += (low - avg) * .05;
+  if (low > avg * 1.25 && low > .55) kick = 1;
+  kick *= .82;
+  lvl += ((low > .05 ? low : 0) - lvl) * .2;
+  if (!reduce) {
+    const k = kick * 7;
+    stage.style.transform = k > .3 ? `translate(${(Math.random()-.5)*k}px,${(Math.random()-.5)*k}px)` : '';
+    giant.style.setProperty('--lvl', Math.min(100, lvl * 130) + '%');
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
