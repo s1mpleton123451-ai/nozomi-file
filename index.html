@@ -4,250 +4,279 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>nozomi file</title>
-<meta name="description" content="nozomi file: биты по 1000 ₽ и треки. Слушать онлайн.">
+<meta name="description" content="nozomi file: треки и биты «тихий океан». Слушать онлайн.">
 <meta property="og:title" content="nozomi file">
-<meta property="og:description" content="Биты по 1000 ₽ и треки">
+<meta property="og:description" content="Треки и биты «тихий океан»">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://s1mpleton123451-ai.github.io/nozomi-file/img/og.jpg">
-<meta name="theme-color" content="#ededea">
+<meta name="theme-color" content="#fbfafa">
 <script>try{var t=localStorage.getItem('nf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:image" content="https://s1mpleton123451-ai.github.io/nozomi-file/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Neucha&family=Golos+Text:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Концепция: подвал. Объявления на стене подъезда с отрывными полосками (биты) и ксерокопия контактного листа (треки).
-   Один смелый приём: отрывные полоски. Всё остальное тихое: тонер, бумага, кровь. */
+/* Layout: белый лист, чёрная тушь, кровь. Логотип-череп за всей страницей, подтёки с шапки и с логотипа; заставка с распадающимся именем, ниже биты, треки, связь. */
 :root{
-  --wall:#e6e5e1;       /* стена подъезда */
-  --sheet:#fbfbf8;      /* бумага объявления */
-  --toner:#000;         /* тонер ксерокса */
-  --muted:#5a5853;      /* выцветший тонер */
-  --line:#bdbab3;       /* края, перфорация */
-  --blood:#b0001e;      /* кровь */
-  --blood-2:#6a0010;    /* запёкшаяся */
-  --tape:rgba(214,205,178,.78);
-  --grain-op:.16;
-  --mark-op:.075;
+  --paper:#fbfafa;      /* белый лист */
+  --paper-2:#f1eded;    /* подложка обложек */
+  --line:#e2dada;       /* разделители */
+  --ink:#141012;        /* тушь */
+  --muted:#6f6467;      /* второстепенный текст */
+  --blood:#a8061a;      /* кровь, единственный акцент */
+  --blood-2:#6e000e;    /* запёкшаяся кровь */
+  --wave:#d9cfd0;       /* линии волн */
+  --mark-op:.07;        /* прозрачность фонового черепа */
   --mark-filter:none;
-  --cover:grayscale(1) contrast(1.45) brightness(1.06);
-  --display:"Oswald","Arial Narrow",Impact,sans-serif;
-  --hand:"Neucha","Comic Sans MS",cursive;
-  --body:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --wall:#151413;--sheet:#201e1d;--toner:#ebe7e2;--muted:#9b958e;--line:#3a3634;--blood:#d0142f;--blood-2:#7d0012;
-  --tape:rgba(160,150,120,.34);--grain-op:.22;--mark-op:.1;--mark-filter:invert(1);--cover:grayscale(1) contrast(1.35) brightness(.82);color-scheme:dark}}
+  --paper:#0d0a0b;--paper-2:#1a1416;--line:#2b2225;--ink:#ece6e6;--muted:#9a8d90;--blood:#c8102e;--blood-2:#7d0012;--wave:#2a2124;--mark-op:.09;--mark-filter:invert(1);color-scheme:dark}}
 :root[data-theme="dark"]{
-  --wall:#151413;--sheet:#201e1d;--toner:#ebe7e2;--muted:#9b958e;--line:#3a3634;--blood:#d0142f;--blood-2:#7d0012;
-  --tape:rgba(160,150,120,.34);--grain-op:.22;--mark-op:.1;--mark-filter:invert(1);--cover:grayscale(1) contrast(1.35) brightness(.82);color-scheme:dark}
-
+  --paper:#0d0a0b;--paper-2:#1a1416;--line:#2b2225;--ink:#ece6e6;--muted:#9a8d90;--blood:#c8102e;--blood-2:#7d0012;--wave:#2a2124;--mark-op:.09;--mark-filter:invert(1);color-scheme:dark}
 *{box-sizing:border-box}
-html{padding-top:env(safe-area-inset-top,0px)}
+html{scroll-behavior:smooth;padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
 [hidden]{display:none!important}
-body{margin:0;background:var(--wall);color:var(--toner);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:96px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--blood);outline-offset:3px}
-::selection{background:var(--blood);color:#fff}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-
-/* зерно ксерокса поверх всего */
-body::after{content:"";position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:var(--grain-op);mix-blend-mode:multiply;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain .9s steps(3) infinite}
-:root[data-theme="dark"] body::after{mix-blend-mode:screen}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::after{mix-blend-mode:screen}}
-@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:12;background:var(--wall)}
-
-/* фоновый череп */
-.bgmark{position:fixed;left:62%;top:54%;width:min(90vw,820px);aspect-ratio:800/810;transform:translate(-50%,-50%) rotate(-6deg);z-index:0;pointer-events:none}
-.bgmark img{position:absolute;inset:0;width:100%;height:100%}
-.bgmark .ink{opacity:var(--mark-op);filter:var(--mark-filter)}
-.bgmark .drip{opacity:.45}
+:focus-visible{outline:2px solid var(--blood);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* шапка */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--wall)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.01em}
-.brand .mk{position:relative;width:30px;height:30px;flex:none}
-.brand .mk img{position:absolute;inset:0;width:100%;height:100%}
-.brand .mk img:first-child{filter:var(--mark-filter)}
-.tabs{display:flex;gap:4px;align-items:center}
-.tab{font-family:var(--display);font-weight:600;font-size:17px;text-decoration:none;padding:4px 12px;border-radius:2px}
-.tab[aria-current="page"]{background:var(--toner);color:var(--wall)}
-.theme{width:34px;height:34px;margin-left:8px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer}
-.theme svg{width:15px;height:15px;fill:currentColor}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.top b{font-family:var(--display);font-weight:300;font-size:14px;letter-spacing:.04em}
+.top nav{display:flex;gap:20px;font-size:14px;color:var(--muted)}
+.top nav a{text-decoration:none}.top nav a:hover{color:var(--ink)}
+
+/* заставка */
+.hero{position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:clamp(64px,12vw,140px) clamp(56px,9vw,110px);display:grid;gap:28px}
+.name{font-family:var(--display);font-weight:700;font-size:clamp(52px,13vw,168px);line-height:.92;letter-spacing:-.045em;margin:0;user-select:none;cursor:default}
+.name .w{display:block;white-space:nowrap}
+.name span{display:inline-block;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,color .4s;will-change:transform}
+.name span.hot{color:var(--blood)}
+.lead{max-width:34ch;font-size:clamp(17px,2vw,20px);color:var(--ink);margin:0}
+.lead em{font-style:normal;color:var(--blood)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 32px;font-family:var(--mono);font-size:14px;color:var(--muted)}
+.stat-link{text-decoration:none}.stat-link:hover strong{color:var(--blood)}
+.stats strong{display:block;font-family:var(--display);font-weight:300;font-size:28px;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px var(--body);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:var(--blood);border-color:var(--blood);color:var(--paper)}
+.btn.main{color:#fff}.btn.main:hover{background:var(--blood-2);border-color:var(--blood-2)}
+
+section{padding-block:clamp(64px,9vw,112px)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:32px}
+h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,52px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.head p{margin:8px 0 0;color:var(--muted);max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 14px;font:500 13px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+
+/* биты */
+.beats{border-top:1px solid var(--line)}
+.beat{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);position:relative;cursor:pointer}
+.beat:hover{background:color-mix(in srgb,var(--paper-2) 70%,transparent)}
+.play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.beat:hover .play,.beat.on .play{border-color:var(--blood);color:var(--blood)}
+.play svg{width:14px;height:14px;fill:currentColor}
+.bt{min-width:0}
+.bt .k{font-family:var(--display);font-weight:300;font-size:20px;letter-spacing:-.01em}
+.bt .s{font-size:13px;color:var(--muted)}
+.bpm{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.bpm b{color:var(--ink);font-weight:500;font-size:18px}
+.dur{font-family:var(--mono);font-size:13px;color:var(--muted);width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.beat .bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--blood);width:0}
+.beat.on .k{color:var(--blood)}
+
+/* треки */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:8px 16px;font:14px var(--body);width:220px;max-width:100%}
+.search::placeholder{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:28px 20px}
+.tr{text-decoration:none;display:grid;gap:10px;min-width:0}
+.cv{position:relative;aspect-ratio:1;max-width:100%;overflow:hidden;background:var(--paper-2);border-radius:2px}
+.cv i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cv i:nth-child(1){clip-path:inset(0 0 66.6% 0)}
+.cv i:nth-child(2){clip-path:inset(33.3% 0 33.3% 0)}
+.cv i:nth-child(3){clip-path:inset(66.6% 0 0 0)}
+.tr:hover .cv i:nth-child(1),.tr:focus-visible .cv i:nth-child(1){transform:translateX(-7%)}
+.tr:hover .cv i:nth-child(2),.tr:focus-visible .cv i:nth-child(2){transform:translateX(5%)}
+.tr:hover .cv i:nth-child(3),.tr:focus-visible .cv i:nth-child(3){transform:translateX(-3%)}
+.cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:200;font-size:44px;color:var(--muted);background:linear-gradient(160deg,var(--paper-2),var(--line))}
+.cv .rank{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:11px;background:var(--blood);color:#fff;padding:2px 6px;border-radius:2px}
+.tr .t{font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr .m{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-4px}
+.tr:hover .t{color:var(--blood)}
+.empty{color:var(--muted);padding:24px 0}
+
+/* связь */
+.contact{border-top:1px solid var(--line)}
+.contact .rows{display:grid;gap:0;border-top:1px solid var(--line);max-width:720px}
+.contact a.row{display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;font-family:var(--display);font-weight:300;font-size:clamp(20px,3vw,28px)}
+.contact a.row span:last-child{font-family:var(--mono);font-size:14px;color:var(--muted);align-self:center}
+.contact a.row:hover{color:var(--blood)}
+footer{padding-block:32px 120px;color:var(--muted);font-size:13px}
+
+/* плеер */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--paper-2) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.player.show{transform:none}
+.player .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:12px}
+.pc{display:flex;gap:6px}
+.pc button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pc button#pp{border-color:var(--blood);color:var(--blood)}
+.pc svg{width:13px;height:13px;fill:currentColor}
+.pinfo{min-width:0;display:grid;gap:6px}
+.pinfo .pt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{width:100%;accent-color:var(--blood);height:4px}
+.ptime{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@media (max-width:560px){
+  .top nav{gap:14px;font-size:13px}
+  .beat{grid-template-columns:40px minmax(0,1fr) auto auto;gap:12px}
+  .dur{display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .search{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .name span,.cv i,.player{transition:none}
+}
+.tr{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.tr .ext{position:absolute;right:8px;top:8px;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 75%,transparent);color:var(--ink);text-decoration:none;font-size:14px;opacity:0;transition:opacity .2s}
+.tr:hover .ext,.tr .ext:focus-visible{opacity:1}
+.cv .pl{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--paper) 35%,transparent)}
+.cv .pl svg{width:34px;height:34px;fill:var(--blood)}
+.tr:hover .cv .pl,.tr.on .cv .pl{opacity:1}
+.tr.on .t{color:var(--blood)}
+#scw{position:fixed;width:1px;height:1px;left:-9999px;bottom:0;border:0}
+@media (hover:none){.tr .ext{opacity:1}}
+
+::selection{background:var(--blood);color:#fff}
+main,.hero,footer{position:relative;z-index:1}
+.bgmark{position:fixed;left:50%;top:50%;width:min(94vw,860px);max-width:100%;aspect-ratio:800/810;transform:translate(-50%,-46%);z-index:0;pointer-events:none}
+.bgmark img{position:absolute;inset:0;width:100%;height:100%}
+.bgmark .ink{opacity:var(--mark-op);filter:var(--mark-filter)}
+.top b .mk img:first-child{filter:var(--mark-filter)}
+.bgmark .drip{opacity:.55;animation:bleed 3.6s cubic-bezier(.55,0,.2,1) .3s both}
+@keyframes bleed{from{clip-path:inset(0 0 52% 0)}to{clip-path:inset(0 0 0 0)}}
+.top b{display:flex;align-items:center;gap:10px}
+.top b .mk{position:relative;width:26px;height:26px;flex:none}
+.top b .mk img{position:absolute;inset:0;width:100%;height:100%}
+.top{background:color-mix(in srgb,var(--paper) 90%,transparent)}
+.name .w:last-child span{color:var(--blood)}
+.name span.hot{color:var(--blood)!important;text-shadow:0 .06em 0 var(--blood-2)}
+.lead em{color:var(--blood);font-weight:500}
+.label{color:var(--blood)}
+.beat:hover{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
+.cv{box-shadow:0 1px 0 var(--line)}
+@media (prefers-reduced-motion:reduce){.bgmark .drip{animation:none}}
 #drips{position:absolute;left:0;top:100%;width:100%;height:110px;pointer-events:none;overflow:visible}
 #drips .d{transform-box:fill-box;transform-origin:50% 0;animation:grow var(--t) cubic-bezier(.6,0,.25,1) var(--dl) both}
 @keyframes grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
-.drop{position:fixed;width:5px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood);pointer-events:none;z-index:10}
+.drop{position:fixed;width:5px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood);pointer-events:none;z-index:8}
+.theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.theme svg{width:15px;height:15px;fill:currentColor}
+.top .right{display:flex;align-items:center;gap:20px}
+@media (prefers-reduced-motion:reduce){#drips .d{animation:none}}
 
-/* заставка: имя на ксероксе с красным сдвигом печати */
-main{position:relative;z-index:1}
-.hero{padding-block:clamp(48px,8vw,96px) clamp(24px,4vw,40px)}
-.name{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(64px,17vw,232px);line-height:.88;letter-spacing:-.035em;text-transform:lowercase;user-select:none;position:relative;
-  text-shadow:.035em .02em 0 var(--blood)}
-.name .w{display:block;white-space:nowrap}
-.name .w:last-child{padding-left:.9em}
-.name span{display:inline-block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.name span.hot{color:var(--blood);text-shadow:none}
-
-/* переключатель разделов внутри страницы */
-.switch{scroll-margin-top:84px;display:flex;gap:clamp(16px,4vw,48px);align-items:baseline;border-bottom:3px solid var(--toner);padding-bottom:6px;margin-bottom:clamp(28px,4vw,44px)}
-.switch a{font-family:var(--display);font-weight:700;font-size:clamp(34px,6vw,64px);line-height:1;text-decoration:none;color:var(--muted)}
-.switch a[aria-current="page"]{color:var(--toner)}
-.switch a sup{font-family:var(--hand);font-weight:400;font-size:.36em;color:var(--blood);margin-left:4px;vertical-align:super}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-12px 0 28px}
-.chip{border:1px solid var(--toner);background:transparent;border-radius:2px;padding:6px 12px;font-family:var(--display);font-size:15px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--toner);color:var(--wall)}
-.search{background:transparent;border:0;border-bottom:1px solid var(--toner);color:var(--toner);padding:6px 2px;font:16px var(--hand);width:200px;max-width:100%}
-.search::placeholder{color:var(--muted)}
-
-/* биты: объявления с отрывными полосками */
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:40px 28px;align-items:start}
-.ad{position:relative;background:var(--sheet);padding:26px 18px 0;box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.35);transform:rotate(var(--r,0deg));min-width:0}
-.ad::before{content:"";position:absolute;left:50%;top:-10px;width:78px;height:22px;background:var(--tape);transform:translateX(-50%) rotate(var(--tr,-3deg))}
-.ad .k{font-family:var(--display);font-weight:700;font-size:40px;line-height:.95;letter-spacing:-.02em}
-.ad .bpm{font-family:var(--hand);font-size:20px;color:var(--muted);margin-top:4px}
-.ad .with{font-family:var(--hand);font-size:17px;color:var(--blood)}
-.ad .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
-.ad .price{font-family:var(--hand);font-size:30px;line-height:1;color:var(--blood);transform:rotate(-4deg)}
-.listen{display:flex;align-items:center;gap:8px;border:2px solid var(--toner);background:transparent;border-radius:999px;padding:6px 14px 6px 10px;font-family:var(--display);font-weight:600;font-size:15px;cursor:pointer}
-.listen svg{width:12px;height:12px;fill:currentColor}
-.ad.on .listen{background:var(--blood);border-color:var(--blood);color:#fff}
-.ad .bar{height:3px;background:var(--line);margin-top:14px;position:relative}
-.ad .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blood)}
-.strips{display:flex;margin:16px -18px 0;border-top:1px dashed var(--line)}
-.strip{flex:1;min-width:0;height:104px;border:0;border-right:1px dashed var(--line);background:var(--sheet);cursor:pointer;padding:6px 0;display:flex;align-items:center;justify-content:center;transform-origin:50% 0;transition:transform .15s}
-.strip:last-child{border-right:0}
-.strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--hand);font-size:15px;line-height:1;white-space:nowrap}
-.strip:hover{transform:rotate(2deg) translateY(2px)}
-.strip.torn{visibility:hidden}
-.flying{position:fixed;z-index:40;pointer-events:none;background:var(--sheet);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center}
-.flying span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--hand);font-size:15px;white-space:nowrap}
-.note{font-family:var(--hand);font-size:18px;color:var(--muted);margin:36px 0 0;max-width:46ch}
-
-/* треки: контактный лист ксерокса */
-.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px;background:var(--sheet);padding:20px;box-shadow:0 10px 18px -14px rgba(0,0,0,.4)}
-.tr{position:relative;cursor:pointer;min-width:0;display:grid;gap:6px}
-.cv{position:relative;aspect-ratio:1;max-width:100%;background:var(--wall);overflow:hidden}
-.cv img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--cover);transition:filter .25s}
-.tr:hover .cv img,.tr.on .cv img{filter:none}
-.tr.on .cv::after{content:"";position:absolute;inset:0;background:var(--blood);mix-blend-mode:multiply;opacity:.55}
-.cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:48px;color:var(--muted)}
-.cv .pl{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--toner);color:var(--wall);display:grid;place-items:center;opacity:0;transition:opacity .15s;z-index:2}
-.cv .pl svg{width:12px;height:12px;fill:currentColor}
-.tr:hover .pl,.tr.on .pl,.tr:focus-visible .pl{opacity:1}
-.circle{position:absolute;inset:-10px -8px;pointer-events:none;z-index:3;overflow:visible}
-.circle path{fill:none;stroke:var(--blood);stroke-width:3;stroke-linecap:round}
-.tr .t{font-family:var(--display);font-weight:400;font-size:15px;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tr .y{font-family:var(--hand);font-size:15px;color:var(--muted)}
-.tr .ext{position:absolute;right:6px;top:6px;z-index:4;font-family:var(--display);font-size:12px;background:var(--sheet);text-decoration:none;padding:2px 6px;opacity:0}
-.tr:hover .ext,.tr .ext:focus-visible{opacity:1}
-@media (hover:none){.tr .ext,.cv .pl{opacity:1}}
-.empty{font-family:var(--hand);font-size:20px;color:var(--muted);padding:20px 0}
-
-/* связь */
-.contact{padding-block:72px 24px}
-.contact a{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,84px);line-height:1;text-decoration:none;display:inline-block;letter-spacing:-.02em}
-.contact a:hover{color:var(--blood)}
-.contact p{font-family:var(--hand);font-size:20px;color:var(--muted);margin:0 0 6px}
-
-/* плеер: полоса перфорированной бумаги */
-.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sheet);border-top:2px dashed var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.player.show{transform:none}
-.player .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:10px}
-.pc{display:flex;gap:6px}
-.pc button{width:36px;height:36px;border-radius:50%;border:2px solid var(--toner);background:transparent;display:grid;place-items:center;cursor:pointer}
-.pc button#pp{background:var(--blood);border-color:var(--blood);color:#fff}
-.pc svg{width:12px;height:12px;fill:currentColor}
-.pinfo{min-width:0;display:grid;gap:4px}
-.pt{font-family:var(--display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seek{width:100%;accent-color:var(--blood);height:4px}
-.ptime{font-family:var(--hand);font-size:17px;color:var(--muted);white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:41;background:var(--toner);color:var(--wall);font-family:var(--hand);font-size:18px;padding:10px 16px;opacity:0;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.buy{border:1px solid var(--blood);background:transparent;color:var(--blood);border-radius:999px;padding:7px 14px;font:500 14px var(--body);cursor:pointer;white-space:nowrap}
+.buy:hover{background:var(--blood);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:41;background:var(--ink);color:var(--paper);font:15px var(--body);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-#scw{position:fixed;width:1px;height:1px;left:-9999px;bottom:0;border:0}
-
-@media (max-width:560px){
-  .tab{font-size:15px;padding:4px 8px}
-  .brand span.txt{display:none}
-  .board{grid-template-columns:minmax(0,1fr);gap:36px}
-  .sheet{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
-  .name .w:last-child{padding-left:.5em}
-}
-@media (prefers-reduced-motion:reduce){
-  body::after,#drips .d{animation:none}
-  .name span,.strip,.player{transition:none}
-}
 </style>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
 
 <div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""></div>
-
-<header class="top">
+<header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#beats"><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span><span class="txt">nozomi file</span></a>
-    <nav class="tabs">
-      <a class="tab" href="#beats" data-view="beats">биты</a>
-      <a class="tab" href="#tracks" data-view="tracks">треки</a>
+    <b><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</b>
+    <div class="right">
+      <nav><a href="#beats">биты</a><a href="#tracks">треки</a><a href="#contact">связь</a></nav>
       <button class="theme" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
-    </nav>
+    </div>
   </div>
   <svg id="drips" aria-hidden="true"></svg>
 </header>
 
-<main>
-  <div class="wrap hero">
-    <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
-  </div>
-
+<div class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
   <div class="wrap">
-    <nav class="switch" aria-label="Разделы">
-      <a href="#beats" data-view="beats">биты<sup id="nBeats"></sup></a>
-      <a href="#tracks" data-view="tracks">треки<sup id="nTracks"></sup></a>
-    </nav>
+    <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
+    <div class="cta">
+      <a class="btn main" href="#beats" id="heroPlay">▶ слушать биты</a>
+      <a class="btn" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener">SoundCloud ↗</a>
+    </div>
+  </div>
+</div>
 
-    <section id="view-beats" aria-label="Биты">
-      <div class="tools" role="group" aria-label="Фильтр битов">
+<main>
+<section id="beats">
+  <div class="wrap">
+    <div class="head">
+      <h2>Биты</h2>
+      <div class="chips" role="group" aria-label="Фильтр битов">
         <button class="chip" data-mode="all" aria-pressed="true">все</button>
         <button class="chip" data-mode="major" aria-pressed="false">мажор</button>
         <button class="chip" data-mode="minor" aria-pressed="false">минор</button>
         <button class="chip" data-sort="bpm" aria-pressed="false">по темпу</button>
       </div>
-      <div class="board" id="board"></div>
-      <p class="note">Оторви полоску: текст заявки скопируется, и откроется мой Telegram. Вставь текст и отправь.</p>
-    </section>
+    </div>
+    <div class="beats" id="beatList"></div>
+  </div>
+</section>
 
-    <section id="view-tracks" aria-label="Треки" hidden>
+<section id="tracks">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="label">soundcloud.com/nozomi-file</span>
+        <h2>Треки</h2>
+        <p id="trackNote">Все релизы с 2023 года. Нажми на обложку, чтобы послушать здесь, или на ↗, чтобы открыть в SoundCloud.</p>
+      </div>
       <div class="tools">
-        <button class="chip" data-tsort="date" aria-pressed="true">новые</button>
-        <button class="chip" data-tsort="plays" aria-pressed="false">популярные</button>
+        <div class="chips" role="group" aria-label="Порядок треков">
+          <button class="chip" data-tsort="plays" aria-pressed="true">популярные</button>
+          <button class="chip" data-tsort="date" aria-pressed="false">новые</button>
+        </div>
         <input class="search" id="q" type="search" placeholder="найти трек" aria-label="Найти трек">
       </div>
-      <div class="sheet" id="grid"></div>
-    </section>
-
-    <section class="contact" id="contact" aria-label="Связь">
-      <p>написать мне</p>
-      <a href="https://t.me/nozomifile" target="_blank" rel="noopener">@nozomifile</a>
-    </section>
+    </div>
+    <div class="grid" id="grid"></div>
   </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="head"><div><span class="label">связь и букинг</span><h2>Связь</h2></div></div>
+    <div class="rows">
+      <a class="row" href="https://t.me/nozomifile" target="_blank" rel="noopener"><span>Telegram</span><span>@nozomifile ↗</span></a>
+    </div>
+  </div>
+</section>
+
 </main>
+<footer><div class="wrap">nozomi file · тихий океан</div></footer>
 
 <div class="player" id="player" aria-label="Плеер">
   <div class="wrap">
     <div class="pc">
-      <button id="prev" aria-label="Предыдущий"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button id="prev" aria-label="Предыдущий бит"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
       <button id="pp" aria-label="Пауза"><svg viewBox="0 0 16 16" id="ppIcon"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
-      <button id="next" aria-label="Следующий"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+      <button id="next" aria-label="Следующий бит"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
     </div>
     <div class="pinfo">
       <div class="pt" id="ptitle">—</div>
@@ -265,35 +294,77 @@ main{position:relative;z-index:1}
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
 const PLAY = '<path d="M4 2v12l10-6z"/>', PAUSE = '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.',',')+' млн' : n >= 1e4 ? Math.round(n/1e3)+' тыс.' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.',',')+' тыс.' : String(n);
 const mmss = s => !isFinite(s) ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TG = 'https://t.me/nozomifile', PRICE = 1000;
+const plural = (n, a, b, c) => { const m10=n%10, m100=n%100; return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c; };
 
-/* --- разделы --- */
-function route(){
-  const v = location.hash === '#tracks' ? 'tracks' : 'beats';
-  $('#view-beats').hidden = v !== 'beats'; $('#view-tracks').hidden = v !== 'tracks';
-  document.querySelectorAll('[data-view]').forEach(a => a.dataset.view === v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-}
-addEventListener('hashchange', () => { route(); $('.switch').scrollIntoView({ block:'start', behavior: reduce ? 'auto' : 'smooth' }); });
-route();
-
-/* --- имя: буквы разлетаются от курсора --- */
+/* --- распад имени --- */
 const name = $('#name');
 name.querySelectorAll('.w').forEach(w => { w.innerHTML = [...w.textContent].map(ch => `<span>${ch}</span>`).join(''); });
 const letters = [...name.querySelectorAll('.w span')];
-const seeds = letters.map(() => (Math.random()-.5)*2);
-let px = -1e4, py = -1e4;
-function shatter(){
+const seeds = letters.map(() => ({ x:(Math.random()-.5)*2, y:(Math.random()-.5)*2, r:(Math.random()-.5)*2 }));
+let px = -1e4, py = -1e4, drift = 0;
+function shatter() {
   letters.forEach((el, i) => {
     const b = el.getBoundingClientRect(), cx = b.left + b.width/2 - (el._tx||0), cy = b.top + b.height/2 - (el._ty||0);
-    const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), f = d < 180 ? 1 - d/180 : 0;
-    el._tx = (d ? dx/d : 0) * f * 40; el._ty = (d ? dy/d : 0) * f * 40;
-    el.style.transform = `translate(${el._tx}px,${el._ty}px) rotate(${seeds[i]*f*16}deg)`;
-    el.classList.toggle('hot', f > .5);
+    const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), R = 170;
+    let f = d < R ? (1 - d/R) : 0;
+    const s = seeds[i];
+    const tx = (d ? dx/d : 0) * f * 46 + s.x * drift * 120;
+    const ty = (d ? dy/d : 0) * f * 46 + s.y * drift * 70;
+    el._tx = tx; el._ty = ty;
+    el.style.transform = `translate(${tx}px,${ty}px) rotate(${s.r * (f*14 + drift*30)}deg)`;
+    el.style.opacity = String(1 - drift*.75);
+    el.classList.toggle('hot', f > .55);
   });
 }
-if (!reduce) { addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; shatter(); }, { passive:true }); name.addEventListener('pointerleave', () => { px = py = -1e4; shatter(); }); }
+if (!reduce) {
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; shatter(); }, { passive:true });
+  name.addEventListener('pointerleave', () => { px = py = -1e4; shatter(); });
+  addEventListener('scroll', () => {
+    const h = name.getBoundingClientRect();
+    drift = Math.min(1, Math.max(0, -h.top / (h.height*1.6) + .05));
+    if (scrollY < 4) drift = 0;
+    shatter();
+  }, { passive:true });
+}
+addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 10), { passive:true });
+
+/* --- волны: линии океана, слышат бит --- */
+const cv = $('#sea'), ctx = cv.getContext('2d');
+let W=0, H=0, dpr=1, level=0, analyser=null, freq=null, t0=performance.now();
+function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+addEventListener('resize', size); size();
+const css = getComputedStyle(document.documentElement);
+let LINE, LAMP; const readColors = () => { const c = getComputedStyle(document.documentElement); LINE = c.getPropertyValue('--wave').trim(); LAMP = c.getPropertyValue('--blood').trim(); }; readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+function draw(now){
+  const t = (now - t0) / 1000;
+  if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
+  else if (analyser && !audio.paused) { analyser.getByteFrequencyData(freq); let s=0; for (let i=0;i<24;i++) s+=freq[i]; level += ((s/24/255) - level) * .25; } else level *= .95;
+  ctx.clearRect(0,0,W,H);
+  const rows = 22, top = H*.38, cvTop = cv.getBoundingClientRect().top;
+  for (let r=0; r<rows; r++) {
+    const y0 = top + (H-top) * (r/(rows-1)), depth = r/(rows-1);
+    ctx.beginPath();
+    for (let x=0; x<=W; x+=8) {
+      const dxp = x - px, dyp = y0 - (py - cvTop);
+      const near = Math.exp(-(dxp*dxp + dyp*dyp) / 9000);
+      const y = y0
+        + Math.sin(x*.006 + t*.6 + r*.5) * (4 + depth*6)
+        + Math.sin(x*.017 - t*1.1 + r) * (2 + level*28*(1-depth*.5))
+        - near * 18 * Math.sin(t*3 + x*.03);
+      x ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    }
+    ctx.strokeStyle = r === Math.round(rows*.3) && level > .02 ? LAMP : LINE;
+    ctx.globalAlpha = .35 + depth*.65;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (!reduce) requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
 
 /* --- тема --- */
 $('#theme').addEventListener('click', () => {
@@ -301,97 +372,84 @@ $('#theme').addEventListener('click', () => {
   const t = dark ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('nf-theme', t); } catch (e) {}
+  readColors();
 });
 
-/* --- подтёки под шапкой --- */
+/* --- подтёки: тонкие, разной длины, с каплей на конце --- */
+const NS = 'http://www.w3.org/2000/svg';
 let tips = [];
 function drips(){
   const svg = $('#drips'), w = svg.clientWidth || innerWidth;
+  const blood = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim();
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--blood-2').trim();
   let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blood)"/><stop offset="1" style="stop-color:var(--blood-2)"/></linearGradient></defs><rect x="0" y="0" width="${w}" height="2" style="fill:var(--blood)"/>`;
+  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blood)"/><stop offset="1" style="stop-color:var(--blood-2)"/></linearGradient></defs>`;
+  out += `<rect x="0" y="0" width="${w}" height="1.5" style="fill:var(--blood)"/>`;
   tips = [];
   for (let x = 18 + R()*40; x < w - 10; x += 46 + R()*150) {
     const big = R() < .28, ww = big ? 2.2 + R()*1.6 : .9 + R()*1.3;
-    const L = big ? 30 + R()*70 : 4 + R()*20, r = ww * (1.15 + R()*.35), neck = L - r*1.6;
+    const L = big ? 30 + R()*70 : 4 + R()*20, r = ww * (1.15 + R()*.35);
+    const neck = L - r*1.6;
     const d = `M${x-ww*2.2},0 C${x-ww*1.1},2 ${x-ww*.9},${neck*.4} ${x-ww*.55},${neck} C${x-r*1.05},${L-r*.9} ${x-r},${L} ${x},${L+r*.15} C${x+r},${L} ${x+r*1.05},${L-r*.9} ${x+ww*.55},${neck} C${x+ww*.9},${neck*.4} ${x+ww*1.1},2 ${x+ww*2.2},0Z`;
     const t = (2 + R()*5).toFixed(2), dl = (R()*1.8).toFixed(2);
     out += `<path class="d" style="--t:${t}s;--dl:${dl}s" d="${d}" fill="url(#dg)"/>`;
-    if (big) tips.push({ x, y: L });
+    if (big) tips.push({ x, y: L, delay: (+t + +dl) * 1000 });
   }
-  svg.setAttribute('viewBox', `0 0 ${w} 110`); svg.innerHTML = out;
+  svg.setAttribute('viewBox', `0 0 ${w} 110`); svg.setAttribute('width', w);
+  svg.innerHTML = out;
 }
 drips();
 let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(drips, 200); });
 if (!reduce) setInterval(() => {
   if (!tips.length || document.hidden) return;
-  const tp = tips[Math.floor(Math.random()*tips.length)], top = $('#drips').getBoundingClientRect().top;
+  const tp = tips[Math.floor(Math.random()*tips.length)];
+  const top = $('#drips').getBoundingClientRect().top;
   const el = document.createElement('div'); el.className = 'drop';
   el.style.left = (tp.x - 2.5) + 'px'; el.style.top = (top + tp.y - 2) + 'px';
   document.body.appendChild(el);
-  el.animate([{ transform:'translateY(0)', opacity:1 }, { transform:'translateY(46vh) scaleY(1.6)', opacity:0 }], { duration:1700, easing:'cubic-bezier(.5,0,1,1)' }).onfinish = () => el.remove();
+  el.animate([{ transform: 'translateY(0) scaleY(1)', opacity: 1 }, { transform: 'translateY(46vh) scaleY(1.6)', opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.5,0,1,1)' }).onfinish = () => el.remove();
 }, 5200);
-
-/* --- уведомление --- */
-let tt; function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4200); }
 
 /* --- данные --- */
 Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json())]).then(([beats, tracks]) => {
-  $('#nBeats').textContent = beats.length; $('#nTracks').textContent = tracks.length;
   initBeats(beats); initTracks(tracks);
 });
 
 /* --- биты --- */
 const audio = $('#audio');
 let list = [], view = [], cur = -1, mode = 'all', byBpm = false;
-let src = 'beat', scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [], tracks = [];
+let src = 'beat', scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [];
 const isMinor = k => /minor/i.test(k);
 const prettyKey = k => k.replace(/\s*(major|minor)/i, (m, x) => ' ' + (x.toLowerCase()==='major'?'мажор':'минор')).replace(/^([a-g])/i, c => c.toUpperCase()).replace('#','♯');
-const torn = new Set();
 function initBeats(beats){
-  let rnd = 11; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  list = beats.map((b,i) => ({ ...b, i, title: prettyKey(b.k), r: ((R()-.5)*3).toFixed(2), tr: ((R()-.5)*10).toFixed(1) }));
+  list = beats.map((b,i)=>({...b, i, title: prettyKey(b.k)}));
   render();
+  list.forEach(b => { const a = new Audio(); a.preload='metadata'; a.src=b.f; a.addEventListener('loadedmetadata', () => { b.dur = a.duration; const el = document.querySelector(`.beat[data-i="${b.i}"] .dur`); if (el) el.textContent = mmss(a.duration); }); });
 }
 function render(){
   view = list.filter(b => mode==='all' || (mode==='minor') === isMinor(b.k));
-  if (byBpm) view = [...view].sort((a,b)=>a.bpm-b.bpm);
-  $('#board').innerHTML = view.map(b => {
-    const strips = Array.from({ length: 6 }, (_, s) => torn.has(b.i+':'+s) ? '<span class="strip torn"></span>' :
-      `<button class="strip" data-s="${s}" aria-label="Купить бит ${b.title} за ${PRICE} рублей"><span>${PRICE} ₽ · @nozomifile</span></button>`).join('');
-    const on = src==='beat' && b.i===cur;
-    return `<article class="ad${on?' on':''}" data-i="${b.i}" style="--r:${b.r}deg;--tr:${b.tr}deg">
-      <div class="k">${b.title}</div>
-      <div class="bpm">${b.bpm} bpm${b.w?` · <span class="with">с ${b.w}</span>`:''}</div>
-      <div class="row">
-        <button class="listen" aria-label="${on&&!audio.paused?'Пауза':'Слушать'}: ${b.title}"><svg viewBox="0 0 16 16">${on&&!audio.paused?PAUSE:PLAY}</svg>${on&&!audio.paused?'пауза':'слушать'}</button>
-        <div class="price">${PRICE} ₽</div>
-      </div>
-      <div class="bar"><i></i></div>
-      <div class="strips">${strips}</div>
-    </article>`;
-  }).join('') || '<div class="empty">Таких битов нет.</div>';
+  if (byBpm) view.sort((a,b)=>a.bpm-b.bpm);
+  $('#beatList').innerHTML = view.map(b => `
+    <div class="beat${b.i===cur?' on':''}" data-i="${b.i}">
+      <button class="play" aria-label="${b.i===cur&&!audio.paused?'Пауза':'Играть'}: ${b.title}"><svg viewBox="0 0 16 16">${b.i===cur&&!audio.paused?PAUSE:PLAY}</svg></button>
+      <div class="bt"><div class="k">${b.title}</div><div class="s">тихий океан type${b.w?' · совместно с '+b.w:''}</div></div>
+      <div class="bpm"><b>${b.bpm}</b> bpm</div>
+      <div class="dur">${b.dur?mmss(b.dur):''}</div>
+      <button class="buy" aria-label="Купить бит ${b.title} за 1000 рублей">1000 ₽</button>
+      <div class="bar"></div>
+    </div>`).join('') || '<div class="empty">Таких битов нет.</div>';
 }
-$('#board').addEventListener('click', e => {
-  const ad = e.target.closest('.ad'); if (!ad) return;
-  const i = +ad.dataset.i;
-  if (e.target.closest('.listen')) { toggle(i); return; }
-  const st = e.target.closest('button.strip'); if (st) tear(i, st);
+$('#beatList').addEventListener('click', e => {
+  const row = e.target.closest('.beat'); if (!row) return;
+  if (e.target.closest('.buy')) { buy(+row.dataset.i); return; }
+  toggle(+row.dataset.i);
 });
-function tear(i, st){
-  const b = list[i];
-  const msg = `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за ${PRICE} ₽.`;
-  const done = ok => toast(ok ? 'Текст заявки скопирован. Вставь его в Telegram и отправь.' : `Напиши в Telegram: ${msg}`);
+let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4200); }
+function buy(i){
+  const b = list[i], msg = `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за 1000 ₽.`;
+  const done = ok => toast(ok ? 'Текст заявки скопирован. Вставь его в Telegram и отправь.' : 'Напиши в Telegram: ' + msg);
   try { navigator.clipboard.writeText(msg).then(() => done(true), () => done(false)); } catch (e) { done(false); }
-  window.open(TG, '_blank', 'noopener');
-  if (!reduce) {
-    const r = st.getBoundingClientRect(), fly = document.createElement('div');
-    fly.className = 'flying'; fly.innerHTML = st.innerHTML;
-    Object.assign(fly.style, { left: r.left+'px', top: r.top+'px', width: r.width+'px', height: r.height+'px' });
-    document.body.appendChild(fly);
-    const dir = Math.random() < .5 ? -1 : 1;
-    fly.animate([{ transform:'translate(0,0) rotate(0)', opacity:1 }, { transform:`translate(${dir*40}px,${innerHeight*.5}px) rotate(${dir*38}deg)`, opacity:0 }], { duration:1100, easing:'cubic-bezier(.4,0,.9,.6)' }).onfinish = () => fly.remove();
-  }
-  torn.add(i+':'+st.dataset.s); st.classList.add('torn'); st.disabled = true;
+  window.open('https://t.me/nozomifile', '_blank', 'noopener');
 }
 document.querySelectorAll('[data-mode]').forEach(c => c.addEventListener('click', () => {
   mode = c.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x===c))); render();
@@ -399,14 +457,27 @@ document.querySelectorAll('[data-mode]').forEach(c => c.addEventListener('click'
 const sortChip = $('[data-sort]');
 sortChip.addEventListener('click', () => { byBpm = !byBpm; sortChip.setAttribute('aria-pressed', String(byBpm)); render(); });
 
+function ensureAudioGraph(){
+  if (analyser) return;
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const src = ac.createMediaElementSource(audio);
+    analyser = ac.createAnalyser(); analyser.fftSize = 256; freq = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser); analyser.connect(ac.destination);
+    audio._ac = ac;
+  } catch (e) { analyser = null; }
+}
 function toggle(i){
-  if (src === 'sc' && scW) scW.pause();
+  if (src === 'sc' && scW) { scW.pause(); }
   src = 'beat';
+  ensureAudioGraph();
+  if (audio._ac && audio._ac.state === 'suspended') audio._ac.resume();
   const b = list[i];
-  $('#ptitle').textContent = `${b.title} · ${b.bpm} bpm · ${PRICE} ₽`;
+  $('#ptitle').textContent = `${b.title} · ${b.bpm} bpm${b.w?' · с '+b.w:''}`;
   $('#player').classList.add('show');
   if (i === cur) { audio.paused ? audio.play() : audio.pause(); sync(); return; }
-  cur = i; audio.src = b.f; audio.play();
+  cur = i;
+  audio.src = b.f; audio.play();
 }
 function step(d){
   if (src === 'sc') { if (!tview.length) return; let k = tview.indexOf(scCur); k = (k + d + tview.length) % tview.length; playTrack(tview[k]); return; }
@@ -415,17 +486,16 @@ function step(d){
 }
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 $('#pp').onclick = () => { if (src === 'sc') { scW && scW.toggle(); } else if (cur >= 0) toggle(cur); };
+$('#heroPlay').addEventListener('click', () => { if (cur < 0 && list.length) toggle(list[0].i); });
 function sync(){
   const on = src === 'sc' ? scPlaying : !audio.paused;
-  $('#ppIcon').innerHTML = on ? PAUSE : PLAY; $('#pp').setAttribute('aria-label', on ? 'Пауза' : 'Играть');
-  document.querySelectorAll('.ad').forEach(a => {
-    const me = src === 'beat' && +a.dataset.i === cur, play = me && on;
-    a.classList.toggle('on', me);
-    const btn = a.querySelector('.listen');
-    btn.innerHTML = `<svg viewBox="0 0 16 16">${play?PAUSE:PLAY}</svg>${play?'пауза':'слушать'}`;
-    if (!me) a.querySelector('.bar i').style.width = '0';
-  });
   document.querySelectorAll('.tr').forEach(c => c.classList.toggle('on', src === 'sc' && +c.dataset.i === scCur));
+  $('#ppIcon').innerHTML = on ? PAUSE : PLAY; $('#pp').setAttribute('aria-label', on ? 'Пауза' : 'Играть');
+  document.querySelectorAll('.beat').forEach(r => {
+    const me = src === 'beat' && +r.dataset.i === cur; r.classList.toggle('on', me);
+    r.querySelector('.play svg').innerHTML = me && on ? PAUSE : PLAY;
+    if (!me) r.querySelector('.bar').style.width = '0';
+  });
 }
 audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
 audio.addEventListener('ended', () => step(1));
@@ -435,7 +505,7 @@ audio.addEventListener('timeupdate', () => {
   const p = audio.duration ? audio.currentTime / audio.duration : 0;
   if (!seeking) $('#seek').value = Math.round(p*1000);
   $('#ptime').textContent = `${mmss(audio.currentTime)} / ${mmss(audio.duration)}`;
-  const bar = document.querySelector(`.ad[data-i="${cur}"] .bar i`); if (bar) bar.style.width = (p*100)+'%';
+  const bar = document.querySelector(`.beat[data-i="${cur}"] .bar`); if (bar) bar.style.width = (p*100)+'%';
 });
 $('#seek').addEventListener('input', () => { seeking = true; });
 $('#seek').addEventListener('change', e => {
@@ -445,7 +515,7 @@ $('#seek').addEventListener('change', e => {
 });
 addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && !/INPUT|BUTTON|A/.test(document.activeElement.tagName)) { e.preventDefault(); $('#pp').click(); } });
 
-/* --- SoundCloud --- */
+/* --- SoundCloud: треки играют через официальный виджет --- */
 function initSC(){
   if (!window.SC || !SC.Widget) return;
   scW = SC.Widget($('#scw'));
@@ -466,28 +536,30 @@ function playTrack(i){
   src = 'sc';
   if (i === scCur) { scW.toggle(); return; }
   scCur = i; scDur = 0;
-  $('#ptitle').textContent = x.t; $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
+  $('#ptitle').textContent = x.t;
+  $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
   $('#player').classList.add('show');
-  scW.load(x.u, { auto_play:true, show_artwork:false, visual:false, callback: () => { scW.play(); scW.getDuration(d => scDur = d); } });
+  scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { scW.play(); scW.getDuration(d => scDur = d); } });
   sync();
 }
 initSC();
 
-/* --- треки: контактный лист, лучшие обведены маркером --- */
-let tsort = 'date', q = '';
-const CIRCLE = '<svg class="circle" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 4C24 3 5 20 5 48c0 29 20 47 47 47 27 0 44-18 44-46C96 22 79 5 50 6 38 7 27 11 20 17"/></svg>';
-function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); [...t].sort((a,b)=>b.p-a.p).slice(0,5).forEach(x=>x.top=true); drawTracks(); }
+/* --- треки --- */
+let tracks = [], tsort = 'plays', q = '';
+function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
   let t = tracks.filter(x => !q || x.t.toLowerCase().includes(q));
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
-  $('#grid').innerHTML = t.map(x => `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
-      <div class="cv">${x.c ? `<img src="${x.c}" alt="" loading="lazy">` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`}
-        <span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span></div>
-      ${x.top ? CIRCLE : ''}
-      <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud">SC ↗</a>
+  $('#grid').innerHTML = t.map(x => {
+    const img = x.c ? `<i style="background-image:url('${x.c}')"></i>`.repeat(3) : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
+    return `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
+      <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>
+        <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
       <div class="t">${esc(x.t)}</div>
-      <div class="y">${x.d.slice(0,4)}</div></div>`).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
+      <div class="m">${x.d.slice(0,4)}</div></div>`;
+  }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
 }
 $('#grid').addEventListener('click', e => { if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
 $('#grid').addEventListener('keydown', e => { const c = e.target.closest('.tr'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playTrack(+c.dataset.i); } });
@@ -497,5 +569,6 @@ document.querySelectorAll('[data-tsort]').forEach(c => c.addEventListener('click
 $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); drawTracks(); });
 })();
 </script>
+
 </body>
 </html>
