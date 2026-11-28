@@ -380,8 +380,11 @@ function drawSplats(now){
     const t = now - sp.t0, grow = Math.min(1, t / 90), fade = t < sp.life ? 1 : 1 - (t - sp.life) / 2500;
     spx.globalAlpha = .88 * fade;
     spx.save(); spx.translate(sp.x, sp.y);
+    const P = sp.pts.map((r, i) => { const a = i / sp.pts.length * Math.PI * 2, rr = r * grow; return [Math.cos(a)*rr, Math.sin(a)*rr]; });
     spx.beginPath();
-    sp.pts.forEach((r, i) => { const a = i / sp.pts.length * Math.PI * 2, rr = r * grow; i ? spx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : spx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); });
+    const mid = (p, q) => [(p[0]+q[0])/2, (p[1]+q[1])/2];
+    let m0 = mid(P[P.length-1], P[0]); spx.moveTo(m0[0], m0[1]);
+    P.forEach((p, i) => { const m = mid(p, P[(i+1) % P.length]); spx.quadraticCurveTo(p[0], p[1], m[0], m[1]); });
     spx.closePath(); spx.fill();
     for (const d of sp.drops) { spx.save(); spx.translate(d.x * grow, d.y * grow); spx.rotate(d.a); spx.beginPath(); spx.ellipse(0, 0, d.r * d.e, d.r, 0, 0, Math.PI * 2); spx.fill(); spx.restore(); }
     for (const r of sp.runs) {
