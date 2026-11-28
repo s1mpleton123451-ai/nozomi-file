@@ -375,11 +375,12 @@ function toggle(i){
   src = 'beat';
   ensureAudioGraph();
   if (audio._ac && audio._ac.state === 'suspended') audio._ac.resume();
-  if (i === cur) { audio.paused ? audio.play() : audio.pause(); return; }
-  cur = i; const b = list[i];
-  audio.src = b.f; audio.play();
+  const b = list[i];
   $('#ptitle').textContent = `${b.title} · ${b.bpm} bpm${b.w?' · с '+b.w:''}`;
   $('#player').classList.add('show');
+  if (i === cur) { audio.paused ? audio.play() : audio.pause(); sync(); return; }
+  cur = i;
+  audio.src = b.f; audio.play();
 }
 function step(d){
   if (src === 'sc') { if (!tview.length) return; let k = tview.indexOf(scCur); k = (k + d + tview.length) % tview.length; playTrack(tview[k]); return; }
