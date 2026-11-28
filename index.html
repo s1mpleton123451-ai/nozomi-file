@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://nozomifile.ru/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;700&family=Neucha&display=swap">
 <style>
 /* Layout: белый лист, чёрная тушь, кровь. Логотип-череп за всей страницей, подтёки с шапки и с логотипа; заставка с распадающимся именем, ниже биты, треки, связь. */
 :root{
@@ -325,6 +325,32 @@ body::after{opacity:.05!important}
 .tr.load .cv{animation:trload 1s ease-in-out infinite}
 @keyframes trload{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.btn.radio[aria-pressed="true"] i,.tr.load .cv{animation:none}}
+/* стена в подъезде */
+.wallsec{border-top:1px solid var(--line)}
+#wall{scroll-margin-top:70px}
+.wall{position:relative;height:clamp(380px,56vw,560px);overflow:hidden;border:1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.05),transparent 60%),
+    radial-gradient(90% 70% at 85% 90%,rgba(0,0,0,.18),transparent 60%),
+    repeating-linear-gradient(0deg,transparent 0 88px,rgba(0,0,0,.14) 88px 90px),
+    linear-gradient(180deg,#77786f 0%,#6b6c63 58%,#4d5a4f 58.2%,#43503f 100%)}
+.wall::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wall .ins{position:absolute;white-space:nowrap;font-family:'Caveat','Neucha',cursive;font-weight:700;line-height:1;transform-origin:left center;user-select:none;text-shadow:0 0 1px rgba(0,0,0,.25)}
+.wall .ins.ink{color:#151515}.wall .ins.blue{color:#1f3f9a;font-family:'Neucha',cursive;font-weight:400}
+.wall .ins.red{color:#9e1622}.wall .ins.chalk{color:#e9e6dc;text-shadow:0 0 2px rgba(255,255,255,.4)}.wall .ins.green{color:#1f5a2c}
+.wall .ins.new{animation:inswrite 1s steps(12) both}
+@keyframes inswrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wall-empty{position:absolute;inset:0;display:grid;place-items:center;font-family:'Caveat',cursive;font-size:28px;color:rgba(0,0,0,.45)}
+.wall-form{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.wall-form input{flex:1 1 240px;min-width:0;padding:12px 16px;border:1px solid var(--line);background:transparent;color:var(--ink);font:400 16px var(--body)}
+.wall-form .btn{border-radius:0}
+.markers{display:flex;gap:8px}
+.mk-c{width:26px;height:26px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--line);cursor:pointer;padding:0}
+.mk-c.on{border-color:var(--paper);outline:2px solid var(--ink)}
+.mk-c[data-c=ink]{background:#151515}.mk-c[data-c=blue]{background:#1f3f9a}.mk-c[data-c=red]{background:#9e1622}.mk-c[data-c=chalk]{background:#e9e6dc}.mk-c[data-c=green]{background:#1f5a2c}
+.wall-msg{flex-basis:100%;font-size:13px;color:var(--muted);min-height:1em}
+@media (prefers-reduced-motion:reduce){.wall .ins.new{animation:none}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -335,7 +361,7 @@ body::after{opacity:.05!important}
   <div class="wrap">
     <b><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</b>
     <div class="right">
-      <nav><a href="#tracks" data-page="tracks">композиции</a><a href="#beats" data-page="beats">биты</a><a href="#contact">связь</a></nav>
+      <nav><a href="#tracks" data-page="tracks">композиции</a><a href="#beats" data-page="beats">биты</a><a href="#wall">стена</a><a href="#contact">связь</a></nav>
       <button class="theme" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
     </div>
   </div>
@@ -388,6 +414,25 @@ body::after{opacity:.05!important}
       </div>
     </div>
     <div class="beats" id="beatList"></div>
+  </div>
+</section>
+
+<section id="wall" class="wallsec">
+  <div class="wrap">
+    <div class="head"><div><span class="label">как в подъезде</span><h2>Стена</h2></div></div>
+    <div class="wall" id="wallBox" aria-live="polite"><div class="wall-empty" id="wallEmpty">тут пока пусто. будь первым</div></div>
+    <form class="wall-form" id="wallForm" autocomplete="off">
+      <div class="markers" role="radiogroup" aria-label="Чем писать">
+        <button type="button" class="mk-c on" data-c="ink" aria-label="чёрный маркер"></button>
+        <button type="button" class="mk-c" data-c="blue" aria-label="синяя ручка"></button>
+        <button type="button" class="mk-c" data-c="red" aria-label="красный маркер"></button>
+        <button type="button" class="mk-c" data-c="chalk" aria-label="мел"></button>
+        <button type="button" class="mk-c" data-c="green" aria-label="зелёная краска"></button>
+      </div>
+      <input id="wallIn" maxlength="60" placeholder="напиши что-нибудь на стене" aria-label="Надпись на стене">
+      <button class="btn" id="wallGo" type="submit">написать</button>
+      <div class="wall-msg" id="wallMsg" role="status"></div>
+    </form>
   </div>
 </section>
 
@@ -547,12 +592,12 @@ $('#theme').addEventListener('click', () => {
 function progress(p){ veinFill.style.width = (p*100) + '%'; veinFill.style.setProperty('--dot', p > 0 ? 1 : 0); }
 /* --- страницы: биты или треки --- */
 function route(){
-  if (location.hash === '#contact') return;
+  if (location.hash === '#contact' || location.hash === '#wall') return;
   const pg = location.hash === '#beats' ? 'beats' : 'tracks';
   $('#beats').hidden = pg !== 'beats'; $('#tracks').hidden = pg !== 'tracks';
   document.querySelectorAll('[data-page]').forEach(a => a.dataset.page === pg ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
 }
-addEventListener('hashchange', () => { route(); if (location.hash !== '#contact') $('#' + ($('#beats').hidden ? 'tracks' : 'beats')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+addEventListener('hashchange', () => { route(); if (location.hash !== '#contact' && location.hash !== '#wall') $('#' + ($('#beats').hidden ? 'tracks' : 'beats')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
 route();
 
 /* --- данные --- */
@@ -857,6 +902,41 @@ addEventListener('devicemotion', e => {
   if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 16) quake();
 });
 window.__quake = quake;
+/* --- стена: надписи посетителей (сервер Никиты) --- */
+(() => {
+  const API = 'https://157-228-126-140.sslip.io/wall', box = $('#wallBox'), form = $('#wallForm'), inp = $('#wallIn'), msg = $('#wallMsg');
+  if (!box) return;
+  let color = 'ink', items = [];
+  const rnd = (id, k) => { let h = 2166136261; const s = id + ':' + k; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+  const esc2 = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function draw(newId){
+    $('#wallEmpty').hidden = items.length > 0;
+    box.querySelectorAll('.ins').forEach(n => n.remove());
+    const n = items.length;
+    items.forEach((it, k) => {
+      const age = (n - 1 - k) / Math.max(1, n - 1);            /* 0 — свежая, 1 — самая старая */
+      const el = document.createElement('div');
+      el.className = 'ins ' + it.c + (it.id === newId ? ' new' : '');
+      el.textContent = it.t;
+      const size = 20 + rnd(it.id, 's') * 22 - Math.min(10, it.t.length / 5);
+      el.style.cssText = `left:${(2 + rnd(it.id,'x') * 70).toFixed(1)}%;top:${(4 + rnd(it.id,'y') * 86).toFixed(1)}%;font-size:${size.toFixed(0)}px;transform:rotate(${((rnd(it.id,'r') - .5) * 16).toFixed(1)}deg);opacity:${(1 - age * .72).toFixed(2)};z-index:${k}`;
+      box.appendChild(el);
+    });
+  }
+  function load(){ fetch(API, { cache: 'no-store' }).then(r => r.json()).then(j => { items = j; draw(); }).catch(() => { $('#wallEmpty').textContent = 'стена сейчас недоступна'; }); }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { load(); o.disconnect(); setInterval(() => { if (!document.hidden) load(); }, 60000); } }, { rootMargin: '300px' }).observe(box);
+  form.querySelectorAll('.mk-c').forEach(b => b.addEventListener('click', () => { color = b.dataset.c; form.querySelectorAll('.mk-c').forEach(x => x.classList.toggle('on', x === b)); }));
+  form.addEventListener('submit', e => {
+    e.preventDefault(); const t = inp.value.trim(); if (!t) return;
+    $('#wallGo').disabled = true; msg.textContent = 'пишу…';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, c: color }) })
+      .then(r => r.json().then(j => [r.ok, j]))
+      .then(([ok, j]) => { if (ok) { items.push(j); items = items.slice(-150); draw(j.id); inp.value = ''; msg.textContent = ''; } else msg.textContent = j.msg || 'не получилось'; })
+      .catch(() => { msg.textContent = 'стена не отвечает, попробуй позже'; })
+      .finally(() => { $('#wallGo').disabled = false; });
+  });
+})();
+
 $('#radio').addEventListener('click', () => {
   radio = !radio;
   $('#radio').setAttribute('aria-pressed', String(radio));
@@ -873,8 +953,7 @@ function drawTracks(){
   $('#grid').innerHTML = t.map(x => {
     const img = x.c ? `<img class="real" src="${x.c}" alt="" loading="lazy" decoding="async" width="240" height="240">` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
     return `<div class="tr${(src==='sc'||src==='tr')&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
-      <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>
-        <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
+      <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span></div>
       <div class="t">${esc(x.t)}</div>
       <div class="m">${x.d.slice(0,4)}</div></div>`;
   }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
