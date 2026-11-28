@@ -682,7 +682,7 @@ function initSC(){
   scW = SC.Widget($('#scw'));
   const E = SC.Widget.Events;
   scW.bind(E.READY, applyVol);
-  scW.bind(E.PLAY, () => { tapOff(); applyVol(); scPlaying = true; if (src === 'sc') { audio.pause(); sync(); } scW.getDuration(d => scDur = d); });
+  scW.bind(E.PLAY, () => { scStarted = scCur; tapOff(); applyVol(); scPlaying = true; if (src === 'sc') { audio.pause(); sync(); } scW.getDuration(d => scDur = d); });
   scW.bind(E.PAUSE, () => { scPlaying = false; sync(); });
   scW.bind(E.FINISH, () => { scPlaying = false; step(1); });
   scW.bind(E.PLAY_PROGRESS, e => {
@@ -709,12 +709,14 @@ function playTrack(i){
   $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
   $('#player').classList.add('show');
   clearTimeout(tapT); tapT = setTimeout(() => { if (src === 'sc' && !scPlaying && matchMedia('(hover: none)').matches) tapOn(); }, 2500);
+  /* SoundCloud без VPN в РФ часто не отдаёт звук: через 8 с без старта честно говорим об этом */
+  clearTimeout(scFailT); const want = i; scFailT = setTimeout(() => { if (src === 'sc' && scCur === want && !scPlaying && scStarted !== want) $('#ptitle').innerHTML = 'SoundCloud не загрузился (часто без VPN) — <a href="' + x.u + '" target="_blank" rel="noopener">открыть трек ↗</a>'; }, 8000);
   scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { applyVol(); scW.play(); scW.getDuration(d => scDur = d);
     wave = null; scW.getCurrentSound(snd => { if (snd && snd.waveform_url) fetch(snd.waveform_url.replace(/\.png$/, '.json')).then(r => r.json()).then(j => { const w = j.samples || []; w.max = Math.max(...w); const srt = [...w].sort((a,b)=>a-b); w.lo = srt[Math.floor(srt.length*.25)] || 0; wave = w; }).catch(() => {}); }); } });
   sync();
 }
 /* плеер подключается сразу, как загрузился api.js, не дожидаясь полной загрузки страницы */
-let scWait = -1, scTry = 0;
+let scWait = -1, scTry = 0, scFailT = 0, scStarted = -1;
 (function scBoot(){
   if (scW) return;
   if (window.SC && SC.Widget) { initSC(); if (scWait >= 0) { const i = scWait; scWait = -1; playTrack(i); } return; }
