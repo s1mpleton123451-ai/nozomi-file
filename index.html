@@ -343,7 +343,7 @@ html,body{overflow-x:clip}
   .top{background:var(--paper)!important}
   .player{background:var(--paper-2)!important}
 }
-#splash{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#splash{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55;filter:hue-rotate(290deg) saturate(.55) brightness(.85)}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -526,20 +526,19 @@ let heroOn = true; new IntersectionObserver(es => { heroOn = es[0].isIntersectin
 /* --- на ударах баса фиолетовая краска с подтёков лого разлетается по сайту --- */
 const spl = document.getElementById('splash'), sg = spl.getContext('2d');
 const TIPS = [[.32,.823],[.42,.828],[.52,.754],[.695,.798]];
-let parts = [], sW = 0, sH = 0, sDpr = 1, prevE = 0, lastBurst = 0, lastT = performance.now(), splashColor = '#86587a';
+let parts = [], sW = 0, sH = 0, sDpr = 1, prevE = 0, lastBurst = 0, lastT = performance.now(), splashColor = 'rgb(155,4,21)';
 function splSize(){ sDpr = PHONE ? 1 : Math.min(2, devicePixelRatio || 1); sW = innerWidth; sH = innerHeight; spl.width = sW * sDpr; spl.height = sH * sDpr; sg.setTransform(sDpr, 0, 0, sDpr, 0, 0); }
 splSize(); addEventListener('resize', splSize);
 function burst(power){
   if (reduce) return;
   const r = mark.getBoundingClientRect(); if (r.bottom < 0 || r.top > sH) return;
-  splashColor = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim() || splashColor;
-  const n = Math.round((PHONE ? 4 : 7) + power * (PHONE ? 5 : 10)), cap = PHONE ? 45 : 140;
+  const n = 1 + Math.round(power * 2), cap = PHONE ? 10 : 16;
   for (let k = 0; k < n && parts.length < cap; k++) {
     const t = TIPS[(Math.random() * TIPS.length) | 0], fromTip = Math.random() < .6;
     const x = r.left + r.width * (fromTip ? t[0] + (Math.random() - .5) * .02 : .31 + Math.random() * .41);
     const y = r.top + r.height * (fromTip ? t[1] : .709 + Math.random() * .04);
-    const dir = Math.random() < .5 ? -1 : 1, sp = (180 + Math.random() * 520) * (.6 + power * .6);
-    parts.push({ x, y, vx: dir * sp, vy: -(80 + Math.random() * 420) * (.5 + power * .7), r: 1.4 + Math.random() * (PHONE ? 3.2 : 4.4), life: 0, max: .7 + Math.random() * .9 });
+    const dir = Math.random() < .5 ? -1 : 1, sp = (60 + Math.random() * 200) * (.6 + power * .5);
+    parts.push({ x, y, vx: dir * sp, vy: -(40 + Math.random() * 160) * (.5 + power * .6), r: .9 + Math.random() * 1.6, life: 0, max: .6 + Math.random() * .6 });
   }
 }
 function splashStep(now){
@@ -550,7 +549,7 @@ function splashStep(now){
   parts = parts.filter(p => {
     p.life += dt; if (p.life > p.max) return false;
     p.vy += 1100 * dt; p.vx *= (1 - 1.2 * dt); p.x += p.vx * dt; p.y += p.vy * dt;
-    const a = 1 - p.life / p.max; sg.globalAlpha = .75 * a;
+    const a = 1 - p.life / p.max; sg.globalAlpha = .45 * a;
     const sp = Math.hypot(p.vx, p.vy), k = Math.min(3.2, sp / 260);           /* капля вытягивается по ходу полёта */
     sg.lineWidth = p.r * 1.6; sg.beginPath(); sg.moveTo(p.x - p.vx / sp * p.r * k, p.y - p.vy / sp * p.r * k); sg.lineTo(p.x, p.y); sg.stroke();
     sg.beginPath(); sg.arc(p.x, p.y, p.r, 0, 6.2832); sg.fill();
@@ -575,7 +574,7 @@ function draw(now){
     if (k >= 0 && k < wave.length) e = Math.max(0, (wave[k] - wave.lo) / Math.max(1, wave.max - wave.lo));
   }
   env = e > env ? e : env * .86;
-  if (e > .58 && e - prevE > .2 && now - lastBurst > 170) { lastBurst = now; burst(e); }
+  if (e > .7 && e - prevE > .28 && now - lastBurst > 450) { lastBurst = now; burst(e); }
   prevE = e; splashStep(now);
   const cone = env * env;
   const fl = (cone > .5 ? cone : cone * .4).toFixed(2);
