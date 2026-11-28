@@ -327,7 +327,8 @@ function tagDrips(){
   const fs = parseFloat(getComputedStyle(tag).fontSize);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.font = `400 ${fs}px "Sedgwick Ave Display"`; g.textBaseline = 'alphabetic';
-  const m = g.measureText('nozomi file'); const base = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  const probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+  ink.appendChild(probe); const base = probe.getBoundingClientRect().top - ink.getBoundingClientRect().top; probe.remove();
   g.fillText('nozomi file', 0, base);
   const data = g.getImageData(0, 0, w, h).data;
   const bottom = x => { for (let y = h - 1; y > 0; y--) if (data[(y*w + x)*4 + 3] > 140) return y; return -1; };
@@ -337,7 +338,7 @@ function tagDrips(){
     const y = bottom(x);
     if (y > h * .45 && R() < .55) {
       const wd = fs * (.022 + R()*.02), L = fs * (.12 + R()*.45), r = wd * .9;
-      out += `<path style="--t:${(1.2 + R()*2.4).toFixed(2)}s;--dl:${(1.5 + R()*1.2).toFixed(2)}s" d="M${x-wd},${y-2} L${x+wd},${y-2} L${x+wd*.7},${y+L} A${r} ${r} 0 1 1 ${x-wd*.7},${y+L} Z"/>`;
+      out += `<path style="--t:${(1.2 + R()*2.4).toFixed(2)}s;--dl:${(1.5 + R()*1.2).toFixed(2)}s" d="M${x-wd},${y-wd*3} L${x+wd},${y-wd*3} L${x+wd*.7},${y+L} A${r} ${r} 0 1 1 ${x-wd*.7},${y+L} Z"/>`;
       x += Math.round(fs * (.35 + R()*.5));
     } else x += Math.round(fs * .08);
   }
