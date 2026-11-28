@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nozomi file</title>
+<meta name="description" content="nozomi file: треки и биты «тихий океан». Слушать онлайн.">
+<meta property="og:title" content="nozomi file">
+<meta property="og:description" content="Треки и биты «тихий океан»">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308131c'/%3E%3Cpath d='M4 20c4-4 8 4 12 0s8 4 12 0' stroke='%23e9b872' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;500&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ночной океан. Один экран-заставка с распадающимся именем над линиями волн, ниже биты (играют здесь), треки (обложки, ведут в SoundCloud), связь. */
+:root{
+  --sea:#08131c;        /* глубина */
+  --sea-2:#0d1d29;      /* поверхность карточек */
+  --line:#1d3443;       /* разделители */
+  --foam:#d6e4e6;       /* основной текст */
+  --mist:#7f97a2;       /* второстепенный текст */
+  --lamp:#e9b872;       /* огонь маяка, единственный акцент */
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;padding-top:env(safe-area-inset-top,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--foam);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+
+/* шапка */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sea)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--sea) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.top b{font-family:var(--display);font-weight:300;font-size:14px;letter-spacing:.04em}
+.top nav{display:flex;gap:20px;font-size:14px;color:var(--mist)}
+.top nav a{text-decoration:none}.top nav a:hover{color:var(--foam)}
+
+/* заставка */
+.hero{position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:clamp(64px,12vw,140px) clamp(56px,9vw,110px);display:grid;gap:28px}
+.name{font-family:var(--display);font-weight:200;font-size:clamp(52px,13vw,168px);line-height:.92;letter-spacing:-.02em;margin:0;user-select:none;cursor:default}
+.name .w{display:block;white-space:nowrap}
+.name span{display:inline-block;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,color .4s;will-change:transform}
+.name span.hot{color:var(--lamp)}
+.lead{max-width:34ch;font-size:clamp(17px,2vw,20px);color:var(--foam);margin:0}
+.lead em{font-style:normal;color:var(--lamp)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 32px;font-family:var(--mono);font-size:14px;color:var(--mist)}
+.stats strong{display:block;font-family:var(--display);font-weight:300;font-size:28px;color:var(--foam);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--foam);font:500 15px var(--body);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--mist)}
+.btn.main{background:var(--lamp);border-color:var(--lamp);color:var(--sea)}
+.btn.main:hover{background:#f2c98c}
+
+section{padding-block:clamp(64px,9vw,112px)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:32px}
+h2{font-family:var(--display);font-weight:300;font-size:clamp(30px,5vw,52px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.head p{margin:8px 0 0;color:var(--mist);max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--mist);border-radius:999px;padding:7px 14px;font:500 13px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{color:var(--sea);background:var(--foam);border-color:var(--foam)}
+
+/* биты */
+.beats{border-top:1px solid var(--line)}
+.beat{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);position:relative;cursor:pointer}
+.beat:hover{background:color-mix(in srgb,var(--sea-2) 70%,transparent)}
+.play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--foam);display:grid;place-items:center;cursor:pointer}
+.beat:hover .play,.beat.on .play{border-color:var(--lamp);color:var(--lamp)}
+.play svg{width:14px;height:14px;fill:currentColor}
+.bt{min-width:0}
+.bt .k{font-family:var(--display);font-weight:300;font-size:20px;letter-spacing:-.01em}
+.bt .s{font-size:13px;color:var(--mist)}
+.bpm{font-family:var(--mono);font-size:14px;color:var(--mist);font-variant-numeric:tabular-nums;text-align:right}
+.bpm b{color:var(--foam);font-weight:500;font-size:18px}
+.dur{font-family:var(--mono);font-size:13px;color:var(--mist);width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.beat .bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--lamp);width:0}
+.beat.on .k{color:var(--lamp)}
+
+/* треки */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--foam);padding:8px 16px;font:14px var(--body);width:220px;max-width:100%}
+.search::placeholder{color:var(--mist)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:28px 20px}
+.tr{text-decoration:none;display:grid;gap:10px;min-width:0}
+.cv{position:relative;aspect-ratio:1;max-width:100%;overflow:hidden;background:var(--sea-2);border-radius:2px}
+.cv i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cv i:nth-child(1){clip-path:inset(0 0 66.6% 0)}
+.cv i:nth-child(2){clip-path:inset(33.3% 0 33.3% 0)}
+.cv i:nth-child(3){clip-path:inset(66.6% 0 0 0)}
+.tr:hover .cv i:nth-child(1),.tr:focus-visible .cv i:nth-child(1){transform:translateX(-7%)}
+.tr:hover .cv i:nth-child(2),.tr:focus-visible .cv i:nth-child(2){transform:translateX(5%)}
+.tr:hover .cv i:nth-child(3),.tr:focus-visible .cv i:nth-child(3){transform:translateX(-3%)}
+.cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:200;font-size:44px;color:var(--mist);background:linear-gradient(160deg,var(--sea-2),var(--line))}
+.cv .rank{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:11px;background:var(--lamp);color:var(--sea);padding:2px 6px;border-radius:2px}
+.tr .t{font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr .m{font-family:var(--mono);font-size:12px;color:var(--mist);font-variant-numeric:tabular-nums;margin-top:-4px}
+.tr:hover .t{color:var(--lamp)}
+.empty{color:var(--mist);padding:24px 0}
+
+/* связь */
+.contact{border-top:1px solid var(--line)}
+.contact .rows{display:grid;gap:0;border-top:1px solid var(--line);max-width:720px}
+.contact a.row{display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;font-family:var(--display);font-weight:300;font-size:clamp(20px,3vw,28px)}
+.contact a.row span:last-child{font-family:var(--mono);font-size:14px;color:var(--mist);align-self:center}
+.contact a.row:hover{color:var(--lamp)}
+footer{padding-block:32px 120px;color:var(--mist);font-size:13px}
+
+/* плеер */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--sea-2) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.player.show{transform:none}
+.player .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:12px}
+.pc{display:flex;gap:6px}
+.pc button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--foam);display:grid;place-items:center;cursor:pointer}
+.pc button#pp{border-color:var(--lamp);color:var(--lamp)}
+.pc svg{width:13px;height:13px;fill:currentColor}
+.pinfo{min-width:0;display:grid;gap:6px}
+.pinfo .pt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{width:100%;accent-color:var(--lamp);height:4px}
+.ptime{font-family:var(--mono);font-size:12px;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@media (max-width:560px){
+  .top nav{gap:14px;font-size:13px}
+  .beat{grid-template-columns:40px minmax(0,1fr) auto;gap:12px}
+  .dur{display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .search{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .name span,.cv i,.player{transition:none}
+}
+.tr{position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.tr .ext{position:absolute;right:8px;top:8px;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sea) 75%,transparent);color:var(--foam);text-decoration:none;font-size:14px;opacity:0;transition:opacity .2s}
+.tr:hover .ext,.tr .ext:focus-visible{opacity:1}
+.cv .pl{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--sea) 35%,transparent)}
+.cv .pl svg{width:34px;height:34px;fill:var(--lamp)}
+.tr:hover .cv .pl,.tr.on .cv .pl{opacity:1}
+.tr.on .t{color:var(--lamp)}
+#scw{position:fixed;width:1px;height:1px;left:-9999px;bottom:0;border:0}
+@media (hover:none){.tr .ext{opacity:1}}
+</style>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <b>nozomi file</b>
+    <nav><a href="#beats">биты</a><a href="#tracks">треки</a><a href="#contact">связь</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="label">кстово · москва · рэп и биты</span>
+    <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
+    <p class="lead">Пишу треки и биты сам, от звука до сведения. Биты выходят под именем <em>тихий океан</em>.</p>
+    <div class="stats" id="stats"></div>
+    <div class="cta">
+      <a class="btn main" href="#beats" id="heroPlay">▶ слушать биты</a>
+      <a class="btn" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener">SoundCloud ↗</a>
+    </div>
+  </div>
+</div>
+
+<section id="beats">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="label">тихий океан type</span>
+        <h2>Биты</h2>
+        <p>Играют прямо здесь. Тональность и темп в названии каждого бита.</p>
+      </div>
+      <div class="chips" role="group" aria-label="Фильтр битов">
+        <button class="chip" data-mode="all" aria-pressed="true">все</button>
+        <button class="chip" data-mode="major" aria-pressed="false">мажор</button>
+        <button class="chip" data-mode="minor" aria-pressed="false">минор</button>
+        <button class="chip" data-sort="bpm" aria-pressed="false">по темпу</button>
+      </div>
+    </div>
+    <div class="beats" id="beatList"></div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="label">soundcloud.com/nozomi-file</span>
+        <h2>Треки</h2>
+        <p id="trackNote">Все релизы с 2023 года. Нажми на обложку, чтобы послушать здесь, или на ↗, чтобы открыть в SoundCloud.</p>
+      </div>
+      <div class="tools">
+        <div class="chips" role="group" aria-label="Порядок треков">
+          <button class="chip" data-tsort="plays" aria-pressed="true">популярные</button>
+          <button class="chip" data-tsort="date" aria-pressed="false">новые</button>
+        </div>
+        <input class="search" id="q" type="search" placeholder="найти трек" aria-label="Найти трек">
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="head"><div><span class="label">связь и букинг</span><h2>Связь</h2></div></div>
+    <div class="rows">
+      <a class="row" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener"><span>SoundCloud</span><span>nozomi-file ↗</span></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">nozomi file · тихий океан</div></footer>
+
+<div class="player" id="player" aria-label="Плеер">
+  <div class="wrap">
+    <div class="pc">
+      <button id="prev" aria-label="Предыдущий бит"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button id="pp" aria-label="Пауза"><svg viewBox="0 0 16 16" id="ppIcon"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+      <button id="next" aria-label="Следующий бит"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+    </div>
+    <div class="pinfo">
+      <div class="pt" id="ptitle">—</div>
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+    </div>
+    <div class="ptime" id="ptime">0:00 / 0:00</div>
+  </div>
+</div>
+<audio id="audio" preload="none"></audio>
+<iframe id="scw" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/nozomi-file&auto_play=false"></iframe>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const PLAY = '<path d="M4 2v12l10-6z"/>', PAUSE = '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.',',')+' млн' : n >= 1e4 ? Math.round(n/1e3)+' тыс.' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.',',')+' тыс.' : String(n);
+const mmss = s => !isFinite(s) ? '0:00' : Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const plural = (n, a, b, c) => { const m10=n%10, m100=n%100; return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c; };
+
+/* --- распад имени --- */
+const name = $('#name');
+name.querySelectorAll('.w').forEach(w => { w.innerHTML = [...w.textContent].map(ch => `<span>${ch}</span>`).join(''); });
+const letters = [...name.querySelectorAll('.w span')];
+const seeds = letters.map(() => ({ x:(Math.random()-.5)*2, y:(Math.random()-.5)*2, r:(Math.random()-.5)*2 }));
+let px = -1e4, py = -1e4, drift = 0;
+function shatter() {
+  letters.forEach((el, i) => {
+    const b = el.getBoundingClientRect(), cx = b.left + b.width/2 - (el._tx||0), cy = b.top + b.height/2 - (el._ty||0);
+    const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), R = 170;
+    let f = d < R ? (1 - d/R) : 0;
+    const s = seeds[i];
+    const tx = (d ? dx/d : 0) * f * 46 + s.x * drift * 120;
+    const ty = (d ? dy/d : 0) * f * 46 + s.y * drift * 70;
+    el._tx = tx; el._ty = ty;
+    el.style.transform = `translate(${tx}px,${ty}px) rotate(${s.r * (f*14 + drift*30)}deg)`;
+    el.style.opacity = String(1 - drift*.75);
+    el.classList.toggle('hot', f > .55);
+  });
+}
+if (!reduce) {
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; shatter(); }, { passive:true });
+  name.addEventListener('pointerleave', () => { px = py = -1e4; shatter(); });
+  addEventListener('scroll', () => {
+    const h = name.getBoundingClientRect();
+    drift = Math.min(1, Math.max(0, -h.top / (h.height*1.6) + .05));
+    if (scrollY < 4) drift = 0;
+    shatter();
+  }, { passive:true });
+}
+addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 10), { passive:true });
+
+/* --- волны: линии океана, слышат бит --- */
+const cv = $('#sea'), ctx = cv.getContext('2d');
+let W=0, H=0, dpr=1, level=0, analyser=null, freq=null, t0=performance.now();
+function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+addEventListener('resize', size); size();
+const css = getComputedStyle(document.documentElement);
+const LINE = css.getPropertyValue('--line').trim(), LAMP = css.getPropertyValue('--lamp').trim();
+function draw(now){
+  const t = (now - t0) / 1000;
+  if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
+  else if (analyser && !audio.paused) { analyser.getByteFrequencyData(freq); let s=0; for (let i=0;i<24;i++) s+=freq[i]; level += ((s/24/255) - level) * .25; } else level *= .95;
+  ctx.clearRect(0,0,W,H);
+  const rows = 22, top = H*.38, cvTop = cv.getBoundingClientRect().top;
+  for (let r=0; r<rows; r++) {
+    const y0 = top + (H-top) * (r/(rows-1)), depth = r/(rows-1);
+    ctx.beginPath();
+    for (let x=0; x<=W; x+=8) {
+      const dxp = x - px, dyp = y0 - (py - cvTop);
+      const near = Math.exp(-(dxp*dxp + dyp*dyp) / 9000);
+      const y = y0
+        + Math.sin(x*.006 + t*.6 + r*.5) * (4 + depth*6)
+        + Math.sin(x*.017 - t*1.1 + r) * (2 + level*28*(1-depth*.5))
+        - near * 18 * Math.sin(t*3 + x*.03);
+      x ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    }
+    ctx.strokeStyle = r === Math.round(rows*.3) && level > .02 ? LAMP : LINE;
+    ctx.globalAlpha = .35 + depth*.65;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (!reduce) requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* --- данные --- */
+Promise.all([fetch('beats.json').then(r=>r.json()), fetch('tracks.json').then(r=>r.json())]).then(([beats, tracks]) => {
+  const total = tracks.reduce((a,t)=>a+t.p,0);
+  const top = [...tracks].sort((a,b)=>b.p-a.p)[0];
+  $('#stats').innerHTML =
+    `<span><strong>${fmt(total)}</strong>прослушиваний</span>` +
+    `<span><strong>${tracks.length}</strong>${plural(tracks.length,'трек','трека','треков')}</span>` +
+    `<span><strong>${beats.length}</strong>${plural(beats.length,'бит','бита','битов')}</span>` +
+    `<span><strong>${fmt(top.p)}</strong>«${top.t.replace(/ feat\..*/,'')}»</span>`;
+  initBeats(beats); initTracks(tracks);
+});
+
+/* --- биты --- */
+const audio = $('#audio');
+let list = [], view = [], cur = -1, mode = 'all', byBpm = false;
+let src = 'beat', scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [];
+const isMinor = k => /minor/i.test(k);
+const prettyKey = k => k.replace(/\s*(major|minor)/i, (m, x) => ' ' + (x.toLowerCase()==='major'?'мажор':'минор')).replace(/^([a-g])/i, c => c.toUpperCase()).replace('#','♯');
+function initBeats(beats){
+  list = beats.map((b,i)=>({...b, i, title: prettyKey(b.k)}));
+  render();
+  list.forEach(b => { const a = new Audio(); a.preload='metadata'; a.src=b.f; a.addEventListener('loadedmetadata', () => { b.dur = a.duration; const el = document.querySelector(`.beat[data-i="${b.i}"] .dur`); if (el) el.textContent = mmss(a.duration); }); });
+}
+function render(){
+  view = list.filter(b => mode==='all' || (mode==='minor') === isMinor(b.k));
+  if (byBpm) view.sort((a,b)=>a.bpm-b.bpm);
+  $('#beatList').innerHTML = view.map(b => `
+    <div class="beat${b.i===cur?' on':''}" data-i="${b.i}">
+      <button class="play" aria-label="${b.i===cur&&!audio.paused?'Пауза':'Играть'}: ${b.title}"><svg viewBox="0 0 16 16">${b.i===cur&&!audio.paused?PAUSE:PLAY}</svg></button>
+      <div class="bt"><div class="k">${b.title}</div><div class="s">тихий океан type${b.w?' · совместно с '+b.w:''}</div></div>
+      <div class="bpm"><b>${b.bpm}</b> bpm</div>
+      <div class="dur">${b.dur?mmss(b.dur):''}</div>
+      <div class="bar"></div>
+    </div>`).join('') || '<div class="empty">Таких битов нет.</div>';
+}
+$('#beatList').addEventListener('click', e => { const row = e.target.closest('.beat'); if (row) toggle(+row.dataset.i); });
+document.querySelectorAll('[data-mode]').forEach(c => c.addEventListener('click', () => {
+  mode = c.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x===c))); render();
+}));
+const sortChip = $('[data-sort]');
+sortChip.addEventListener('click', () => { byBpm = !byBpm; sortChip.setAttribute('aria-pressed', String(byBpm)); render(); });
+
+function ensureAudioGraph(){
+  if (analyser) return;
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const src = ac.createMediaElementSource(audio);
+    analyser = ac.createAnalyser(); analyser.fftSize = 256; freq = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser); analyser.connect(ac.destination);
+    audio._ac = ac;
+  } catch (e) { analyser = null; }
+}
+function toggle(i){
+  if (src === 'sc' && scW) { scW.pause(); }
+  src = 'beat';
+  ensureAudioGraph();
+  if (audio._ac && audio._ac.state === 'suspended') audio._ac.resume();
+  if (i === cur) { audio.paused ? audio.play() : audio.pause(); return; }
+  cur = i; const b = list[i];
+  audio.src = b.f; audio.play();
+  $('#ptitle').textContent = `${b.title} · ${b.bpm} bpm${b.w?' · с '+b.w:''}`;
+  $('#player').classList.add('show');
+}
+function step(d){
+  if (src === 'sc') { if (!tview.length) return; let k = tview.indexOf(scCur); k = (k + d + tview.length) % tview.length; playTrack(tview[k]); return; }
+  if (!view.length) return;
+  let k = view.findIndex(b => b.i === cur); k = (k + d + view.length) % view.length; toggle(view[k].i);
+}
+$('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+$('#pp').onclick = () => { if (src === 'sc') { scW && scW.toggle(); } else if (cur >= 0) toggle(cur); };
+$('#heroPlay').addEventListener('click', () => { if (cur < 0 && list.length) toggle(list[0].i); });
+function sync(){
+  const on = src === 'sc' ? scPlaying : !audio.paused;
+  document.querySelectorAll('.tr').forEach(c => c.classList.toggle('on', src === 'sc' && +c.dataset.i === scCur));
+  $('#ppIcon').innerHTML = on ? PAUSE : PLAY; $('#pp').setAttribute('aria-label', on ? 'Пауза' : 'Играть');
+  document.querySelectorAll('.beat').forEach(r => {
+    const me = src === 'beat' && +r.dataset.i === cur; r.classList.toggle('on', me);
+    r.querySelector('.play svg').innerHTML = me && on ? PAUSE : PLAY;
+    if (!me) r.querySelector('.bar').style.width = '0';
+  });
+}
+audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
+audio.addEventListener('ended', () => step(1));
+let seeking = false;
+audio.addEventListener('timeupdate', () => {
+  if (src !== 'beat') return;
+  const p = audio.duration ? audio.currentTime / audio.duration : 0;
+  if (!seeking) $('#seek').value = Math.round(p*1000);
+  $('#ptime').textContent = `${mmss(audio.currentTime)} / ${mmss(audio.duration)}`;
+  const bar = document.querySelector(`.beat[data-i="${cur}"] .bar`); if (bar) bar.style.width = (p*100)+'%';
+});
+$('#seek').addEventListener('input', () => { seeking = true; });
+$('#seek').addEventListener('change', e => {
+  if (src === 'sc') { if (scW && scDur) scW.seekTo(e.target.value/1000*scDur); }
+  else if (audio.duration) audio.currentTime = e.target.value/1000*audio.duration;
+  seeking = false;
+});
+addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && !/INPUT|BUTTON|A/.test(document.activeElement.tagName)) { e.preventDefault(); $('#pp').click(); } });
+
+/* --- SoundCloud: треки играют через официальный виджет --- */
+function initSC(){
+  if (!window.SC || !SC.Widget) return;
+  scW = SC.Widget($('#scw'));
+  const E = SC.Widget.Events;
+  scW.bind(E.PLAY, () => { scPlaying = true; if (src === 'sc') { audio.pause(); sync(); } scW.getDuration(d => scDur = d); });
+  scW.bind(E.PAUSE, () => { scPlaying = false; sync(); });
+  scW.bind(E.FINISH, () => { scPlaying = false; step(1); });
+  scW.bind(E.PLAY_PROGRESS, e => {
+    if (src !== 'sc') return;
+    if (!seeking) $('#seek').value = Math.round(e.relativePosition*1000);
+    $('#ptime').textContent = `${mmss(e.currentPosition/1000)} / ${mmss(scDur/1000)}`;
+  });
+}
+function playTrack(i){
+  const x = tracks[i]; if (!x) return;
+  if (!scW) { window.open(x.u, '_blank', 'noopener'); return; }
+  if (src === 'beat') audio.pause();
+  src = 'sc';
+  if (i === scCur) { scW.toggle(); return; }
+  scCur = i; scDur = 0;
+  $('#ptitle').textContent = x.t;
+  $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
+  $('#player').classList.add('show');
+  scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { scW.play(); scW.getDuration(d => scDur = d); } });
+  sync();
+}
+initSC();
+
+/* --- треки --- */
+let tracks = [], tsort = 'plays', q = '';
+function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); const ranked = [...t].sort((a,b)=>b.p-a.p); ranked.slice(0,5).forEach((x,i)=>x.rank=i+1); drawTracks(); }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function drawTracks(){
+  let t = tracks.filter(x => !q || x.t.toLowerCase().includes(q));
+  t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
+  tview = t.map(x => x.i);
+  $('#grid').innerHTML = t.map(x => {
+    const img = x.c ? `<i style="background-image:url('${x.c}')"></i>`.repeat(3) : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
+    return `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
+      <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>${x.rank?`<span class="rank">топ ${x.rank}</span>`:''}
+        <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
+      <div class="t">${esc(x.t)}</div>
+      <div class="m">${fmt(x.p)} · ${x.d.slice(0,4)}</div></div>`;
+  }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
+}
+$('#grid').addEventListener('click', e => { if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
+$('#grid').addEventListener('keydown', e => { const c = e.target.closest('.tr'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playTrack(+c.dataset.i); } });
+document.querySelectorAll('[data-tsort]').forEach(c => c.addEventListener('click', () => {
+  tsort = c.dataset.tsort; document.querySelectorAll('[data-tsort]').forEach(x => x.setAttribute('aria-pressed', String(x===c))); drawTracks();
+}));
+$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); drawTracks(); });
+})();
+</script>
+
+</body>
+</html>
