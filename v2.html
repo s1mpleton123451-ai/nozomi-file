@@ -204,7 +204,7 @@ document.addEventListener('keydown', e => { const r = e.target.closest && e.targ
 
 /* звук + анализ бочки */
 let ac = null, an = null, fr = null;
-function graph(){ if (an) return; try { ac = new (window.AudioContext||window.webkitAudioContext)(); const s = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 512; fr = new Uint8Array(an.frequencyBinCount); s.connect(an); an.connect(ac.destination); } catch (e) {} }
+function graph(){ if (an) return; try { ac = new (window.AudioContext||window.webkitAudioContext)(); const s = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .2; fr = new Uint8Array(an.frequencyBinCount); s.connect(an); an.connect(ac.destination); } catch (e) {} }
 function playBeat(i){
   if (src === 'sc' && scW) scW.pause();
   src = 'beat'; graph(); if (ac && ac.state === 'suspended') ac.resume();
@@ -253,8 +253,9 @@ function frame(now){
   if (src === 'beat' && an && !audio.paused) { an.getByteFrequencyData(fr); for (let i = 1; i < 6; i++) low += fr[i]; low /= 5*255; }
   else if (src === 'sc' && scPlaying) { const t = (now - t0) / 1000; low = Math.max(0, Math.sin(t * Math.PI * 2 * 1.15)) ** 8 * .9; }
   const rise = low - avg;
-  avg = low;
-  if (rise > .06 && low > .35 && now - lastKick > 160) { kick = 1; lastKick = now; }
+  avg += (low - avg) * .1;
+  window.__nf = { low, avg };
+  if (rise > .09 && low > .3 && now - lastKick > 160) { kick = 1; lastKick = now; }
   kick *= .84;
   lvl += ((low > .05 ? low : 0) - lvl) * .15;
   if (!reduce) {
