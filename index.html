@@ -256,21 +256,7 @@ a,button,.tr,.beat,[role="button"],input[type="range"],label{cursor:var(--cur-ho
 .grade::after{content:"";position:absolute;inset:0;background:rgba(48,40,30,.10);mix-blend-mode:lighten;opacity:0}
 :root[data-theme="dark"] .grade::after{opacity:1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grade::after{opacity:1}}
-:root[data-theme="light"] .leaks{mix-blend-mode:soft-light}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .leaks{mix-blend-mode:soft-light}}
-/* засветы плёнки по краям: медленно плывут, вспыхивают на басе */
-.leaks{position:fixed;inset:0;z-index:28;pointer-events:none;mix-blend-mode:screen;opacity:calc(.55 + var(--flash,0) * .6)}
-.leaks i{position:absolute;border-radius:50%;filter:blur(60px)}
-.leaks i:nth-child(1){width:46vw;height:70vh;left:-18vw;top:-10vh;background:radial-gradient(circle,rgba(255,96,24,.9),rgba(255,40,60,.35) 45%,transparent 70%);animation:leak1 23s ease-in-out infinite alternate}
-.leaks i:nth-child(2){width:30vw;height:50vh;right:-12vw;top:30vh;background:radial-gradient(circle,rgba(255,200,110,.75),rgba(255,120,40,.3) 50%,transparent 72%);animation:leak2 31s ease-in-out infinite alternate}
-.leaks i:nth-child(3){width:24vw;height:30vh;left:30vw;bottom:-14vh;background:radial-gradient(circle,rgba(255,60,90,.5),transparent 70%);animation:leak3 19s ease-in-out infinite alternate}
-@keyframes leak1{0%{transform:translate(0,0) scale(1);opacity:.85}50%{opacity:.4}100%{transform:translate(6vw,12vh) scale(1.2);opacity:.95}}
-@keyframes leak2{0%{transform:translate(0,0);opacity:.3}100%{transform:translate(-5vw,-14vh) scale(1.3);opacity:.8}}
-@keyframes leak3{0%{transform:translate(0,0);opacity:.2}100%{transform:translate(12vw,-6vh);opacity:.6}}
-:root[data-theme="light"] .leaks{opacity:calc(.35 + var(--flash,0) * .5)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .leaks{opacity:calc(.35 + var(--flash,0) * .5)}}
 /* вспышка на басе */
-.flashbulb{position:fixed;inset:0;z-index:26;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(255,250,235,.9),rgba(255,240,210,.25) 60%,transparent 85%);opacity:calc(var(--flash,0) * var(--flash,0) * .35)}
 /* имя: пересвет и двоение цвета, как у дешёвого объектива */
 .name{text-shadow:-.012em 0 rgba(255,30,70,.55),.012em 0 rgba(0,210,255,.45),0 0 .18em rgba(255,236,210,.35)}
 h2{text-shadow:-2px 0 rgba(255,30,70,.4),2px 0 rgba(0,210,255,.35)}
@@ -279,7 +265,6 @@ h2{text-shadow:-2px 0 rgba(255,30,70,.4),2px 0 rgba(0,210,255,.35)}
 .tr:hover .cv img.real,.tr.on .cv img.real{filter:contrast(1.1) saturate(1.05) sepia(.08) brightness(1.08)!important}
 .cv::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 8%,rgba(255,150,60,.45),transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.35));mix-blend-mode:screen}
 .hero .fog{opacity:.5}
-@media (prefers-reduced-motion:reduce){.leaks i{animation:none}}
 
 /* ===== правки 28.11: минимум плёнки, без анимации имени, ч/б обложки ===== */
 .name,.name *{cursor:var(--cur) 18 18,auto!important}
@@ -291,9 +276,6 @@ body::after{opacity:.05!important}
 .vignette{background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 65%,rgba(10,14,8,.18) 100%)!important}
 .grade::before{opacity:.5}
 .grade::after{display:none}
-.leaks{opacity:calc(.22 + var(--flash,0) * .35)!important}
-.leaks i{filter:blur(80px)}
-.flashbulb{opacity:calc(var(--flash,0) * var(--flash,0) * .12)!important}
 .hero .fog{opacity:.2!important}
 .cv::after{display:none!important}
 .cv img.real{filter:grayscale(1) contrast(1.08)!important;transition:filter .35s}
@@ -301,8 +283,6 @@ body::after{opacity:.05!important}
 
 
 /* ===== без засветов на басе; русское эмо 2000-х при наведении на имя ===== */
-.leaks{opacity:.18!important}
-.flashbulb{display:none!important}
 .name{position:relative}
 /* дождь по стеклу */
 .name{filter:url(#rain)}
@@ -358,10 +338,7 @@ html,body{overflow-x:clip}
 /* телефон: лёгкий режим плёнки — без смешивания слоёв и анимаций, чтобы не дёргалось */
 @media (hover:none),(pointer:coarse){
   body::after{animation:none!important;mix-blend-mode:normal!important;opacity:.05!important;inset:0!important}
-  .leaks{mix-blend-mode:normal!important;opacity:.18!important}
-  .leaks i{animation:none!important;filter:none!important}
   .hero .fog{animation:none!important;filter:none!important;opacity:.5}
-  .flashbulb{display:none!important}
   .top,.player{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .top{background:var(--paper)!important}
   .player{background:var(--paper-2)!important}
@@ -396,7 +373,7 @@ html,body{overflow-x:clip}
   <div class="glass" id="glass" aria-hidden="true"></div>
   <div class="glass-hint" id="glassHint" aria-hidden="true">протри стекло</div>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="quake" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="quakeMap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
 
 <main>
 <section id="tracks">
@@ -543,7 +520,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors
 let bassAn = null, bassBuf = null, peakRms = 0, env = 0, headMark = document.querySelector('.top b .mk'), wave = null, scPos = 0, scPosAt = 0;
 const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')], mark = document.querySelector('.bgmark'), veinFill = document.querySelector('#veinFill');
 let heroOn = true; new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(document.querySelector('.hero'));
-let lastFlash = '', lastMarkIdle = false; const flashEls = [document.querySelector('.leaks'), document.querySelector('.flashbulb')].filter(Boolean);
+let lastFlash = '', lastMarkIdle = false; const flashEls = [];
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -686,7 +663,6 @@ function ensureAudioGraph(){
   } catch (e) { analyser = null; }
 }
 function toggle(i){
-  askMotion();
   if (src === 'sc' && scW) { scW.pause(); }
   src = 'beat';
   ensureAudioGraph();
@@ -790,7 +766,6 @@ let tapT = 0;
 function tapOn(){ $('#scw').classList.add('tap'); $('#scw').style.height = '20px'; if (!$('#taphint')) document.body.insertAdjacentHTML('beforeend', '<div class="taphint" id="taphint">Нажми ▶ в полоске SoundCloud — iPhone просит запуск вручную</div>'); }
 function tapOff(){ $('#scw').classList.remove('tap'); const h = $('#taphint'); if (h) h.remove(); }
 function playTrack(i){
-  askMotion();
   const x = tracks[i]; if (!x) return;
   if (x.f) { /* композиция лежит на сайте — играет без SoundCloud и без VPN */
     if (src === 'sc' && scW) scW.pause();
@@ -897,34 +872,6 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   size();
 })();
 
-/* --- тряска телефона: рябь по экрану и звук на миг плывёт --- */
-let motionAsked = false;
-function askMotion(){
-  if (motionAsked) return; motionAsked = true;
-  try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) {}
-}
-let lastShake = 0;
-function quake(){
-  const now = performance.now(); if (now - lastShake < 1200) return; lastShake = now;
-  const map = document.getElementById('quakeMap'), els = [document.querySelector('.hero'), document.querySelector('main')];
-  els.forEach(el => el && (el.style.filter = 'url(#quake)'));
-  env = 1;
-  if (src !== 'sc' && !audio.paused) { try { audio.preservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {} }
-  const t0q = performance.now();
-  (function f(){
-    const k = (performance.now() - t0q) / 900; if (k >= 1) { map.setAttribute('scale', 0); els.forEach(el => el && (el.style.filter = '')); audio.playbackRate = 1; return; }
-    const amp = Math.sin(k * Math.PI) * (1 - k);
-    map.setAttribute('scale', (amp * 46 * Math.sin(k * 30)).toFixed(1));
-    if (src !== 'sc' && !audio.paused) audio.playbackRate = 1 + amp * .14 * Math.sin(k * 22);
-    requestAnimationFrame(f);
-  })();
-}
-addEventListener('devicemotion', e => {
-  const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null; if (!a) return;
-  if (audio.paused && !scPlaying) return;
-  if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 24) quake();
-});
-window.__quake = quake;
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
   const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 2700, K = matchMedia('(pointer: coarse)').matches ? 0.36 : 0.6;
@@ -1089,7 +1036,6 @@ $('#radio').addEventListener('click', () => {
   radio = !radio;
   $('#radio').setAttribute('aria-pressed', String(radio));
   $('#player').classList.toggle('radio', radio);
-  askMotion();
   if (radio) radioNext();
 });
 function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
@@ -1120,7 +1066,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 <feTurbulence type="fractalNoise" baseFrequency="0.011 0.0035" numOctaves="1" seed="11" result="n"><animate attributeName="baseFrequency" dur="5s" values="0.011 0.0035;0.012 0.0065;0.011 0.0035" repeatCount="indefinite"/></feTurbulence>
 <feDisplacementMap id="rainmap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feGaussianBlur id="rainblur" in="d" stdDeviation="0"/></filter></svg>
-<div class="flashbulb" aria-hidden="true"></div><div class="grade" aria-hidden="true"></div><div class="leaks" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grade" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 
 
