@@ -918,7 +918,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
   wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
   wg.setTransform(K, 0, 0, K, 0, 0); dg.setTransform(K, 0, 0, K, 0, 0);   /* рисуем в координатах стены 3000×2700 */
-  const CAN = { c: '#111111', w: 28, k: 's' }, MAX_PTS = 6000;
+  const CAN = { c: '#111111', w: 28, k: 's' }, MAX_PTS = 200000;
   let strokes = [], curS = null, tags = [], drawing = false;
   const seed = n => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
