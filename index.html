@@ -927,59 +927,13 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     }
     g.globalAlpha = 1;
   }
-  /* один подтёк: тонкая неровная струйка, у начала шире, внизу капля с бликом */
-  function drip(g, x0, y0, len, base, r){
-    const L = [], Rr = [], steps = Math.max(6, Math.round(len / 5));
-    let x = x0, dx = 0;
-    for (let k = 0; k <= steps; k++) {
-      const t = k / steps, y = y0 + len * t;
-      dx += (r() - .5) * .35; dx *= .92; x += dx;
-      let w = base * (1 + 1.4 * Math.pow(1 - t, 3)) * (.85 + r() * .3);
-      if (t > .82) w *= 1 + (t - .82) * 2.2;                 /* к концу краска собирается */
-      L.push(x - w / 2, y); Rr.push(x + w / 2, y);
-    }
-    g.fillStyle = '#0c0c0c'; g.globalAlpha = .94; g.beginPath(); g.moveTo(L[0], L[1]);
-    for (let i = 2; i < L.length; i += 2) g.lineTo(L[i], L[i+1]);
-    for (let i = Rr.length - 2; i >= 0; i -= 2) g.lineTo(Rr[i], Rr[i+1]);
-    g.closePath(); g.fill();
-    const ex = L[L.length - 2] + base * .9 * 0 + (Rr[Rr.length - 2] - L[L.length - 2]) / 2, ey = y0 + len;
-    g.beginPath(); g.ellipse(ex, ey + base * .5, base * 1.15, base * 1.6, 0, 0, 7); g.fill();
-    g.globalAlpha = .16; g.strokeStyle = '#fff'; g.lineWidth = Math.max(.6, base * .22); g.lineCap = 'round';   /* мокрый блик */
-    g.beginPath(); for (let i = 0, n = L.length; i < n * .8; i += 2) { const hx = L[i] + (Rr[i] - L[i]) * .3; i ? g.lineTo(hx, L[i+1]) : g.moveTo(hx, L[i+1]); } g.stroke();
-    g.globalAlpha = .28; g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - base * .4, ey + base * .1, base * .35, 0, 7); g.fill();
-    g.globalAlpha = 1;
-  }
-  /* там, где краски много (держали на месте или прошли несколько раз), она стекает */
-  function drips(g, p, R, r){
-    const C = R * .9, cells = new Map();
-    for (let i = 0; i < p.length; i += 2) {
-      const k = Math.floor(p[i] / C) + ',' + Math.floor(p[i+1] / C);
-      const c = cells.get(k) || { n: 0, sx: 0, my: 0 }; c.n++; c.sx += p[i]; c.my = Math.max(c.my, p[i+1]); cells.set(k, c);
-    }
-    const used = new Set(), placed = [];
-    [...cells.entries()].sort((a, b) => b[1].n - a[1].n).forEach(([k, c]) => {
-      if (c.n < 7 || used.has(k)) return;
-      const [cx, cy] = k.split(',').map(Number);
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 2; b++) used.add((cx + a) + ',' + (cy + b));
-      const ox = c.sx / c.n, n = 1 + Math.floor(r() * Math.min(3, (c.n - 5) / 6));
-      for (let q = 0; q < n; q++) {
-        const len = Math.min(560, (c.n - 4) * (9 + r() * 13)) * (q ? .35 + r() * .6 : 1);
-        const dx = ox + (r() - .5) * R * 1.1;
-        let bot = c.my;
-        for (let i = 0; i < p.length; i += 2) if (Math.abs(p[i] - dx) < R * .55 && p[i+1] > bot && p[i+1] < c.my + R * 10) bot = p[i+1];
-        if (placed.some(([px, py]) => Math.abs(px - dx) < R * .5 && Math.abs(py - bot) < R * 1.5)) continue;
-        placed.push([dx, bot]);
-        drip(g, dx, bot + R * (.3 + r() * .15), len, 3.2 + r() * 2.6, r);
-      }
-    });
-  }
   function marker(g, st){
     const p = st.p; g.strokeStyle = st.c; g.lineWidth = st.w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(p[0], p[1]);
     if (p.length === 2) g.lineTo(p[0] + .1, p[1]); else for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i+1]); g.stroke();
   }
   function paint(g, st, sd){
     if (st.k !== 's') return marker(g, st);
-    const R = st.w * 1.3, r = seed(sd); spray(g, st.p, R, r, 0); drips(g, st.p, R, r);
+    const R = st.w * 1.3, r = seed(sd); spray(g, st.p, R, r, 0);
   }
   function drawWall(){ wg.fillStyle = pat || (dark ? '#3a3a38' : '#b9b8b3'); wg.fillRect(0, 0, W, H); grime(wg); tags.forEach(t => t.s.forEach((st, k) => paint(wg, st, hash(t.id + k)))); }
   function drawDraft(){ dg.clearRect(0, 0, W, H); strokes.forEach(st => paint(dg, st, st.sd)); }
