@@ -740,7 +740,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rain" x="-4%" y="-12%" width="108%" height="130%" color-interpolation-filters="sRGB">
-<feTurbulence type="turbulence" baseFrequency="0.018 0.0045" numOctaves="1" seed="11" result="n"><animate attributeName="baseFrequency" dur="6s" values="0.018 0.0045;0.02 0.008;0.018 0.0045" repeatCount="indefinite"/></feTurbulence>
+<feTurbulence type="fractalNoise" baseFrequency="0.011 0.0035" numOctaves="1" seed="11" result="n"><animate attributeName="baseFrequency" dur="5s" values="0.011 0.0035;0.012 0.0065;0.011 0.0035" repeatCount="indefinite"/></feTurbulence>
 <feDisplacementMap id="rainmap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feGaussianBlur id="rainblur" in="d" stdDeviation="0"/></filter></svg>
 <div class="flashbulb" aria-hidden="true"></div><div class="grade" aria-hidden="true"></div><div class="leaks" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -770,7 +770,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
     if (Math.abs(target - cur) > .05) raf = requestAnimationFrame(step); else { cur = target; map.setAttribute('scale', cur); raf = 0; }
   };
   const go = v => { target = v; if (!raf) raf = requestAnimationFrame(step); };
-  nm.addEventListener('pointerenter', () => go(34));
+  nm.addEventListener('pointerenter', () => go(46));
   nm.addEventListener('pointerleave', () => go(0));
 })();
 </script>
