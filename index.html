@@ -239,8 +239,6 @@ body::after{content:"";position:fixed;inset:-40%;z-index:30;pointer-events:none;
 .bgmark .drip{filter:hue-rotate(290deg) saturate(.55) brightness(.85)}
 .top b .mk img:last-child{filter:hue-rotate(290deg) saturate(.55)}
 /* штамп даты как у старой цифровой камеры */
-.stamp{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:31;pointer-events:none;font:22px "Share Tech Mono",monospace;letter-spacing:.06em;color:#ff8f2a;text-shadow:0 0 4px rgba(255,120,20,.7),0 0 1px #ffb35c;opacity:.9}
-.player.show ~ .stamp{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .btn.page{border-radius:0;font-family:var(--body);font-weight:400;font-size:15px;letter-spacing:.04em;border:1px solid var(--ink)}
 .btn.page[aria-current="page"]{background:var(--ink);color:var(--paper)}
 h2{font-weight:300}
@@ -339,13 +337,34 @@ body::after{opacity:.05!important}
 .pboard{position:relative;width:100%;aspect-ratio:3000/2700}
 .pboard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pDraft{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23000' stroke-opacity='.55' stroke-dasharray='2 2'/%3E%3Ccircle cx='14' cy='14' r='1.5'/%3E%3C/svg%3E") 14 14,crosshair;touch-action:none}
-.pmsg{min-height:1.4em;padding-top:10px;font-size:13px;color:var(--muted)}
+.pmsg{flex-basis:100%;order:3;min-height:1.4em;font-size:14px;color:var(--blood)}
 @media (hover:none),(max-width:760px){
   .pmode{display:inline-block}
-  .pboard{width:250vw;max-width:1100px}
+  .pboard{width:100%}
   #pDraft{touch-action:pan-x pan-y}
   .paint.drawing #pDraft{touch-action:none}
   .phint{flex-basis:100%}
+}
+/* телефон: ничего не шире экрана */
+html,body{overflow-x:clip}
+@media (max-width:560px){
+  .top .right{gap:10px}
+  .top nav{gap:10px;font-size:12.5px}
+  .top nav a[href="#contact"]{display:none}
+  .player .wrap{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  .player .ptime,.player .skip{display:none}
+  .pc{gap:2px}
+}
+/* телефон: лёгкий режим плёнки — без смешивания слоёв и анимаций, чтобы не дёргалось */
+@media (hover:none),(pointer:coarse){
+  body::after{animation:none!important;mix-blend-mode:normal!important;opacity:.05!important;inset:0!important}
+  .leaks{mix-blend-mode:normal!important;opacity:.18!important}
+  .leaks i{animation:none!important;filter:none!important}
+  .hero .fog{animation:none!important;filter:none!important;opacity:.5}
+  .flashbulb{display:none!important}
+  .top,.player{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .top{background:var(--paper)!important}
+  .player{background:var(--paper-2)!important}
 }
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
@@ -418,6 +437,7 @@ body::after{opacity:.05!important}
   <div class="paint">
     <div class="wrap pctl">
       <span class="phint">зажми и веди — баллончик. подержи на месте или пройди несколько раз — краска потечёт</span>
+      <div class="pmsg" id="pMsg" role="status"></div>
       <div class="pacts">
         <button type="button" class="btn pmode" id="pMode" aria-pressed="false">рисовать</button>
         <button type="button" class="btn" id="pUndo">отменить</button>
@@ -431,7 +451,6 @@ body::after{opacity:.05!important}
         <canvas id="pDraft" width="1800" height="1620" aria-hidden="true"></canvas>
       </div>
     </div>
-    <div class="wrap"><div class="pmsg" id="pMsg" role="status"></div></div>
   </div>
 </section>
 
@@ -526,6 +545,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors
 let bassAn = null, bassBuf = null, peakRms = 0, env = 0, headMark = document.querySelector('.top b .mk'), wave = null, scPos = 0, scPosAt = 0;
 const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')], mark = document.querySelector('.bgmark'), veinFill = document.querySelector('#veinFill');
 let heroOn = true; new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(document.querySelector('.hero'));
+let lastFlash = '', lastMarkIdle = false; const flashEls = [document.querySelector('.leaks'), document.querySelector('.flashbulb')].filter(Boolean);
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -543,14 +563,19 @@ function draw(now){
   }
   env = e > env ? e : env * .86;
   const cone = env * env;
-  document.documentElement.style.setProperty('--flash', (cone > .5 ? cone : cone * .4).toFixed(3));
+  const fl = (cone > .5 ? cone : cone * .4).toFixed(2);
+  if (fl !== lastFlash) { lastFlash = fl; flashEls.forEach(el => el.style.setProperty('--flash', fl)); }
   /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
   const buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
+  const idle = cone < .004;
+  if (idle && lastMarkIdle) { /* тишина — ничего не трогаем */ } else {
+  lastMarkIdle = idle;
   mark.style.transform = `translate(calc(-50% + ${(j()*11*buzz).toFixed(2)}px), calc(-46% + ${(j()*11*buzz).toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*1.3*buzz).toFixed(3)}deg)`;
   /* размытие на басе: лого «дрожит» как диффузор */
   mark.style.filter = cone > .03 ? `blur(${(cone*9).toFixed(2)}px)` : '';
   if (headMark) headMark.style.filter = cone > .03 ? `blur(${(cone*1.6).toFixed(2)}px)` : '';
   if (headMark) headMark.style.transform = `translate(${(j()*1.5*buzz).toFixed(2)}px,${(j()*1.5*buzz).toFixed(2)}px) scale(${(1 + cone*.2).toFixed(3)})`;
+  }
   /* сайт не трясётся — только лого */
   veinFill.style.setProperty('--pulse', (1 + cone*1.5).toFixed(2));
   if (!heroOn) { requestAnimationFrame(draw); return; }
@@ -838,7 +863,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 /* --- запотевшее стекло --- */
 (() => {
   const glass = $('#glass'), hint = $('#glassHint'), hero = document.querySelector('.hero');
-  if (!glass || !CSS.supports('(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))')) { if (glass) glass.remove(); if (hint) hint.remove(); return; }
+  if (!glass || matchMedia('(hover: none), (pointer: coarse)').matches || !CSS.supports('(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))')) { if (glass) glass.remove(); if (hint) hint.remove(); return; }
   const K = 6, m = document.createElement('canvas'), g = m.getContext('2d');
   let last = null, live = 0, timer = 0, touched = false;
   function size(){ m.width = Math.max(40, Math.round(hero.clientWidth / K)); m.height = Math.max(30, Math.round(hero.clientHeight / K)); g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
@@ -898,14 +923,16 @@ function quake(){
 }
 addEventListener('devicemotion', e => {
   const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null; if (!a) return;
-  if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 16) quake();
+  if (audio.paused && !scPlaying) return;
+  if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 24) quake();
 });
 window.__quake = quake;
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
-  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 2700, K = 0.6;
+  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 2700, K = matchMedia('(pointer: coarse)').matches ? 0.36 : 0.6;
   const wall = $('#pWall'); if (!wall) return;
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
+  wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
   wg.setTransform(K, 0, 0, K, 0, 0); dg.setTransform(K, 0, 0, K, 0, 0);   /* рисуем в координатах стены 3000×2700 */
   const CAN = { c: '#111111', w: 28, k: 's' }, MAX_PTS = 6000;
   let strokes = [], curS = null, tags = [], drawing = false;
@@ -1095,16 +1122,6 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 <feGaussianBlur id="rainblur" in="d" stdDeviation="0"/></filter></svg>
 <div class="flashbulb" aria-hidden="true"></div><div class="grade" aria-hidden="true"></div><div class="leaks" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="vignette" aria-hidden="true"></div>
-<script>
-(() => {
-  /* штамп даты */
-  const st = document.createElement('div'); st.className = 'stamp'; st.setAttribute('aria-hidden','true'); document.body.appendChild(st);
-  const p2 = n => String(n).padStart(2,'0');
-  const tick = () => { const d = new Date(); st.textContent = `${p2(d.getDate())} ${p2(d.getMonth()+1)} '${String(d.getFullYear()).slice(2)}  ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-  tick(); setInterval(tick, 20000);
-  const pl = document.getElementById('player'); pl.after(st);
-})();
-</script>
 
 
 
