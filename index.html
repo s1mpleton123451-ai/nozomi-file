@@ -314,7 +314,7 @@ body::after{opacity:.05!important}
 .pacts .btn:disabled{opacity:.5}
 .pmode{display:none}
 .pscroll{overflow-x:auto;overflow-y:hidden;background:var(--paper-2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.pboard{position:relative;width:100%;aspect-ratio:3000/2700}
+.pboard{position:relative;width:100%;aspect-ratio:3000/7500}
 .pboard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pDraft{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23000' stroke-opacity='.55' stroke-dasharray='2 2'/%3E%3Ccircle cx='14' cy='14' r='1.5'/%3E%3C/svg%3E") 14 14,crosshair;touch-action:none}
 .pmsg{flex-basis:100%;order:3;min-height:1.4em;font-size:14px;color:var(--blood)}
@@ -348,12 +348,14 @@ html,body{overflow-x:clip}
   .top{background:var(--paper)!important}
   .player{background:var(--paper-2)!important}
 }
+#splash{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
 
 <div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""></div>
+<canvas id="splash" aria-hidden="true"></canvas>
 <header class="top" id="top">
   <div class="wrap">
     <b><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</b>
@@ -526,6 +528,41 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors
 let bassAn = null, bassBuf = null, peakRms = 0, env = 0, headMark = document.querySelector('.top b .mk'), wave = null, scPos = 0, scPosAt = 0;
 const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')], mark = document.querySelector('.bgmark'), veinFill = document.querySelector('#veinFill');
 let heroOn = true; new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(document.querySelector('.hero'));
+/* --- на ударах баса фиолетовая краска с подтёков лого разлетается по сайту --- */
+const spl = document.getElementById('splash'), sg = spl.getContext('2d');
+const TIPS = [[.32,.823],[.42,.828],[.52,.754],[.695,.798]];
+let parts = [], sW = 0, sH = 0, sDpr = 1, prevE = 0, lastBurst = 0, lastT = performance.now(), splashColor = '#86587a';
+function splSize(){ sDpr = PHONE ? 1 : Math.min(2, devicePixelRatio || 1); sW = innerWidth; sH = innerHeight; spl.width = sW * sDpr; spl.height = sH * sDpr; sg.setTransform(sDpr, 0, 0, sDpr, 0, 0); }
+splSize(); addEventListener('resize', splSize);
+function burst(power){
+  if (reduce) return;
+  const r = mark.getBoundingClientRect(); if (r.bottom < 0 || r.top > sH) return;
+  splashColor = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim() || splashColor;
+  const n = Math.round((PHONE ? 4 : 7) + power * (PHONE ? 5 : 10)), cap = PHONE ? 45 : 140;
+  for (let k = 0; k < n && parts.length < cap; k++) {
+    const t = TIPS[(Math.random() * TIPS.length) | 0], fromTip = Math.random() < .6;
+    const x = r.left + r.width * (fromTip ? t[0] + (Math.random() - .5) * .02 : .31 + Math.random() * .41);
+    const y = r.top + r.height * (fromTip ? t[1] : .709 + Math.random() * .04);
+    const dir = Math.random() < .5 ? -1 : 1, sp = (180 + Math.random() * 520) * (.6 + power * .6);
+    parts.push({ x, y, vx: dir * sp, vy: -(80 + Math.random() * 420) * (.5 + power * .7), r: 1.4 + Math.random() * (PHONE ? 3.2 : 4.4), life: 0, max: .7 + Math.random() * .9 });
+  }
+}
+function splashStep(now){
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (!parts.length) return;
+  sg.clearRect(0, 0, sW, sH);
+  sg.fillStyle = splashColor; sg.strokeStyle = splashColor; sg.lineCap = 'round';
+  parts = parts.filter(p => {
+    p.life += dt; if (p.life > p.max) return false;
+    p.vy += 1100 * dt; p.vx *= (1 - 1.2 * dt); p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = 1 - p.life / p.max; sg.globalAlpha = .75 * a;
+    const sp = Math.hypot(p.vx, p.vy), k = Math.min(3.2, sp / 260);           /* капля вытягивается по ходу полёта */
+    sg.lineWidth = p.r * 1.6; sg.beginPath(); sg.moveTo(p.x - p.vx / sp * p.r * k, p.y - p.vy / sp * p.r * k); sg.lineTo(p.x, p.y); sg.stroke();
+    sg.beginPath(); sg.arc(p.x, p.y, p.r, 0, 6.2832); sg.fill();
+    return p.y < sH + 20 && p.x > -20 && p.x < sW + 20;
+  });
+  sg.globalAlpha = 1; if (!parts.length) sg.clearRect(0, 0, sW, sH);
+}
 let lastFlash = '', lastMarkIdle = false; const flashEls = [];
 function draw(now){
   const t = (now - t0) / 1000;
@@ -543,6 +580,8 @@ function draw(now){
     if (k >= 0 && k < wave.length) e = Math.max(0, (wave[k] - wave.lo) / Math.max(1, wave.max - wave.lo));
   }
   env = e > env ? e : env * .86;
+  if (e > .58 && e - prevE > .2 && now - lastBurst > 170) { lastBurst = now; burst(e); }
+  prevE = e; splashStep(now);
   const cone = env * env;
   const fl = (cone > .5 ? cone : cone * .4).toFixed(2);
   if (fl !== lastFlash) { lastFlash = fl; flashEls.forEach(el => el.style.setProperty('--flash', fl)); }
@@ -880,7 +919,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
-  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 2700, K = matchMedia('(pointer: coarse)').matches ? 0.36 : 0.6;
+  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 7500, K = matchMedia('(pointer: coarse)').matches ? 0.34 : 0.5;
   const wall = $('#pWall'); if (!wall) return;
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
   wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
@@ -905,18 +944,18 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
   function grime(g){
     const r = seed(4242), a0 = dark ? 1.25 : .8;
-    for (let i = 0; i < 30; i++) {            /* разводы и тёмные потёки от дождя, как на старом бетоне */
-      const x = r() * W, w = 40 + r() * 180, y = r() * H * .35, l = 500 + r() * 1400;
+    for (let i = 0; i < 75; i++) {            /* разводы и тёмные потёки от дождя, как на старом бетоне */
+      const x = r() * W, w = 40 + r() * 180, y = r() * H * .85, l = 500 + r() * 1400;
       const gr = g.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.25, `rgba(0,0,0,${(.05 + r() * .09) * a0})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = gr; g.fillRect(x, y, w, l);
     }
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {
       const x = r() * W, y = r() * H, R = 200 + r() * 600, light = r() < .45;
       const gr = g.createRadialGradient(x, y, 0, x, y, R);
       gr.addColorStop(0, light ? `rgba(255,255,255,${(.04 + r() * .07) / a0})` : `rgba(0,0,0,${(.05 + r() * .09) * a0})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = gr; g.fillRect(x - R, y - R, R * 2, R * 2);
     }
-    const b = g.createLinearGradient(0, H * .7, 0, H); b.addColorStop(0, 'rgba(0,0,0,0)'); b.addColorStop(1, `rgba(0,0,0,${.3 * a0})`);
+    const b = g.createLinearGradient(0, H * .9, 0, H); b.addColorStop(0, 'rgba(0,0,0,0)'); b.addColorStop(1, `rgba(0,0,0,${.3 * a0})`);
     g.fillStyle = b; g.fillRect(0, 0, W, H);
   }
 
