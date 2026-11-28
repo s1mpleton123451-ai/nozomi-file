@@ -225,7 +225,14 @@ body::after{content:"";position:fixed;inset:-40%;z-index:30;pointer-events:none;
 .vignette{position:fixed;inset:0;z-index:29;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 55%,rgba(10,14,8,.38) 100%),linear-gradient(rgba(120,140,95,.07),rgba(120,140,95,.07));mix-blend-mode:multiply}
 /* туман и панельки на первом экране */
 .hero #sea{display:none}
-.hero #blocks{position:absolute;inset:0;width:100%;height:100%;display:block;filter:blur(1.4px);opacity:.9}
+.hero .reel{position:absolute;inset:0;overflow:hidden}
+.hero .reel i{position:absolute;inset:-6%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;
+  filter:grayscale(.55) sepia(.18) hue-rotate(28deg) saturate(.8) contrast(1.12) brightness(calc(.62 + var(--flash,0) * .55)) blur(.5px)}
+.hero .reel i.on{opacity:1}
+.hero .reel i.kb{animation:kb 11s linear both}
+@keyframes kb{from{transform:scale(1.04) translate(var(--x0,0),var(--y0,0))}to{transform:scale(1.16) translate(var(--x1,0),var(--y1,0))}}
+.hero .reel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--paper) 78%,transparent) 0%,color-mix(in srgb,var(--paper) 35%,transparent) 55%,transparent 100%),linear-gradient(0deg,var(--paper) 0%,transparent 35%)}
+@media (prefers-reduced-motion:reduce){.hero .reel i.kb{animation:none}}
 .hero .fog{position:absolute;inset:-10% -20%;pointer-events:none;background:radial-gradient(60% 40% at 30% 60%,color-mix(in srgb,var(--paper) 85%,#fff),transparent 70%),radial-gradient(50% 35% at 75% 40%,color-mix(in srgb,var(--paper) 80%,#fff),transparent 70%);opacity:.85;filter:blur(30px);animation:fog 38s ease-in-out infinite alternate}
 @keyframes fog{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
 /* имя: file как синяк */
@@ -262,7 +269,7 @@ h2{font-weight:300}
 </header>
 
 <div class="hero">
-  <canvas id="sea" aria-hidden="true"></canvas><canvas id="blocks" aria-hidden="true"></canvas><div class="fog" aria-hidden="true"></div>
+  <canvas id="sea" aria-hidden="true"></canvas><div class="reel" aria-hidden="true"><i></i><i></i></div><div class="fog" aria-hidden="true"></div>
   <div class="wrap">
     <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
     <div class="cta pages">
@@ -414,6 +421,7 @@ function draw(now){
   }
   env = e > env ? e : env * .86;
   const cone = env * env;
+  document.documentElement.style.setProperty('--flash', (cone > .5 ? cone : cone * .4).toFixed(3));
   /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
   const buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
   mark.style.transform = `translate(calc(-50% + ${(j()*7*buzz).toFixed(2)}px), calc(-46% + ${(j()*7*buzz).toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*.8*buzz).toFixed(3)}deg)`;
@@ -682,47 +690,17 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
   const tick = () => { const d = new Date(); st.textContent = `${p2(d.getDate())} ${p2(d.getMonth()+1)} '${String(d.getFullYear()).slice(2)}  ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   tick(); setInterval(tick, 20000);
   const pl = document.getElementById('player'); pl.after(st);
-  /* панельки в тумане: силуэты с пустыми окнами */
-  const c = document.getElementById('blocks'), g = c.getContext('2d');
-  function draw(){
-    const d = Math.min(2, devicePixelRatio||1), W = c.clientWidth, H = c.clientHeight; if (!W) return;
-    c.width = W*d; c.height = H*d; g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
-    const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue('--ink').trim(), paper = cs.getPropertyValue('--paper').trim();
-    let rnd = 4; const R = () => (rnd = (rnd*16807) % 2147483647) / 2147483647;
-    const layers = [{a:.10, base:1.02, h:[.32,.5], w:[180,300]}, {a:.18, base:1.04, h:[.38,.6], w:[220,380]}];
-    for (const L of layers) {
-      let x = -60 + R()*80;
-      while (x < W + 60) {
-        const bw = L.w[0] + R()*(L.w[1]-L.w[0]), bh = H*(L.h[0] + R()*(L.h[1]-L.h[0])), y = H*L.base - bh;
-        /* корпус: тает в тумане кверху */
-        const gr = g.createLinearGradient(0, y, 0, y + bh);
-        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.35, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-        g.save(); g.globalAlpha = L.a; g.fillStyle = ink; g.fillRect(x, y, bw, bh);
-        /* швы панелей и окна (тёмные, местами выбитые светлые) */
-        const floors = Math.round(bh / 30), secs = Math.max(3, Math.round(bw / 34)), fh = bh / floors, sw = bw / secs;
-        g.globalAlpha = L.a * 1.6; g.fillStyle = ink;
-        for (let j = 0; j < floors; j++) {
-          g.fillRect(x, y + j*fh, bw, 1);
-          for (let i = 0; i < secs; i++) {
-            const r = R();
-            g.globalAlpha = r < .12 ? L.a * .2 : L.a * (1.4 + r * .8);
-            g.fillStyle = r < .12 ? paper : ink;
-            g.fillRect(x + i*sw + sw*.28, y + j*fh + fh*.3, sw*.44, fh*.42);
-          }
-        }
-        g.restore();
-        /* туман съедает верх корпуса */
-        g.save(); g.globalCompositeOperation = 'destination-out';
-        const fg = g.createLinearGradient(0, y - 10, 0, y + bh * .55);
-        fg.addColorStop(0, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = fg; g.fillRect(x - 2, y - 10, bw + 4, bh * .55 + 10); g.restore();
-        x += bw + 30 + R()*160;
-      }
-    }
-  }
-  addEventListener('resize', draw); draw();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
-  document.getElementById('theme').addEventListener('click', () => setTimeout(draw, 30));
+  /* плёнка: реальные кадры с обложек, медленный наплыв и смена */
+  const L = [...document.querySelectorAll('.hero .reel i')], N = 9; let k = 0, cur = 0;
+  const show = () => {
+    const el = L[cur], other = L[1 - cur], r = () => ((Math.random() - .5) * 4).toFixed(1) + '%';
+    el.style.backgroundImage = `url(img/hero/h${k % N}.webp)`;
+    el.style.setProperty('--x0', r()); el.style.setProperty('--y0', r()); el.style.setProperty('--x1', r()); el.style.setProperty('--y1', r());
+    el.classList.remove('kb'); void el.offsetWidth; el.classList.add('kb', 'on'); other.classList.remove('on');
+    k++; cur = 1 - cur;
+    new Image().src = `img/hero/h${k % N}.webp`;
+  };
+  show(); setInterval(() => { if (!document.hidden) show(); }, 7000);
 })();
 </script>
 </body>
