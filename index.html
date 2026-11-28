@@ -322,7 +322,21 @@ body::after{opacity:.05!important}
   .pmode{display:inline-block}
   .pboard{width:100%}
   #pDraft{touch-action:pan-x pan-y}
-  .paint.drawing #pDraft{touch-action:none}
+  .paint:not(.full) #pUndo,.paint:not(.full) #pClear,.paint:not(.full) #pSend{display:none}
+  .pacts{width:100%}
+  .pmode{width:100%;padding:14px!important;justify-content:center}
+  /* режим рисования: стена на весь экран, кнопки внизу под пальцем */
+  .paint.full .pscroll{position:fixed;inset:0;z-index:60;overflow:hidden;background:#111;box-shadow:none;touch-action:none}
+  .paint.full .pboard{position:absolute;left:0;top:0;width:100vw;transform-origin:0 0;will-change:transform}
+  .paint.full #pDraft{touch-action:none}
+  .paint.full .pctl{position:fixed;left:0;right:0;bottom:0;z-index:61;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--paper) 94%,transparent);border-top:1px solid var(--line)}
+  .paint.full .pacts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;width:100%}
+  .paint.full .pacts .btn{padding:12px 4px;justify-content:center;font-size:14px}
+  .paint.full .pmode{width:auto;order:4}
+  .paint.full .pmsg{order:-1;text-align:center;font-size:13px}
+  body.painting{overflow:hidden}
+  body.painting footer,body.painting .player,body.painting .top,body.painting .vignette,body.painting #splash{visibility:hidden}
+  body.painting::after{display:none}
   .phint{flex-basis:100%}
 }
 /* телефон: ничего не шире экрана */
@@ -416,7 +430,7 @@ html,body{overflow-x:clip}
     <div class="wrap pctl">
       <div class="pmsg" id="pMsg" role="status"></div>
       <div class="pacts">
-        <button type="button" class="btn pmode" id="pMode" aria-pressed="false">рисовать</button>
+        <button type="button" class="btn pmode" id="pMode">рисовать на стене</button>
         <button type="button" class="btn" id="pUndo">отменить</button>
         <button type="button" class="btn" id="pClear">стереть</button>
         <button type="button" class="btn main" id="pSend">оставить тег</button>
@@ -913,7 +927,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
-  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 7500, K = matchMedia('(pointer: coarse)').matches ? 0.34 : 0.5;
+  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 7500, K = matchMedia('(pointer: coarse)').matches ? 0.45 : 0.5;
   const wall = $('#pWall'); if (!wall) return;
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
   wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
@@ -993,19 +1007,53 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     const n = Math.ceil(d / step);
     for (let k = 1; k <= n; k++) if (!push(Math.round(lx + (x - lx) * k / n), Math.round(ly + (y - ly) * k / n))) return;
   }
+  /* телефон: стена на весь экран, один палец — рисует, два — двигают и приближают */
+  const board = $('#pBoard'), scroller = $('#pScroll'), touchUI = matchMedia('(hover: none), (max-width: 760px)').matches;
+  let z = 1, tx = 0, ty = 0; const fingers = new Map(); let pinch = null;
+  const bw = () => innerWidth, bh = () => innerWidth * H / W;
+  function clampView(){ const vw = innerWidth, vh = innerHeight; z = Math.max(1, Math.min(7, z)); tx = Math.min(0, Math.max(vw - bw() * z, tx)); ty = Math.min(0, Math.max(vh - bh() * z - 90, ty)); }
+  function applyView(){ clampView(); board.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; }
+  function openFull(){
+    const r = board.getBoundingClientRect(), yc = Math.max(0, Math.min(1, (innerHeight / 2 - r.top) / r.height));
+    paintEl.classList.add('full'); document.body.classList.add('painting'); $('#pMode').textContent = 'готово';
+    z = 2.6; tx = -(bw() * z - innerWidth) / 2; ty = -(yc * bh() * z - innerHeight / 2); applyView();
+    msg.textContent = 'рисуй одним пальцем · двигай и приближай двумя';
+  }
+  function closeFull(){ paintEl.classList.remove('full'); document.body.classList.remove('painting'); board.style.transform = ''; $('#pMode').textContent = 'рисовать на стене'; msg.textContent = strokes.length ? 'тег не отправлен — нажми «рисовать», чтобы вернуться' : ''; }
+  function cancelShortStroke(){ if (drawing) { drawing = false; clearInterval(holdT); if (curS && curS.p.length < 12) { strokes.pop(); } curS = null; drawDraft(); } }
   draft.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' && matchMedia('(hover: none), (max-width: 760px)').matches && !paintEl.classList.contains('drawing')) { msg.textContent = 'нажми «рисовать», чтобы рисовать пальцем'; return; }
+    if (e.pointerType === 'touch' && touchUI && !paintEl.classList.contains('full')) { msg.textContent = 'нажми «рисовать на стене»'; return; }
+    if (e.pointerType === 'touch') {
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size >= 2) {                               /* второй палец — жест, а не рисунок */
+        cancelShortStroke();
+        const [a, b] = [...fingers.values()];
+        pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, z, tx, ty };
+        e.preventDefault(); return;
+      }
+    }
     e.preventDefault(); draft.setPointerCapture(e.pointerId); drawing = true;
     curS = { ...CAN, p: [], sd: (Math.random() * 4e9) >>> 0 }; liveR = seed(curS.sd ^ 99); strokes.push(curS);
     lastXY = pos(e); push(...lastXY);
     holdT = setInterval(() => { if (drawing && lastXY) { const p = curS.p; if (Math.hypot(lastXY[0] - p[p.length-2], lastXY[1] - p[p.length-1]) < 4) push(...lastXY); } }, 60);
   });
-  draft.addEventListener('pointermove', e => { if (!drawing) return; lastXY = pos(e); moveTo(...lastXY); });
+  draft.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' && fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && fingers.size >= 2) {
+      const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      z = Math.max(1, Math.min(7, pinch.z * d / Math.max(20, pinch.d)));
+      tx = mx - (pinch.mx - pinch.tx) * (z / pinch.z); ty = my - (pinch.my - pinch.ty) * (z / pinch.z); applyView(); return;
+    }
+    if (!drawing) return; lastXY = pos(e); moveTo(...lastXY);
+  });
+  const lift = e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; };
+  draft.addEventListener('pointerup', lift); draft.addEventListener('pointercancel', lift);
   const up = () => { if (!drawing) return; drawing = false; clearInterval(holdT); if (curS && !curS.p.length) strokes.pop(); curS = null; drawDraft(); };
   draft.addEventListener('pointerup', up); draft.addEventListener('pointercancel', up); draft.addEventListener('lostpointercapture', up);
   $('#pUndo').onclick = () => { strokes.pop(); drawDraft(); };
   $('#pClear').onclick = () => { strokes = []; drawDraft(); };
-  $('#pMode').onclick = () => { const on = paintEl.classList.toggle('drawing'); $('#pMode').setAttribute('aria-pressed', String(on)); $('#pMode').textContent = on ? 'листать' : 'рисовать'; };
+  $('#pMode').onclick = () => paintEl.classList.contains('full') ? closeFull() : openFull();
+  addEventListener('resize', () => { if (paintEl.classList.contains('full')) applyView(); });
 
   /* загрузка и отправка */
   function load(){ return fetch(API, { cache: 'no-store' }).then(r => r.json()).then(j => { tags = j; drawWall(); if (!tags.length && !strokes.length) msg.textContent = 'стена чистая — оставь первый тег'; }).catch(() => { msg.textContent = 'стена сейчас недоступна'; }); }
