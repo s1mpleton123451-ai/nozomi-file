@@ -308,6 +308,23 @@ body::after{opacity:.05!important}
 .name{position:relative}
 /* дождь по стеклу */
 .name{filter:url(#rain)}
+/* запотевшее стекло на первом экране: протирается курсором/пальцем и снова запотевает */
+.hero .glass{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px) brightness(1.03) saturate(.85);backdrop-filter:blur(6px) brightness(1.03) saturate(.85);background:color-mix(in srgb,var(--paper) 22%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.hero .cta{position:relative;z-index:3}
+.hero .glass-hint{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;letter-spacing:.08em;color:var(--muted);opacity:.7;pointer-events:none;transition:opacity 1.2s}
+.hero .glass-hint.gone{opacity:0}
+/* радио */
+.btn.radio{font-family:var(--body);font-size:15px;letter-spacing:.04em;border-radius:0;border:1px dashed var(--muted);padding:14px 22px;gap:9px}
+.btn.radio i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.btn.radio[aria-pressed="true"]{border-style:solid;border-color:var(--blood);color:var(--blood)}
+.btn.radio[aria-pressed="true"] i{background:var(--blood);animation:onair 1.4s ease-in-out infinite}
+@keyframes onair{50%{opacity:.25}}
+.player.radio .pinfo .pt::before{content:'● в эфире · ';color:var(--blood)}
+/* трек грузится */
+.player.loading .pinfo .pt::after{content:' · грузится…';color:var(--muted)}
+.tr.load .cv{animation:trload 1s ease-in-out infinite}
+@keyframes trload{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.btn.radio[aria-pressed="true"] i,.tr.load .cv{animation:none}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -332,9 +349,13 @@ body::after{opacity:.05!important}
     <div class="cta pages">
       <a class="btn page" href="#tracks" data-page="tracks">композиции</a>
       <a class="btn page" href="#beats" data-page="beats">биты</a>
+      <button class="btn radio" id="radio" aria-pressed="false"><i aria-hidden="true"></i>радио тихий океан</button>
     </div>
   </div>
+  <div class="glass" id="glass" aria-hidden="true"></div>
+  <div class="glass-hint" id="glassHint" aria-hidden="true">протри стекло</div>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="quake" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="quakeMap" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 <main>
 <section id="tracks">
@@ -598,6 +619,7 @@ function ensureAudioGraph(){
   } catch (e) { analyser = null; }
 }
 function toggle(i){
+  askMotion();
   if (src === 'sc' && scW) { scW.pause(); }
   src = 'beat';
   ensureAudioGraph();
@@ -610,6 +632,7 @@ function toggle(i){
   audio.src = b.f; audio.play();
 }
 function step(d){
+  if (radio && d > 0) return radioNext();
   if (src === 'sc' || src === 'tr') { if (!tview.length) return; let k = tview.indexOf(scCur); k = (k + d + tview.length) % tview.length; playTrack(tview[k]); return; }
   if (!view.length) return;
   let k = view.findIndex(b => b.i === cur); k = (k + d + view.length) % view.length; toggle(view[k].i);
@@ -629,6 +652,8 @@ function sync(){
 }
 audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
 audio.addEventListener('ended', () => step(1));
+const loadDone = () => { $('#player').classList.remove('loading'); document.querySelectorAll('.tr.load').forEach(c => c.classList.remove('load')); };
+audio.addEventListener('playing', loadDone); audio.addEventListener('error', loadDone); audio.addEventListener('pause', loadDone);
 let seeking = false;
 audio.addEventListener('timeupdate', () => {
   if (src === 'sc') return;
@@ -698,6 +723,7 @@ let tapT = 0;
 function tapOn(){ $('#scw').classList.add('tap'); $('#scw').style.height = '20px'; if (!$('#taphint')) document.body.insertAdjacentHTML('beforeend', '<div class="taphint" id="taphint">Нажми ▶ в полоске SoundCloud — iPhone просит запуск вручную</div>'); }
 function tapOff(){ $('#scw').classList.remove('tap'); const h = $('#taphint'); if (h) h.remove(); }
 function playTrack(i){
+  askMotion();
   const x = tracks[i]; if (!x) return;
   if (x.f) { /* композиция лежит на сайте — играет без SoundCloud и без VPN */
     if (src === 'sc' && scW) scW.pause();
@@ -708,7 +734,10 @@ function playTrack(i){
     if (src === 'tr' && i === scCur) { audio.paused ? audio.play() : audio.pause(); sync(); return; }
     src = 'tr'; scCur = i; cur = -1;
     $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
-    audio.src = x.f; audio.play(); sync(); return;
+    document.querySelectorAll('.tr.load').forEach(c => c.classList.remove('load'));
+    const card = document.querySelector(`.tr[data-i="${i}"]`); if (card) card.classList.add('load');
+    $('#player').classList.add('loading');
+    audio.src = x.f; audio.play().catch(() => {}); sync(); return;
   }
   if (!scW) initSC();
   if (!scW) { $('#ptitle').textContent = 'плеер загружается…'; $('#player').classList.add('show'); scWait = i; return; }
@@ -737,6 +766,104 @@ let scWait = -1, scTry = 0, scFailT = 0, scStarted = -1;
 
 /* --- треки --- */
 let tracks = [], tsort = 'plays', q = '';
+/* --- радио «тихий океан»: бесконечный эфир, композиции и биты вперемешку --- */
+let radio = false; const aired = [];
+function radioNext(){
+  const pool = [];
+  tracks.forEach((x, i) => { if (x.f) pool.push(['t', i]); });
+  list.forEach(b => pool.push(['b', b.i]));
+  if (!pool.length) return;
+  const key = it => it[0] + it[1];
+  let fresh = pool.filter(it => !aired.includes(key(it)));
+  if (!fresh.length) { aired.length = 0; fresh = pool; }
+  const it = fresh[Math.floor(Math.random() * fresh.length)];
+  aired.push(key(it)); if (aired.length > Math.min(40, pool.length - 1)) aired.shift();
+  if (it[0] === 't') { if (src === 'tr' && scCur === it[1]) scCur = -1; playTrack(it[1]); }
+  else { if (cur === it[1]) cur = -1; toggle(it[1]); }
+}
+/* --- подгрузка: трек начинает качаться, когда курсор/палец только коснулся обложки --- */
+const warmed = new Set();
+function warm(e){
+  const c = e.target.closest && e.target.closest('.tr'); if (!c) return;
+  const x = tracks[+c.dataset.i]; if (!x || !x.f || warmed.has(x.f)) return;
+  warmed.add(x.f); fetch(x.f, { headers: { Range: 'bytes=0-393215' } }).catch(() => {});
+}
+$('#grid').addEventListener('pointerover', warm);
+$('#grid').addEventListener('touchstart', warm, { passive: true });
+
+/* --- запотевшее стекло --- */
+(() => {
+  const glass = $('#glass'), hint = $('#glassHint'), hero = document.querySelector('.hero');
+  if (!glass || !CSS.supports('(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))')) { if (glass) glass.remove(); if (hint) hint.remove(); return; }
+  const K = 6, m = document.createElement('canvas'), g = m.getContext('2d');
+  let last = null, live = 0, timer = 0, touched = false;
+  function size(){ m.width = Math.max(40, Math.round(hero.clientWidth / K)); m.height = Math.max(30, Math.round(hero.clientHeight / K)); g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
+  const out = document.createElement('canvas'), og = out.getContext('2d');
+  function paint(){
+    /* низ стекла плавно сходит на нет, без резкой границы */
+    out.width = m.width; out.height = m.height; og.drawImage(m, 0, 0);
+    const gr = og.createLinearGradient(0, m.height * .62, 0, m.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    og.globalCompositeOperation = 'destination-out'; og.fillStyle = gr; og.fillRect(0, 0, m.width, m.height);
+    const u = 'url(' + out.toDataURL() + ')'; glass.style.webkitMaskImage = u; glass.style.maskImage = u;
+  }
+  function tick(){
+    /* стекло снова запотевает ~за 8 с */
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.035)'; g.fillRect(0, 0, m.width, m.height);
+    paint();
+    if (--live > 0) timer = setTimeout(tick, 90); else { timer = 0; g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
+  }
+  function wipe(x, y){
+    const r = hero.getBoundingClientRect(); x = (x - r.left) / K; y = (y - r.top) / K;
+    g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 64 / K;
+    g.beginPath(); if (last) g.moveTo(last[0], last[1]); else g.moveTo(x - .01, y); g.lineTo(x, y); g.stroke();
+    /* капля стекает вниз от следа */
+    if (Math.random() < .04) { g.lineWidth = 3 / K * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5), y + 6 + Math.random() * 10); g.stroke(); }
+    last = [x, y]; live = 110; if (!timer) timer = setTimeout(tick, 90); else paint();
+    if (!touched) { touched = true; hint.classList.add('gone'); }
+  }
+  hero.addEventListener('pointermove', e => wipe(e.clientX, e.clientY));
+  hero.addEventListener('pointerleave', () => last = null);
+  hero.addEventListener('pointerup', () => last = null);
+  hero.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) wipe(t.clientX, t.clientY); }, { passive: true });
+  hero.addEventListener('touchend', () => last = null);
+  addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 200); });
+  size();
+})();
+
+/* --- тряска телефона: рябь по экрану и звук на миг плывёт --- */
+let motionAsked = false;
+function askMotion(){
+  if (motionAsked) return; motionAsked = true;
+  try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) {}
+}
+let lastShake = 0;
+function quake(){
+  const now = performance.now(); if (now - lastShake < 1200) return; lastShake = now;
+  const map = document.getElementById('quakeMap'), els = [document.querySelector('.hero'), document.querySelector('main')];
+  els.forEach(el => el && (el.style.filter = 'url(#quake)'));
+  env = 1;
+  if (src !== 'sc' && !audio.paused) { try { audio.preservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {} }
+  const t0q = performance.now();
+  (function f(){
+    const k = (performance.now() - t0q) / 900; if (k >= 1) { map.setAttribute('scale', 0); els.forEach(el => el && (el.style.filter = '')); audio.playbackRate = 1; return; }
+    const amp = Math.sin(k * Math.PI) * (1 - k);
+    map.setAttribute('scale', (amp * 46 * Math.sin(k * 30)).toFixed(1));
+    if (src !== 'sc' && !audio.paused) audio.playbackRate = 1 + amp * .14 * Math.sin(k * 22);
+    requestAnimationFrame(f);
+  })();
+}
+addEventListener('devicemotion', e => {
+  const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null; if (!a) return;
+  if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 16) quake();
+});
+window.__quake = quake;
+$('#radio').addEventListener('click', () => {
+  radio = !radio;
+  $('#radio').setAttribute('aria-pressed', String(radio));
+  $('#player').classList.toggle('radio', radio);
+  askMotion();
+  if (radio) radioNext();
+});
 function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
