@@ -283,6 +283,24 @@ h2{text-shadow:-2px 0 rgba(255,30,70,.4),2px 0 rgba(0,210,255,.35)}
 .cv::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 8%,rgba(255,150,60,.45),transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.35));mix-blend-mode:screen}
 .hero .fog{opacity:.5}
 @media (prefers-reduced-motion:reduce){.leaks i{animation:none}}
+
+/* ===== правки 28.11: минимум плёнки, без анимации имени, ч/б обложки ===== */
+.name,.name *{cursor:var(--cur) 18 18,auto!important}
+.name span{transform:none!important;transition:none!important}
+.name span.hot{color:inherit!important;-webkit-text-stroke:0!important;text-shadow:inherit!important}
+.name{text-shadow:-.004em 0 rgba(255,30,70,.35),.004em 0 rgba(0,210,255,.3)!important}
+h2{text-shadow:none!important}
+body::after{opacity:.05!important}
+.vignette{background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 65%,rgba(10,14,8,.18) 100%)!important}
+.grade::before{opacity:.5}
+.grade::after{display:none}
+.leaks{opacity:calc(.22 + var(--flash,0) * .35)!important}
+.leaks i{filter:blur(80px)}
+.flashbulb{opacity:calc(var(--flash,0) * var(--flash,0) * .12)!important}
+.hero .fog{opacity:.2!important}
+.cv::after{display:none!important}
+.cv img.real{filter:grayscale(1) contrast(1.08)!important;transition:filter .35s}
+.tr:hover .cv img.real,.tr:focus-visible .cv img.real,.tr.on .cv img.real{filter:none!important}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
