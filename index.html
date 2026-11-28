@@ -107,8 +107,8 @@ h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,52px);lin
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:28px 20px}
 .tr{text-decoration:none;display:grid;gap:10px;min-width:0}
 .cv{position:relative;aspect-ratio:1;max-width:100%;overflow:hidden;background:var(--paper-2);border-radius:2px}
-.cv i{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.3) brightness(.82);transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .35s}
-.tr:hover .cv i,.tr:focus-visible .cv i,.tr.on .cv i{filter:none}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.3) brightness(.82);transition:filter .35s}
+.tr:hover .cv img,.tr:focus-visible .cv img,.tr.on .cv img{filter:none}
 .cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:200;font-size:44px;color:var(--muted);background:linear-gradient(160deg,var(--paper-2),var(--line))}
 .cv .rank{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:11px;background:var(--blood);color:#fff;padding:2px 6px;border-radius:2px}
 .tr .t{font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -165,6 +165,8 @@ footer{padding-block:32px 120px;color:var(--muted);font-size:13px}
 .tr:hover .cv .pl,.tr.on .cv .pl{opacity:1}
 .tr.on .t{color:var(--blood)}
 #scw{position:fixed;width:1px;height:1px;left:-9999px;bottom:0;border:0}
+#scw.tap{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));width:auto;height:20px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:21}
+.taphint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--ink);color:var(--paper);font:14px var(--body);padding:6px 12px;border-radius:4px}
 @media (hover:none){.tr .ext{opacity:1}}
 
 ::selection{background:var(--blood);color:#fff}
@@ -204,7 +206,7 @@ main,.hero,footer{position:relative;z-index:1}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:41;background:var(--ink);color:var(--paper);font:15px var(--body);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
-<script src="https://w.soundcloud.com/player/api.js"></script>
+<script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
 
@@ -327,7 +329,7 @@ function shatter() {
     const s = seeds[i];
     const tx = (d ? dx/d : 0) * f * 30 + s.x * drift * 120;
     const ty = (d ? dy/d : 0) * f * 30 + s.y * drift * 70;
-    el._tx = tx; el._ty = ty;
+    el._tx = tx*.35; el._ty = ty*.35;
     el.style.transform = `translate(${tx*.35}px,${ty*.35}px)`;
     el.style.opacity = String(1 - drift*.75);
     el.classList.toggle('hot', f > .55);
@@ -355,6 +357,7 @@ let LINE, LAMP; const readColors = () => { const c = getComputedStyle(document.d
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
 let bassAn = null, bassBuf = null, peakRms = 0, env = 0, headMark = document.querySelector('.top b .mk'), wave = null, scPos = 0, scPosAt = 0;
 const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')], mark = document.querySelector('.bgmark'), veinFill = document.querySelector('#veinFill');
+let heroOn = true; new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(document.querySelector('.hero'));
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -380,6 +383,7 @@ function draw(now){
   const tiny = buzz ? `translate(${(j()*2.2*buzz).toFixed(2)}px,${(j()*1.8*buzz).toFixed(2)}px)` : '';
   shakeEls.forEach(el => el.style.transform = tiny);
   veinFill.style.setProperty('--pulse', (1 + cone*1.5).toFixed(2));
+  if (!heroOn) { requestAnimationFrame(draw); return; }
   ctx.clearRect(0,0,W,H);
   const rows = 22, top = H*.38, cvTop = cv.getBoundingClientRect().top;
   for (let r=0; r<rows; r++) {
@@ -433,13 +437,12 @@ Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tr
 /* --- биты --- */
 const audio = $('#audio');
 let list = [], view = [], cur = -1, mode = 'all', byBpm = false;
-let src = 'beat', scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [];
+let gainN = null, src = 'beat', scW = null, scCur = -1, scPlaying = false, scDur = 0, tview = [];
 const isMinor = k => /minor/i.test(k);
 const prettyKey = k => k.replace(/\s*(major|minor)/i, (m, x) => ' ' + (x.toLowerCase()==='major'?'мажор':'минор')).replace(/^([a-g])/i, c => c.toUpperCase()).replace('#','♯');
 function initBeats(beats){
   list = beats.map((b,i)=>({...b, i, title: prettyKey(b.k)}));
   render();
-  list.forEach(b => { const a = new Audio(); a.preload='metadata'; a.src=b.f; a.addEventListener('loadedmetadata', () => { b.dur = a.duration; const el = document.querySelector(`.beat[data-i="${b.i}"] .dur`); if (el) el.textContent = mmss(a.duration); }); });
 }
 function render(){
   view = list.filter(b => mode==='all' || (mode==='minor') === isMinor(b.k));
@@ -478,7 +481,8 @@ function ensureAudioGraph(){
     const ac = new (window.AudioContext||window.webkitAudioContext)();
     const src = ac.createMediaElementSource(audio);
     analyser = ac.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = .35; freq = new Uint8Array(analyser.frequencyBinCount);
-    src.connect(analyser); analyser.connect(ac.destination);
+    gainN = ac.createGain(); src.connect(gainN); gainN.connect(analyser); analyser.connect(ac.destination);
+    audio.volume = 1; applyVol();
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 150; lp.Q.value = .7;
     bassAn = ac.createAnalyser(); bassAn.fftSize = 1024; bassBuf = new Float32Array(bassAn.fftSize);
     src.connect(lp); lp.connect(bassAn);
@@ -548,7 +552,8 @@ const VOL_ON = '<path d="M2 6h3l4-3v10l-4-3H2zM11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5
 const VOL_OFF = '<path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3"/>';
 function applyVol(){
   const v = muted ? 0 : vol;
-  audio.volume = v; if (scW) scW.setVolume(Math.round(v*100));
+  if (gainN) { gainN.gain.value = v; } else { audio.volume = v; }
+  if (scW) scW.setVolume(Math.round(v*100));
   $('#vol').value = Math.round(vol*100);
   $('#volIcon').innerHTML = v === 0 ? VOL_OFF : VOL_ON;
   $('#mute').setAttribute('aria-label', v === 0 ? 'Включить звук' : 'Выключить звук');
@@ -561,7 +566,7 @@ $('#seek').addEventListener('change', e => {
   else if (audio.duration) audio.currentTime = e.target.value/1000*audio.duration;
   seeking = false;
 });
-addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && !/INPUT|BUTTON|A/.test(document.activeElement.tagName)) { e.preventDefault(); $('#pp').click(); } });
+addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && !/INPUT|BUTTON|A/.test(document.activeElement.tagName) && !(e.target.closest && e.target.closest('.tr,.beat'))) { e.preventDefault(); $('#pp').click(); } });
 
 /* --- SoundCloud: треки играют через официальный виджет --- */
 function initSC(){
@@ -569,7 +574,7 @@ function initSC(){
   scW = SC.Widget($('#scw'));
   const E = SC.Widget.Events;
   scW.bind(E.READY, applyVol);
-  scW.bind(E.PLAY, () => { applyVol(); scPlaying = true; if (src === 'sc') { audio.pause(); sync(); } scW.getDuration(d => scDur = d); });
+  scW.bind(E.PLAY, () => { tapOff(); applyVol(); scPlaying = true; if (src === 'sc') { audio.pause(); sync(); } scW.getDuration(d => scDur = d); });
   scW.bind(E.PAUSE, () => { scPlaying = false; sync(); });
   scW.bind(E.FINISH, () => { scPlaying = false; step(1); });
   scW.bind(E.PLAY_PROGRESS, e => {
@@ -581,6 +586,9 @@ function initSC(){
     if (!seeking) $('#ptime').textContent = `${mmss(e.currentPosition/1000)} / ${mmss(scDur/1000)}`;
   });
 }
+let tapT = 0;
+function tapOn(){ $('#scw').classList.add('tap'); $('#scw').style.height = '20px'; if (!$('#taphint')) document.body.insertAdjacentHTML('beforeend', '<div class="taphint" id="taphint">Нажми ▶ в полоске SoundCloud — iPhone просит запуск вручную</div>'); }
+function tapOff(){ $('#scw').classList.remove('tap'); const h = $('#taphint'); if (h) h.remove(); }
 function playTrack(i){
   const x = tracks[i]; if (!x) return;
   if (!scW) { window.open(x.u, '_blank', 'noopener'); return; }
@@ -591,11 +599,12 @@ function playTrack(i){
   $('#ptitle').textContent = x.t;
   $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
   $('#player').classList.add('show');
+  clearTimeout(tapT); tapT = setTimeout(() => { if (src === 'sc' && !scPlaying && matchMedia('(hover: none)').matches) tapOn(); }, 2500);
   scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { applyVol(); scW.play(); scW.getDuration(d => scDur = d);
     wave = null; scW.getCurrentSound(snd => { if (snd && snd.waveform_url) fetch(snd.waveform_url.replace(/\.png$/, '.json')).then(r => r.json()).then(j => { const w = j.samples || []; w.max = Math.max(...w); const srt = [...w].sort((a,b)=>a-b); w.lo = srt[Math.floor(srt.length*.25)] || 0; wave = w; }).catch(() => {}); }); } });
   sync();
 }
-initSC();
+if (window.SC) initSC(); else addEventListener('load', initSC);
 
 /* --- треки --- */
 let tracks = [], tsort = 'plays', q = '';
@@ -606,7 +615,7 @@ function drawTracks(){
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
   $('#grid').innerHTML = t.map(x => {
-    const img = x.c ? `<i style="background-image:url('${x.c}')"></i>` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
+    const img = x.c ? `<img src="${x.c}" alt="" loading="lazy" decoding="async" width="240" height="240">` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
     return `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>
         <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
