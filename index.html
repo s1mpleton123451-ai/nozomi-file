@@ -673,7 +673,7 @@ addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur 
 
 /* --- SoundCloud: треки играют через официальный виджет --- */
 function initSC(){
-  if (!window.SC || !SC.Widget) return;
+  if (scW || !window.SC || !SC.Widget) return;
   scW = SC.Widget($('#scw'));
   const E = SC.Widget.Events;
   scW.bind(E.READY, applyVol);
@@ -694,7 +694,8 @@ function tapOn(){ $('#scw').classList.add('tap'); $('#scw').style.height = '20px
 function tapOff(){ $('#scw').classList.remove('tap'); const h = $('#taphint'); if (h) h.remove(); }
 function playTrack(i){
   const x = tracks[i]; if (!x) return;
-  if (!scW) { window.open(x.u, '_blank', 'noopener'); return; }
+  if (!scW) initSC();
+  if (!scW) { $('#ptitle').textContent = 'плеер загружается…'; $('#player').classList.add('show'); scWait = i; return; }
   if (src === 'beat') audio.pause();
   src = 'sc';
   if (i === scCur) { scW.toggle(); return; }
@@ -707,7 +708,14 @@ function playTrack(i){
     wave = null; scW.getCurrentSound(snd => { if (snd && snd.waveform_url) fetch(snd.waveform_url.replace(/\.png$/, '.json')).then(r => r.json()).then(j => { const w = j.samples || []; w.max = Math.max(...w); const srt = [...w].sort((a,b)=>a-b); w.lo = srt[Math.floor(srt.length*.25)] || 0; wave = w; }).catch(() => {}); }); } });
   sync();
 }
-if (window.SC) initSC(); else addEventListener('load', initSC);
+/* плеер подключается сразу, как загрузился api.js, не дожидаясь полной загрузки страницы */
+let scWait = -1, scTry = 0;
+(function scBoot(){
+  if (scW) return;
+  if (window.SC && SC.Widget) { initSC(); if (scWait >= 0) { const i = scWait; scWait = -1; playTrack(i); } return; }
+  if (++scTry < 300) setTimeout(scBoot, 100);
+  else if (scWait >= 0) { $('#ptitle').textContent = 'SoundCloud не отвечает — нажми ↗ у трека'; }
+})();
 
 /* --- треки --- */
 let tracks = [], tsort = 'plays', q = '';
