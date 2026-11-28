@@ -159,7 +159,7 @@ main,.hero,footer{position:relative;z-index:1}
 .bgmark{position:fixed;left:50%;top:50%;width:min(94vw,860px);max-width:100%;aspect-ratio:800/810;transform:translate(-50%,-46%);z-index:0;pointer-events:none}
 .bgmark img{position:absolute;inset:0;width:100%;height:100%}
 .bgmark .ink{opacity:.07}
-.bgmark .drip{opacity:.32;animation:bleed 3.6s cubic-bezier(.55,0,.2,1) .3s both}
+.bgmark .drip{opacity:.55;animation:bleed 3.6s cubic-bezier(.55,0,.2,1) .3s both}
 @keyframes bleed{from{clip-path:inset(0 0 52% 0)}to{clip-path:inset(0 0 0 0)}}
 .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='34' viewBox='0 0 260 34'%3E%3Cpath fill='%23a8061a' d='M0 0h260v3c-6 0-9 1-10 4-1 4-1 9-4 9s-3-6-4-9c-2-3-8-4-14-4-9 0-12 1-13 5-1 5 0 17-4 17s-4-12-5-17c-1-4-5-5-12-5H98c-6 0-8 1-9 4-1 3 0 8-3 8s-3-5-4-8c-1-3-4-4-10-4H52c-7 0-9 1-10 6-1 7 0 20-5 20s-4-13-5-20c-1-5-4-6-10-6H0z'/%3E%3C/svg%3E") repeat-x;
