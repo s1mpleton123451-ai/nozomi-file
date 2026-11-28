@@ -109,12 +109,6 @@ h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,52px);lin
 .cv{position:relative;aspect-ratio:1;max-width:100%;overflow:hidden;background:var(--paper-2);border-radius:2px}
 .cv i{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.3) brightness(.82);transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .35s}
 .tr:hover .cv i,.tr:focus-visible .cv i,.tr.on .cv i{filter:none}
-.cv i:nth-child(1){clip-path:inset(0 0 66.6% 0)}
-.cv i:nth-child(2){clip-path:inset(33.3% 0 33.3% 0)}
-.cv i:nth-child(3){clip-path:inset(66.6% 0 0 0)}
-.tr:hover .cv i:nth-child(1),.tr:focus-visible .cv i:nth-child(1){transform:translateX(-7%)}
-.tr:hover .cv i:nth-child(2),.tr:focus-visible .cv i:nth-child(2){transform:translateX(5%)}
-.tr:hover .cv i:nth-child(3),.tr:focus-visible .cv i:nth-child(3){transform:translateX(-3%)}
 .cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:200;font-size:44px;color:var(--muted);background:linear-gradient(160deg,var(--paper-2),var(--line))}
 .cv .rank{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:11px;background:var(--blood);color:#fff;padding:2px 6px;border-radius:2px}
 .tr .t{font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -186,20 +180,24 @@ main,.hero,footer{position:relative;z-index:1}
 .top b .mk img{position:absolute;inset:0;width:100%;height:100%}
 .top{background:color-mix(in srgb,var(--paper) 90%,transparent)}
 .name .w:last-child span{color:var(--blood)}
-.name span.hot{color:var(--blood)!important;text-shadow:0 .06em 0 var(--blood-2)}
+.name span.hot{color:transparent!important;-webkit-text-stroke:2px var(--blood);text-shadow:none}
 .lead em{color:var(--blood);font-weight:500}
 .label{color:var(--blood)}
 .beat:hover{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
 .cv{box-shadow:0 1px 0 var(--line)}
 @media (prefers-reduced-motion:reduce){.bgmark .drip{animation:none}}
-#drips{position:absolute;left:0;top:100%;width:100%;height:110px;pointer-events:none;overflow:visible}
-#drips .d{transform-box:fill-box;transform-origin:50% 0;animation:grow var(--t) cubic-bezier(.6,0,.25,1) var(--dl) both}
-@keyframes grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
-.drop{position:fixed;width:5px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--blood);pointer-events:none;z-index:8}
 .theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.btn.page{font-family:var(--display);font-weight:500;font-size:clamp(20px,3vw,28px);padding:14px 30px;border-radius:0;border:2px solid var(--ink)}
+.btn.page[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.btn.page:hover{border-color:var(--blood);color:var(--blood)}
+.btn.page[aria-current="page"]:hover{background:var(--blood);color:#fff}
+.top nav a[aria-current="page"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blood);text-decoration-thickness:2px;text-underline-offset:6px}
+#beats,#tracks{scroll-margin-top:70px}
 .theme svg{width:15px;height:15px;fill:currentColor}
 .top .right{display:flex;align-items:center;gap:20px}
-@media (prefers-reduced-motion:reduce){#drips .d{animation:none}}
+.vein{position:absolute;left:0;right:0;top:100%;height:1px;background:var(--line);pointer-events:none}
+.vein i{position:absolute;left:0;top:0;height:2px;width:0;background:var(--blood);transform-origin:0 0;transform:scaleY(var(--pulse,1));transition:width .25s linear}
+.vein i::after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--blood);opacity:var(--dot,0)}
 
 .buy{border:1px solid var(--blood);background:transparent;color:var(--blood);border-radius:999px;padding:7px 14px;font:500 14px var(--body);cursor:pointer;white-space:nowrap}
 .buy:hover{background:var(--blood);color:#fff}
@@ -215,20 +213,20 @@ main,.hero,footer{position:relative;z-index:1}
   <div class="wrap">
     <b><span class="mk" aria-hidden="true"><img src="img/logo-ink.png" alt=""><img src="img/logo-drip.png" alt=""></span>nozomi file</b>
     <div class="right">
-      <nav><a href="#beats">биты</a><a href="#tracks">треки</a><a href="#contact">связь</a></nav>
+      <nav><a href="#beats" data-page="beats">биты</a><a href="#tracks" data-page="tracks">треки</a><a href="#contact">связь</a></nav>
       <button class="theme" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
     </div>
   </div>
-  <svg id="drips" aria-hidden="true"></svg>
+  <div class="vein" aria-hidden="true"><i id="veinFill"></i></div>
 </header>
 
 <div class="hero">
   <canvas id="sea" aria-hidden="true"></canvas>
   <div class="wrap">
     <h1 class="name" id="name" aria-label="nozomi file"><span class="w">nozomi</span><span class="w">file</span></h1>
-    <div class="cta">
-      <a class="btn main" href="#beats" id="heroPlay">▶ слушать биты</a>
-      <a class="btn" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener">SoundCloud ↗</a>
+    <div class="cta pages">
+      <a class="btn page" href="#beats" data-page="beats">биты</a>
+      <a class="btn page" href="#tracks" data-page="tracks">треки</a>
     </div>
   </div>
 </div>
@@ -253,9 +251,7 @@ main,.hero,footer{position:relative;z-index:1}
   <div class="wrap">
     <div class="head">
       <div>
-        <span class="label">soundcloud.com/nozomi-file</span>
         <h2>Треки</h2>
-        <p id="trackNote">Все релизы с 2023 года. Нажми на обложку, чтобы послушать здесь, или на ↗, чтобы открыть в SoundCloud.</p>
       </div>
       <div class="tools">
         <div class="chips" role="group" aria-label="Порядок треков">
@@ -328,10 +324,10 @@ function shatter() {
     const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), R = 170;
     let f = d < R ? (1 - d/R) : 0;
     const s = seeds[i];
-    const tx = (d ? dx/d : 0) * f * 46 + s.x * drift * 120;
-    const ty = (d ? dy/d : 0) * f * 46 + s.y * drift * 70;
+    const tx = (d ? dx/d : 0) * f * 30 + s.x * drift * 120;
+    const ty = (d ? dy/d : 0) * f * 30 + s.y * drift * 70;
     el._tx = tx; el._ty = ty;
-    el.style.transform = `translate(${tx}px,${ty}px) rotate(${s.r * (f*14 + drift*30)}deg)`;
+    el.style.transform = `translate(${tx*.35}px,${ty*.35}px)`;
     el.style.opacity = String(1 - drift*.75);
     el.classList.toggle('hot', f > .55);
   });
@@ -356,7 +352,8 @@ addEventListener('resize', size); size();
 const css = getComputedStyle(document.documentElement);
 let LINE, LAMP; const readColors = () => { const c = getComputedStyle(document.documentElement); LINE = c.getPropertyValue('--wave').trim(); LAMP = c.getPropertyValue('--blood').trim(); }; readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
-let bassSlow = 0, shakeK = 0, lastHit = 0; const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')];
+let bassSlow = 0, shakeK = 0, lastHit = 0, wave = null, scPos = 0, scPosAt = 0;
+const shakeEls = [document.querySelector('.hero .wrap'), document.querySelector('main')], mark = document.querySelector('.bgmark'), veinFill = document.querySelector('#veinFill');
 function draw(now){
   const t = (now - t0) / 1000;
   if (src === 'sc' && scPlaying) { const tgt = .22 + .12*Math.sin(t*4.2) + .06*Math.sin(t*9.1); level += (tgt - level) * .1; }
@@ -365,10 +362,19 @@ function draw(now){
     let b = 0; for (let i = 1; i < 5; i++) b += freq[i]; b /= 4*255;
     if (b > .84 && b - bassSlow > .05 && now - lastHit > 140) { shakeK = 1; lastHit = now; }
     bassSlow += (b - bassSlow) * .12;
+  } else if (src === 'sc' && scPlaying && wave && scDur) {
+    const pos = scPos + (now - scPosAt), k = Math.floor(pos / scDur * wave.length);
+    if (k > 4 && k < wave.length - 4) {
+      let m = 0; for (let j = k-6; j <= k+6; j++) m += wave[Math.max(0, Math.min(wave.length-1, j))]; m /= 13;
+      const v = wave[k];
+      if (v > m * 1.1 && v > wave.max * .72 && now - lastHit > 180) { shakeK = .85; lastHit = now; }
+    }
   }
   shakeK *= .8;
   const sh = shakeK > .08 ? `translate(${((Math.random()-.5)*5*shakeK).toFixed(2)}px,${((Math.random()-.5)*5*shakeK).toFixed(2)}px)` : '';
   shakeEls.forEach(el => el.style.transform = sh);
+  mark.style.transform = `translate(-50%,-46%) scale(${(1 + shakeK*.025).toFixed(4)})`;
+  veinFill.style.setProperty('--pulse', (1 + shakeK*1.6).toFixed(2));
   ctx.clearRect(0,0,W,H);
   const rows = 22, top = H*.38, cvTop = cv.getBoundingClientRect().top;
   for (let r=0; r<rows; r++) {
@@ -402,40 +408,17 @@ $('#theme').addEventListener('click', () => {
   readColors();
 });
 
-/* --- подтёки: тонкие, разной длины, с каплей на конце --- */
-const NS = 'http://www.w3.org/2000/svg';
-let tips = [];
-function drips(){
-  const svg = $('#drips'), w = svg.clientWidth || innerWidth;
-  const blood = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim();
-  const dark = getComputedStyle(document.documentElement).getPropertyValue('--blood-2').trim();
-  let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  let out = `<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blood)"/><stop offset="1" style="stop-color:var(--blood-2)"/></linearGradient></defs>`;
-  out += `<rect x="0" y="0" width="${w}" height="1.5" style="fill:var(--blood)"/>`;
-  tips = [];
-  for (let x = 18 + R()*40; x < w - 10; x += 46 + R()*150) {
-    const big = R() < .28, ww = big ? 2.2 + R()*1.6 : .9 + R()*1.3;
-    const L = big ? 30 + R()*70 : 4 + R()*20, r = ww * (1.15 + R()*.35);
-    const neck = L - r*1.6;
-    const d = `M${x-ww*2.2},0 C${x-ww*1.1},2 ${x-ww*.9},${neck*.4} ${x-ww*.55},${neck} C${x-r*1.05},${L-r*.9} ${x-r},${L} ${x},${L+r*.15} C${x+r},${L} ${x+r*1.05},${L-r*.9} ${x+ww*.55},${neck} C${x+ww*.9},${neck*.4} ${x+ww*1.1},2 ${x+ww*2.2},0Z`;
-    const t = (2 + R()*5).toFixed(2), dl = (R()*1.8).toFixed(2);
-    out += `<path class="d" style="--t:${t}s;--dl:${dl}s" d="${d}" fill="url(#dg)"/>`;
-    if (big) tips.push({ x, y: L, delay: (+t + +dl) * 1000 });
-  }
-  svg.setAttribute('viewBox', `0 0 ${w} 110`); svg.setAttribute('width', w);
-  svg.innerHTML = out;
+
+function progress(p){ veinFill.style.width = (p*100) + '%'; veinFill.style.setProperty('--dot', p > 0 ? 1 : 0); }
+/* --- страницы: биты или треки --- */
+function route(){
+  if (location.hash === '#contact') return;
+  const pg = location.hash === '#tracks' ? 'tracks' : 'beats';
+  $('#beats').hidden = pg !== 'beats'; $('#tracks').hidden = pg !== 'tracks';
+  document.querySelectorAll('[data-page]').forEach(a => a.dataset.page === pg ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
 }
-drips();
-let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(drips, 200); });
-if (!reduce) setInterval(() => {
-  if (!tips.length || document.hidden) return;
-  const tp = tips[Math.floor(Math.random()*tips.length)];
-  const top = $('#drips').getBoundingClientRect().top;
-  const el = document.createElement('div'); el.className = 'drop';
-  el.style.left = (tp.x - 2.5) + 'px'; el.style.top = (top + tp.y - 2) + 'px';
-  document.body.appendChild(el);
-  el.animate([{ transform: 'translateY(0) scaleY(1)', opacity: 1 }, { transform: 'translateY(46vh) scaleY(1.6)', opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.5,0,1,1)' }).onfinish = () => el.remove();
-}, 5200);
+addEventListener('hashchange', () => { route(); if (location.hash !== '#contact') $('#' + ($('#beats').hidden ? 'tracks' : 'beats')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+route();
 
 /* --- данные --- */
 Promise.all([fetch('beats.json',{cache:'no-cache'}).then(r=>r.json()), fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json())]).then(([beats, tracks]) => {
@@ -513,7 +496,7 @@ function step(d){
 }
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 $('#pp').onclick = () => { if (src === 'sc') { scW && scW.toggle(); } else if (cur >= 0) toggle(cur); };
-$('#heroPlay').addEventListener('click', () => { if (cur < 0 && list.length) toggle(list[0].i); });
+
 function sync(){
   const on = src === 'sc' ? scPlaying : !audio.paused;
   document.querySelectorAll('.tr').forEach(c => c.classList.toggle('on', src === 'sc' && +c.dataset.i === scCur));
@@ -533,6 +516,7 @@ audio.addEventListener('timeupdate', () => {
   if (!seeking) $('#seek').value = Math.round(p*1000);
   if (!seeking) $('#ptime').textContent = `${mmss(audio.currentTime)} / ${mmss(audio.duration)}`;
   const bar = document.querySelector(`.beat[data-i="${cur}"] .bar`); if (bar) bar.style.width = (p*100)+'%';
+  progress(p);
 });
 const curDur = () => src === 'sc' ? scDur/1000 : audio.duration;
 const curPos = cb => src === 'sc' ? (scW ? scW.getPosition(ms => cb(ms/1000)) : cb(0)) : cb(audio.currentTime);
@@ -581,7 +565,9 @@ function initSC(){
   scW.bind(E.PAUSE, () => { scPlaying = false; sync(); });
   scW.bind(E.FINISH, () => { scPlaying = false; step(1); });
   scW.bind(E.PLAY_PROGRESS, e => {
+    scPos = e.currentPosition; scPosAt = performance.now();
     if (src !== 'sc') return;
+    progress(e.relativePosition);
     if (!scDur && e.relativePosition > 0) scDur = e.currentPosition / e.relativePosition;
     if (!seeking) $('#seek').value = Math.round(e.relativePosition*1000);
     if (!seeking) $('#ptime').textContent = `${mmss(e.currentPosition/1000)} / ${mmss(scDur/1000)}`;
@@ -597,7 +583,8 @@ function playTrack(i){
   $('#ptitle').textContent = x.t;
   $('#ptime').textContent = '0:00 / 0:00'; $('#seek').value = 0;
   $('#player').classList.add('show');
-  scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { applyVol(); scW.play(); scW.getDuration(d => scDur = d); } });
+  scW.load(x.u, { auto_play: true, show_artwork: false, visual: false, callback: () => { applyVol(); scW.play(); scW.getDuration(d => scDur = d);
+    wave = null; scW.getCurrentSound(snd => { if (snd && snd.waveform_url) fetch(snd.waveform_url.replace(/\.png$/, '.json')).then(r => r.json()).then(j => { const w = j.samples || []; w.max = Math.max(...w); wave = w; }).catch(() => {}); }); } });
   sync();
 }
 initSC();
@@ -611,7 +598,7 @@ function drawTracks(){
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
   $('#grid').innerHTML = t.map(x => {
-    const img = x.c ? `<i style="background-image:url('${x.c}')"></i>`.repeat(3) : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
+    const img = x.c ? `<i style="background-image:url('${x.c}')"></i>` : `<div class="ph">${esc([...x.t.replace(/[^\p{L}\p{N}]/gu,'')][0]||'~')}</div>`;
     return `<div class="tr${src==='sc'&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span>
         <a class="ext" href="${x.u}" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud" title="Открыть в SoundCloud">↗</a></div>
