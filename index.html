@@ -401,6 +401,7 @@ body.painting .theme-float{visibility:hidden}
         <div class="chips" role="group" aria-label="Порядок треков">
           <button class="chip" data-tsort="plays" aria-pressed="true">популярные</button>
           <button class="chip" data-tsort="date" aria-pressed="false">новые</button>
+          <button class="chip" data-tsort="feat" aria-pressed="false">фиты</button>
         </div>
       </div>
     </div>
@@ -1123,7 +1124,7 @@ $('#radio').addEventListener('click', () => {
 function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
-  let t = tracks.filter(x => !q || x.t.toLowerCase().includes(q));
+  let t = tracks.filter(x => (!q || x.t.toLowerCase().includes(q)) && (tsort !== 'feat' || x.ft));
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
   $('#grid').innerHTML = t.map(x => {
@@ -1131,7 +1132,7 @@ function drawTracks(){
     return `<div class="tr${(src==='sc'||src==='tr')&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span></div>
       <div class="t">${esc(x.t)}</div>
-      <div class="m">${x.d.slice(0,4)}</div></div>`;
+      <div class="m">${x.d.slice(0,4)}${x.ft ? ' · фит' : ''}</div></div>`;
   }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
 }
 $('#grid').addEventListener('click', e => { if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
