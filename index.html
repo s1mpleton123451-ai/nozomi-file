@@ -320,7 +320,7 @@ body::after{opacity:.05!important}
 .pacts .btn:disabled{opacity:.5}
 .pmode{display:none}
 .pscroll{overflow-x:auto;overflow-y:hidden;background:var(--paper-2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.pboard{position:relative;width:100%;aspect-ratio:3000/10500}
+.pboard{position:relative;width:100%;aspect-ratio:3000/13500}
 .pboard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pDraft{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23000' stroke-opacity='.55' stroke-dasharray='2 2'/%3E%3Ccircle cx='14' cy='14' r='1.5'/%3E%3C/svg%3E") 14 14,crosshair;touch-action:none}
 .pmsg{flex-basis:100%;order:3;min-height:1.4em;font-size:14px;color:var(--blood)}
@@ -1257,7 +1257,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
-  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 10500, K = matchMedia('(pointer: coarse)').matches ? 0.45 : 0.5;
+  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 13500, K = matchMedia('(pointer: coarse)').matches ? 0.45 : 0.5;
   const wall = $('#pWall'); if (!wall) return;
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
   wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
