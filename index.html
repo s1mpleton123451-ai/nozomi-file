@@ -370,7 +370,9 @@ html,body{overflow-x:clip}
 .st-b img{width:34px;height:34px;object-fit:cover;filter:grayscale(1)}
 .st-b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-b:hover,.st-b.on{border-color:var(--blood)}
-@media (max-width:560px){.st-list{width:100%}.st-b{max-width:none;width:100%;box-sizing:border-box;min-width:0}}.st-b:hover img,.st-b.on img{filter:none}
+.starter,.st-list{min-width:0;max-width:100%}
+.st-b span{min-width:0}
+@media (max-width:560px){.st-list{width:100%;flex-direction:column}.st-b{max-width:100%;width:100%;box-sizing:border-box;min-width:0}}.st-b:hover img,.st-b.on img{filter:none}
 /* шапки нет — только кнопка темы в углу */
 .theme-float{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:21;width:38px;height:38px;background:color-mix(in srgb,var(--paper) 75%,transparent)}
 body.painting .theme-float{visibility:hidden}
