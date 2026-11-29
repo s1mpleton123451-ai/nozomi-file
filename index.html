@@ -1126,11 +1126,11 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     post().catch(() => new Promise(r => setTimeout(r, 1500)).then(post))          /* сеть моргнула — ещё раз */
       .then(r => r.json().then(j => [r.ok, j]))
       .then(([ok, j]) => {
-        if (!ok) { msg.textContent = (j.msg || 'не получилось') + ' — рисунок не пропал'; goal('wall_tag_fail', { why: j.error || '?' }); return; }
+        if (!ok) { msg.textContent = (j.msg || 'не получилось') + ' — рисунок не пропал'; goal('wall_fail', { why: j.error || '?' }); return; }
         goal('wall_tag'); tags.push({ id: j.id, at: j.at, s: s2 }); strokes = []; drawDraft(); drawWall(); msg.textContent = 'тег на стене';
         if (then) then();
       })
-      .catch(() => { msg.textContent = 'стена не отвечает — рисунок не пропал, нажми «оставить тег» ещё раз'; goal('wall_tag_fail', { why: 'network' }); })
+      .catch(() => { msg.textContent = 'стена не отвечает — рисунок не пропал, нажми «оставить тег» ещё раз'; goal('wall_fail', { why: 'network' }); })
       .finally(() => { sending = false; $('#pSend').disabled = false; });
   }
   let sending = false;
