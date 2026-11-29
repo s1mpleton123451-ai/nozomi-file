@@ -134,6 +134,7 @@ footer{padding-block:32px 120px;color:var(--muted);font-size:13px}
 
 /* плеер */
 .player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--paper-2) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.player:not(.show){visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
 .player.show{transform:none}
 .player .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:16px;align-items:center;padding-block:12px}
 .seekrow{display:flex;align-items:center;gap:8px}
@@ -455,7 +456,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   document.documentElement.classList.add('intro');   // подтёки лого фона ждут конца загрузки
   const au = new Audio('tracks/t55.m4a'); au.preload = 'auto';
   let t0 = performance.now(), playing = false, gone = false, dropped = false, fading = false;
-  const tl = () => playing && !au.paused ? clock() - START : (performance.now() - t0) / 1000;
+  const synced = () => playing && !au.paused && au.currentTime >= START - .3;
+  const tl = () => synced() ? clock() - START : (performance.now() - t0) / 1000;
 
   /* лого загрузки двигается ровно по формуле лого фона (цикл draw: peakRms → e → env → cone/buzz),
      сдвиг и размытие уменьшены пропорционально размеру (лого загрузки меньше лого фона) */
@@ -478,15 +480,26 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   };
   const LEAD = .02; // упреждение на отрисовку кадра
   /* звук */
+  const want = () => START + Math.max(0, (performance.now() - t0) / 1000);
+  let asking = false;
   const tryPlay = () => {
-    if (playing || fading) return;
-    try { au.currentTime = START + Math.max(0, (performance.now() - t0) / 1000); } catch (e) {}
-    au.play().then(() => { playing = true; t0 = performance.now() - (au.currentTime - START) * 1000; L.classList.remove('mute'); if (!gone) hint.textContent = dropped ? 'nozomi file' : 'проснуться в 2020'; })
-      .catch(() => { if (!gone) { L.classList.add('mute'); hint.textContent = 'нажми на экран'; } });
+    if (playing || fading || asking) return;
+    asking = true;
+    if (au.readyState >= 1) { try { au.currentTime = want(); } catch (e) {} }
+    const p = au.play();   // вызов прямо в обработчике касания — iPhone так разрешает звук
+    (p || Promise.resolve()).then(() => {
+      asking = false; playing = true;
+      // iPhone не грузит трек заранее: встать на нужное место, когда трек начал играть
+      const fix = () => { if (Math.abs(au.currentTime - want()) > .4) { try { au.currentTime = want(); } catch (e) {} } };
+      if (au.readyState >= 1) fix(); else au.addEventListener('loadedmetadata', fix, { once: true });
+      au.addEventListener('playing', fix, { once: true });
+      L.classList.remove('mute'); if (!gone) hint.textContent = dropped ? 'nozomi file' : 'проснуться в 2020';
+    }).catch(() => { asking = false; if (!gone) { L.classList.add('mute'); hint.textContent = 'нажми на экран'; } });
   };
   au.addEventListener('loadedmetadata', tryPlay, { once: true }); tryPlay();
   const early = () => { if (!gone) tryPlay(); };
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, early, { capture: true, passive: true }));
+  const EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  EV.forEach(ev => addEventListener(ev, early, { capture: true, passive: true }));
   const stopMusic = () => {
     if (fading || !playing) return; fading = true;
     const v0 = au.volume, s0 = performance.now();
@@ -523,8 +536,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   /* переход: лого уходит на место лого фона */
   function reveal(){
     if (gone) return; gone = true;
-    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, early, { capture: true }));
-    setTimeout(() => ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, { once: true, capture: true })), 300);
+    EV.forEach(ev => removeEventListener(ev, early, { capture: true }));
+    setTimeout(() => ['click', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, { once: true, capture: true })), 300);   // прокрутка пальцем музыку не гасит
     requestAnimationFrame(bg);
     const mk = document.querySelector('.bgmark'), ink = mk && mk.querySelector('.ink'), drip = mk && mk.querySelector('.drip');
     if (!mk || reduce) { document.documentElement.classList.remove('intro'); L.classList.add('morph'); L.style.transition = 'opacity .5s'; L.style.opacity = 0; setTimeout(() => L.remove(), 600); return; }
