@@ -511,8 +511,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   const early = e => { if (gone) return; if (e && e.isTrusted && e.type !== 'pointerdown') wireGain(); tryPlay(); };
   const EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   EV.forEach(ev => addEventListener(ev, early, { capture: true, passive: true }));
-  /* затухание 2,5 с. На iPhone громкость у <audio> менять нельзя — тогда через звуковой движок (подключается в момент касания) */
-  const FADE = 2500;
+  /* затухание 5 с (любой тап/клик по экрану, прокрутка — нет). На iPhone громкость у <audio> менять нельзя — тогда через звуковой движок (подключается в момент касания) */
+  const FADE = 5000;
   let gainCtx = null, gain = null;
   const volLocked = (() => { const a = new Audio(); a.volume = .5; return a.volume !== .5; })();
   const wireGain = () => {
@@ -522,7 +522,6 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   };
   const level = () => gain ? gain.gain.value : au.volume;
   const stopMusic = e => {
-    if (e && e.type === 'click' && !(e.target.closest && e.target.closest('button,a,input,label,select,[role="button"],.tr,.beat,canvas#pDraft'))) return;   // тап по пустому месту не гасит
     if (fading || !playing) return; fading = true;
     removeEventListener('click', stopMusic, true); removeEventListener('keydown', stopMusic, true);
     if (gain) { const now = gainCtx.currentTime; gain.gain.setValueAtTime(gain.gain.value, now); gain.gain.linearRampToValueAtTime(0, now + FADE / 1000); setTimeout(() => au.pause(), FADE + 50); return; }
@@ -561,7 +560,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   function reveal(){
     if (gone) return; gone = true;
     EV.forEach(ev => removeEventListener(ev, early, { capture: true }));
-    setTimeout(() => ['click', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, true)), 300);   // гасят только кнопки/ссылки/треки и клавиши; прокрутка и тап по пустому месту — нет
+    setTimeout(() => ['click', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, true)), 300);   // любой тап/клик или клавиша плавно гасят музыку; прокрутка — нет
     requestAnimationFrame(bg);
     const mk = document.querySelector('.bgmark'), ink = mk && mk.querySelector('.ink'), drip = mk && mk.querySelector('.drip');
     if (!mk || reduce) { document.documentElement.classList.remove('intro'); L.classList.add('morph'); L.style.transition = 'opacity .5s'; L.style.opacity = 0; setTimeout(() => L.remove(), 600); return; }
