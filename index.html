@@ -445,6 +445,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
    цикл фона (window.__introE), лого фона двигается как под биты. Прокрутку не блокирует. Любой клик/клавиша после открытия гасит музыку.
    Если браузер не дал звук — значок динамика, звук включится от первого касания, в такт. */
 (() => {
+  /* на телефонах интро выключено (29.11, решение Никиты): сайт открывается сразу */
+  if (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { document.getElementById('loader').remove(); return; }
   const L = document.getElementById('loader'), back = L.querySelector('.back'),
         bar = L.querySelector('.bar i'), hint = L.querySelector('.hint'), disc = L.querySelector('.disc'),
         main = disc.querySelector('.main');
@@ -603,6 +605,14 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
     else window.__introE = null;
   }
   setTimeout(() => { if (!gone) reveal(); }, (PRE + POST + 3) * 1000); // страховка
+  /* медленная сеть: трек не успел загрузиться за 2,5 с — интро пропускаем, сайт открывается сразу (лучше без интро, чем кривое) */
+  setTimeout(() => {
+    if (gone || synced() || au.readyState >= 3) return;
+    gone = true; EV.forEach(ev => removeEventListener(ev, early, { capture: true }));
+    try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e) {}
+    document.documentElement.classList.remove('intro');
+    L.classList.add('morph'); L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }); setTimeout(() => L.remove(), 380);
+  }, 2500);
 })();
 </script>
 
