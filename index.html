@@ -384,6 +384,16 @@ body.painting .theme-float{visibility:hidden}
 .seek:hover::-moz-range-thumb,#vol:hover::-moz-range-thumb{background:color-mix(in srgb,var(--blood) 80%,#fff)}
 .seek:focus,#vol:focus{outline:none}
 .seek:focus-visible,#vol:focus-visible{outline:2px solid var(--blood);outline-offset:3px}
+/* в цифрах (stats.json, снимок SoundCloud) */
+.nums{border-top:1px solid var(--line)}
+.nums .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.nums .cell{padding:28px 16px 24px 0;border-bottom:1px solid var(--line)}
+.nums .cell b{display:block;font-family:var(--display);font-weight:300;font-size:clamp(34px,6vw,72px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nums .cell:first-child b{color:var(--blood)}
+.nums .cell span{display:block;margin-top:10px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nums .note{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.nums .note a{color:inherit}
+@media (max-width:720px){.nums .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
@@ -459,6 +469,19 @@ body.painting .theme-float{visibility:hidden}
         <canvas id="pDraft" width="1800" height="1620" aria-hidden="true"></canvas>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="numbers" class="nums" hidden>
+  <div class="wrap">
+    <div class="head"><h2>В цифрах</h2></div>
+    <div class="grid4">
+      <div class="cell"><b data-k="plays">0</b><span>прослушиваний</span></div>
+      <div class="cell"><b data-k="likes">0</b><span>лайков</span></div>
+      <div class="cell"><b data-k="reposts">0</b><span>репостов</span></div>
+      <div class="cell"><b data-k="comments">0</b><span>комментариев</span></div>
+    </div>
+    <p class="note" id="numNote"></p>
   </div>
 </section>
 
@@ -1190,6 +1213,25 @@ document.querySelectorAll('[data-tsort]').forEach(c => c.addEventListener('click
   nm.addEventListener('pointerenter', () => go(46));
   nm.addEventListener('pointerleave', () => go(0));
 })();
+</script>
+<script>
+/* блок «в цифрах»: stats.json собирает tools/update-stats.py */
+fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
+  const sec = document.getElementById('numbers'); sec.hidden = false;
+  const fmt = n => n.toLocaleString('ru-RU');
+  const [y, m, d] = st.date.split('-');
+  document.getElementById('numNote').innerHTML = 'SoundCloud · ' + st.tracks + ' композиций · на ' + d + '.' + m + '.' + y + ' · <a href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener">профиль ↗</a>';
+  const els = [...sec.querySelectorAll('b[data-k]')];
+  const show = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.textContent = fmt(st[e.dataset.k])); return; }
+    const t0 = performance.now(), dur = 1600;
+    const tick = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      els.forEach(el => el.textContent = fmt(Math.round(st[el.dataset.k] * e))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); show(); } }, { threshold: .4 });
+  io.observe(sec);
+}).catch(() => {});
 </script>
 </body>
 </html>
