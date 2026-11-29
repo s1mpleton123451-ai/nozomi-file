@@ -9,7 +9,7 @@
 <meta property="og:description" content="Композиции и биты «тихий океан»">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#fbfafa">
-<script>try{var t=localStorage.getItem('nf-theme');if(t)document.documentElement.dataset.theme=t;localStorage.removeItem('nf-style')}catch(e){}</script>
+<script>try{var t=localStorage.getItem('nf-theme')||'light';document.documentElement.dataset.theme=t;localStorage.removeItem('nf-style')}catch(e){}</script>
 <!-- Yandex.Metrika counter -->
 <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(114755635,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114755635" style="position:absolute;left:-9999px" alt=""></div></noscript>
@@ -291,6 +291,7 @@ body::after{opacity:.05!important}
 /* дождь по стеклу */
 .name{filter:url(#rain)}
 /* запотевшее стекло на первом экране: протирается курсором/пальцем и снова запотевает */
+.hero .alt{position:absolute;margin:0;pointer-events:none;z-index:1;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .hero .glass{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px) brightness(1.03) saturate(.85);backdrop-filter:blur(6px) brightness(1.03) saturate(.85);background:color-mix(in srgb,var(--paper) 22%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .hero .cta{position:relative;z-index:3}
 .hero .glass-hint{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;letter-spacing:.08em;color:var(--muted);opacity:.7;pointer-events:none;transition:opacity 1.2s}
@@ -318,7 +319,7 @@ body::after{opacity:.05!important}
 .pacts .btn:disabled{opacity:.5}
 .pmode{display:none}
 .pscroll{overflow-x:auto;overflow-y:hidden;background:var(--paper-2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.pboard{position:relative;width:100%;aspect-ratio:3000/7500}
+.pboard{position:relative;width:100%;aspect-ratio:3000/10500}
 .pboard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pDraft{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23000' stroke-opacity='.55' stroke-dasharray='2 2'/%3E%3Ccircle cx='14' cy='14' r='1.5'/%3E%3C/svg%3E") 14 14,crosshair;touch-action:none}
 .pmsg{flex-basis:100%;order:3;min-height:1.4em;font-size:14px;color:var(--blood)}
@@ -384,6 +385,29 @@ body.painting .theme-float{visibility:hidden}
 .seek:hover::-moz-range-thumb,#vol:hover::-moz-range-thumb{background:color-mix(in srgb,var(--blood) 80%,#fff)}
 .seek:focus,#vol:focus{outline:none}
 .seek:focus-visible,#vol:focus-visible{outline:2px solid var(--blood);outline-offset:3px}
+/* загрузка-интро «Проснуться в 2020»: 3 с до дропа → дроп (лого как фон под биты) 2 с → лого уходит на место лого фона */
+#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden}
+#loader.morph{pointer-events:none}
+#loader .back{position:absolute;inset:0;background:var(--paper)}
+#loader .in{position:relative;display:grid;justify-items:center;gap:28px}
+#loader .disc{position:relative;width:min(52vw,240px);aspect-ratio:800/810;animation:ldin .6s ease-out both;will-change:transform}
+#loader .disc img{position:absolute;inset:0;width:100%;height:100%;filter:var(--mark-filter);opacity:var(--mark-op)}
+#loader .bar{width:min(52vw,240px);height:2px;background:var(--line);overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:var(--ink)}
+#loader .hint{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;min-height:1.5em}
+#loader.drop .hint{color:var(--ink)}
+#loader.mute{cursor:pointer}
+#loader.mute .hint{color:var(--ink);animation:ldwave 1.6s ease-in-out infinite}
+#loader .snd{position:absolute;left:50%;bottom:max(28px,8vh);width:34px;height:34px;margin-left:-17px;color:var(--ink);opacity:0;transition:opacity .4s;pointer-events:none}
+#loader .snd svg{width:100%;height:100%;display:block}
+#loader .snd .w{animation:ldwave 1.4s ease-in-out infinite}
+#loader .snd .w2{animation-delay:.2s}
+#loader.mute .snd{opacity:.8}
+#loader.morph .bar,#loader.morph .hint,#loader.morph .snd{opacity:0;transition:none}
+html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!important}
+.soul{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:var(--mark-filter);will-change:transform,opacity}
+@keyframes ldin{from{opacity:0;scale:.85}}
+@keyframes ldwave{0%,100%{opacity:.15}50%{opacity:1}}
 /* в цифрах (stats.json, снимок SoundCloud) */
 .nums{border-top:1px solid var(--line)}
 .nums .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
@@ -393,11 +417,159 @@ body.painting .theme-float{visibility:hidden}
 .nums .cell span{display:block;margin-top:10px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .nums .note{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .nums .note a{color:inherit}
+.nums .sc{display:inline-flex;margin-top:18px;color:var(--blood);transition:opacity .2s}
+.nums .sc:hover{opacity:.7}
+.nums .sc svg{width:64px;height:64px;display:block}
 @media (max-width:720px){.nums .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums .grid4.one{grid-template-columns:1fr}
+.nums .one .cell b{font-size:clamp(56px,12vw,140px)}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
+<div id="loader" aria-hidden="true">
+  <div class="back"></div>
+  <div class="in">
+    <div class="disc"><img class="main" src="img/logo-ink.png" alt=""></div>
+    <div class="bar"><i></i></div>
+    <div class="hint">загрузка</div>
+  </div>
+  <div class="snd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w w2" d="M18 7a7 7 0 0 1 0 10"/></svg></div>
+</div>
+<script>
+/* интро «Проснуться в 2020» (tracks/t55.m4a): музыка с 16,0 с. Полоса 0→50 % к дропу (19,0 с), 50→100 % ещё 2 с.
+   С дропа лого двигается по той же формуле, что лого фона под биты (бас — intro-env.json, 50 кадров/с;
+   своё ровное время трека + упреждение 20 мс).
+   Лого загрузки такое же тусклое, как лого фона. Потом оно растёт и встаёт на место лого фона, фон загрузки тает; стекают подтёки. Пока трек играет — его бас идёт в общий
+   цикл фона (window.__introE), лого фона двигается как под биты. Прокрутку не блокирует. Любой клик/клавиша после открытия гасит музыку.
+   Если браузер не дал звук — значок динамика, звук включится от первого касания, в такт. */
+(() => {
+  const L = document.getElementById('loader'), back = L.querySelector('.back'),
+        bar = L.querySelector('.bar i'), hint = L.querySelector('.hint'), disc = L.querySelector('.disc'),
+        main = disc.querySelector('.main');
+  const START = 16.0, DROP = 19.0, PRE = DROP - START, POST = 2.0;
+  let ENV = null, FPS = 50;
+  fetch('intro-env.json').then(r => r.json()).then(j => { ENV = j.v; FPS = j.fps; }).catch(() => {});
+  const envAt = sec => ENV ? (ENV[Math.max(0, Math.min(ENV.length - 1, Math.round(sec * FPS)))] || 0) / 99 : 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('intro');   // подтёки лого фона ждут конца загрузки
+  const au = new Audio('tracks/t55.m4a'); au.preload = 'auto';
+  let t0 = performance.now(), playing = false, gone = false, dropped = false, fading = false;
+  const tl = () => playing && !au.paused ? clock() - START : (performance.now() - t0) / 1000;
+
+  /* лого загрузки двигается ровно по формуле лого фона (цикл draw: peakRms → e → env → cone/buzz),
+     сдвиг и размытие уменьшены пропорционально размеру (лого загрузки меньше лого фона) */
+  let pk = 0, en = 0;
+  const markFx = (rms, R) => {
+    pk = Math.max(pk * .9993, rms, 1e-4);
+    const e = Math.max(0, (rms / pk - .35) / .65);
+    en = e > en ? e : en * .86;
+    const cone = en * en, buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
+    const x = j()*11*buzz*R, y = j()*11*buzz*R, sc = 1 + cone*.07, r = j()*1.3*buzz;
+    return { x, y, sc, r, tr: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sc.toFixed(4)}) rotate(${r.toFixed(3)}deg)`,
+             blur: cone > .03 ? `blur(${(cone*9*R).toFixed(2)}px)` : '' };
+  };
+  /* ровные часы трека: currentTime у браузера обновляется рывками — ведём своё время и подстраиваемся */
+  let cBase = 0, cAt = 0, cLast = -1;
+  const clock = () => {
+    const now = performance.now(), ct = au.currentTime, pred = cBase + (now - cAt) / 1000;
+    if (cLast < 0 || au.paused || Math.abs(ct - pred) > .06) { cBase = ct; cAt = now; cLast = ct; return ct; }
+    return pred;
+  };
+  const LEAD = .02; // упреждение на отрисовку кадра
+  /* звук */
+  const tryPlay = () => {
+    if (playing || fading) return;
+    try { au.currentTime = START + Math.max(0, (performance.now() - t0) / 1000); } catch (e) {}
+    au.play().then(() => { playing = true; t0 = performance.now() - (au.currentTime - START) * 1000; L.classList.remove('mute'); if (!gone) hint.textContent = dropped ? 'nozomi file' : 'проснуться в 2020'; })
+      .catch(() => { if (!gone) { L.classList.add('mute'); hint.textContent = 'нажми на экран'; } });
+  };
+  au.addEventListener('loadedmetadata', tryPlay, { once: true }); tryPlay();
+  const early = () => { if (!gone) tryPlay(); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, early, { capture: true, passive: true }));
+  const stopMusic = () => {
+    if (fading || !playing) return; fading = true;
+    const v0 = au.volume, s0 = performance.now();
+    const f = () => { const k = (performance.now() - s0) / 1200; au.volume = Math.max(0, v0 * (1 - k)); if (k < 1) requestAnimationFrame(f); else au.pause(); };
+    f();
+  };
+
+  /* загрузка + дроп */
+  const loop = () => {
+    if (gone) return;
+    const t = tl();
+    bar.style.width = (t < PRE ? t / PRE * 50 : 50 + Math.min(1, (t - PRE) / POST) * 50) + '%';
+    if (!dropped && t >= PRE) { dropped = true; L.classList.add('drop'); if (playing) hint.textContent = 'nozomi file'; }
+    if (!reduce) {
+      const mk = document.querySelector('.bgmark'), R = mk ? disc.offsetWidth / mk.offsetWidth : .3;
+      const fx = markFx(envAt(START + t + LEAD), R);   // до дропа только «прогревает» пик, как у фона
+      if (dropped) { disc.style.transform = fx.tr; disc.style.filter = fx.blur; }
+    }
+    if (t >= PRE + POST) return reveal();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  /* «души»: копии лого расходятся и тают (как Soul в CapCut) */
+  const souls = (host, n, from, to, dur, op) => {
+    for (let i = 0; i < n; i++) {
+      const im = document.createElement('img'); im.className = 'soul'; im.src = 'img/logo-ink.png'; im.alt = ''; host.appendChild(im);
+      const an = im.animate([{ transform: `scale(${from})`, opacity: op }, { transform: `scale(${to + i * .12})`, opacity: 0 }],
+        { duration: dur + i * 180, delay: i * 120, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+      an.onfinish = () => im.remove(); setTimeout(() => im.remove(), dur + i * 300 + 600);
+    }
+  };
+
+  /* переход: лого уходит на место лого фона */
+  function reveal(){
+    if (gone) return; gone = true;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, early, { capture: true }));
+    setTimeout(() => ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, { once: true, capture: true })), 300);
+    requestAnimationFrame(bg);
+    const mk = document.querySelector('.bgmark'), ink = mk && mk.querySelector('.ink'), drip = mk && mk.querySelector('.drip');
+    if (!mk || reduce) { document.documentElement.classList.remove('intro'); L.classList.add('morph'); L.style.transition = 'opacity .5s'; L.style.opacity = 0; setTimeout(() => L.remove(), 600); return; }
+    // уход на задний план: тусклое лого загрузки растёт и встаёт на место лого фона, фон загрузки тает
+    let done = false;
+    const blast = () => {
+      if (done) return; done = true;
+      L.classList.add('morph');
+      const cur = disc.style.transform || 'none'; disc.style.transform = 'none';
+      const d = disc.getBoundingClientRect(); disc.style.transform = cur;
+      const sc = mk.offsetWidth / d.width, dx = innerWidth / 2 - (d.left + d.width / 2), dy = innerHeight / 2 - (d.top + d.height / 2);
+      const D = 1000, ez = 'cubic-bezier(.65,0,.35,1)';
+      ink.style.opacity = 0;
+      back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D, easing: ez, fill: 'forwards' });
+      // переезд кадр за кадром: лого продолжает дрожать по той же формуле, сила дрожи растёт с размером
+      const R0 = d.width / mk.offsetWidth, m0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const move = now => {
+        if (end.d) return;
+        const p = Math.min(1, (now - m0) / D), q = io(p), S = 1 + (sc - 1) * q;
+        const tt = playing && !au.paused ? clock() - START : (now - t0) / 1000;
+        const fx = reduce ? { x: 0, y: 0, sc: 1, r: 0, blur: '' } : markFx(envAt(START + tt + LEAD), R0 + (1 - R0) * q);
+        disc.style.transform = `translate(${(dx * q + fx.x).toFixed(2)}px,${(dy * q + fx.y).toFixed(2)}px) scale(${(S * fx.sc).toFixed(4)}) rotate(${fx.r.toFixed(3)}deg)`;
+        disc.style.filter = fx.blur;
+        if (p < 1) requestAnimationFrame(move);
+      };
+      requestAnimationFrame(move);
+      const end = () => {
+        if (end.d) return; end.d = 1;
+        ink.style.opacity = ''; L.remove();
+        if (drip) { drip.style.animation = 'none'; drip.getBoundingClientRect(); drip.style.animation = 'bleed 2.8s cubic-bezier(.55,0,.2,1) both'; }
+        document.documentElement.classList.remove('intro');
+      };
+      setTimeout(end, D + 30);
+    };
+    blast();
+  }
+
+  /* фон сайта: пока трек играет, его бас идёт в общий цикл draw — лого фона двигается так же, как под биты */
+  function bg(){
+    if (playing && !au.paused && !au.ended) { window.__introE = envAt(clock() + LEAD) * au.volume; requestAnimationFrame(bg); }
+    else window.__introE = null;
+  }
+  setTimeout(() => { if (!gone) reveal(); }, (PRE + POST + 3) * 1000); // страховка
+})();
+</script>
 
 <div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""></div>
 <canvas id="splash" aria-hidden="true"></canvas>
@@ -414,7 +586,6 @@ body.painting .theme-float{visibility:hidden}
     </div>
   </div>
   <div class="glass" id="glass" aria-hidden="true"></div>
-  <div class="glass-hint" id="glassHint" aria-hidden="true">протри стекло</div>
 </div>
 
 
@@ -474,13 +645,10 @@ body.painting .theme-float{visibility:hidden}
 
 <section id="numbers" class="nums" hidden>
   <div class="wrap">
-    <div class="grid4">
+    <div class="grid4 one">
       <div class="cell"><b data-k="plays">0</b><span>прослушиваний</span></div>
-      <div class="cell"><b data-k="likes">0</b><span>лайков</span></div>
-      <div class="cell"><b data-k="reposts">0</b><span>репостов</span></div>
-      <div class="cell"><b data-k="comments">0</b><span>комментариев</span></div>
     </div>
-    <p class="note" id="numNote"></p>
+    <a class="sc" href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener" aria-label="nozomi file на SoundCloud"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg></a>
   </div>
 </section>
 
@@ -489,6 +657,7 @@ body.painting .theme-float{visibility:hidden}
     <div class="head"><div><span class="label">связь и букинг</span><h2>Связь</h2></div></div>
     <div class="rows">
       <a class="row" href="https://t.me/nozomifile" target="_blank" rel="noopener" onclick="try{ym(114755635,'reachGoal','contact_tg')}catch(e){}"><span>Telegram</span><span>@nozomifile ↗</span></a>
+      <a class="row" href="https://t.me/nozomifilediary" target="_blank" rel="noopener" onclick="try{ym(114755635,'reachGoal','contact_tg_channel')}catch(e){}"><span>Telegram-канал</span><span>@nozomifilediary ↗</span></a>
     </div>
   </div>
 </section>
@@ -603,13 +772,14 @@ function splashStep(now){
     p.vy += 1100 * dt; p.vx *= (1 - 1.2 * dt); p.x += p.vx * dt; p.y += p.vy * dt;
     const a = 1 - p.life / p.max; sg.globalAlpha = .45 * a;
     const sp = Math.hypot(p.vx, p.vy), k = Math.min(3.2, sp / 260);           /* капля вытягивается по ходу полёта */
-    sg.lineWidth = p.r * 1.6; sg.beginPath(); sg.moveTo(p.x - p.vx / sp * p.r * k, p.y - p.vy / sp * p.r * k); sg.lineTo(p.x, p.y); sg.stroke();
-    sg.beginPath(); sg.arc(p.x, p.y, p.r, 0, 6.2832); sg.fill();
+    const X = p.x + mJx, Y = p.y + mJy;   /* капли дрожат вместе с лого */
+    sg.lineWidth = p.r * 1.6; sg.beginPath(); sg.moveTo(X - p.vx / sp * p.r * k, Y - p.vy / sp * p.r * k); sg.lineTo(X, Y); sg.stroke();
+    sg.beginPath(); sg.arc(X, Y, p.r, 0, 6.2832); sg.fill();
     return p.y < sH + 20 && p.x > -20 && p.x < sW + 20;
   });
   sg.globalAlpha = 1; if (!parts.length) sg.clearRect(0, 0, sW, sH);
 }
-let lastFlash = '', lastMarkIdle = false, lastSeekF = '', lastVolF = '';
+let mJx = 0, mJy = 0, lastFlash = '', lastMarkIdle = false, lastSeekF = '', lastVolF = '';
 const seekEl = document.getElementById('seek'), volEl = document.getElementById('vol'); const flashEls = [];
 function draw(now){
   const sf = (seekEl.value / 10) + '%', vf = volEl.value + '%';
@@ -628,6 +798,10 @@ function draw(now){
   } else if (src === 'sc' && scPlaying && wave && scDur) {
     const k = Math.floor((scPos + (now - scPosAt)) / scDur * wave.length);
     if (k >= 0 && k < wave.length) e = Math.max(0, (wave[k] - wave.lo) / Math.max(1, wave.max - wave.lo));
+  } else if (window.__introE != null) { /* интро «Проснуться в 2020»: бас из intro-env.json, та же формула, что для битов */
+    const rms = window.__introE;
+    peakRms = Math.max(peakRms * .9993, rms, 1e-4);
+    e = Math.max(0, (rms / peakRms - .35) / .65);
   }
   env = e > env ? e : env * .86;
   if (e > .7 && e - prevE > .28 && now - lastBurst > 450) { lastBurst = now; burst(e); }
@@ -640,7 +814,8 @@ function draw(now){
   const idle = cone < .004;
   if (idle && lastMarkIdle) { /* тишина — ничего не трогаем */ } else {
   lastMarkIdle = idle;
-  mark.style.transform = `translate(calc(-50% + ${(j()*11*buzz).toFixed(2)}px), calc(-50% + ${(j()*11*buzz).toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*1.3*buzz).toFixed(3)}deg)`;
+  mJx = j()*11*buzz; mJy = j()*11*buzz;
+  mark.style.transform = `translate(calc(-50% + ${mJx.toFixed(2)}px), calc(-50% + ${mJy.toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*1.3*buzz).toFixed(3)}deg)`;
   /* размытие на басе: лого «дрожит» как диффузор */
   mark.style.filter = cone > .03 ? `blur(${(cone*9).toFixed(2)}px)` : '';
   if (headMark) headMark.style.filter = cone > .03 ? `blur(${(cone*1.6).toFixed(2)}px)` : '';
@@ -969,9 +1144,9 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 (() => {
   const glass = $('#glass'), hint = $('#glassHint'), hero = document.querySelector('.hero');
   if (!glass || matchMedia('(hover: none), (pointer: coarse)').matches || !CSS.supports('(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))')) { if (glass) glass.remove(); if (hint) hint.remove(); return; }
-  const K = 6, m = document.createElement('canvas'), g = m.getContext('2d');
+  const K = 4, m = document.createElement('canvas'), g = m.getContext('2d'), sp = document.createElement('canvas'), spg = sp.getContext('2d');
   let last = null, live = 0, timer = 0, touched = false;
-  function size(){ m.width = Math.max(40, Math.round(hero.clientWidth / K)); m.height = Math.max(30, Math.round(hero.clientHeight / K)); g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
+  function size(){ if (typeof place === 'function') place(); m.width = Math.max(40, Math.round(hero.clientWidth / K)); m.height = Math.max(30, Math.round(hero.clientHeight / K)); g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
   const out = document.createElement('canvas'), og = out.getContext('2d');
   function paint(){
     /* низ стекла плавно сходит на нет, без резкой границы */
@@ -979,21 +1154,52 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     const gr = og.createLinearGradient(0, m.height * .62, 0, m.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
     og.globalCompositeOperation = 'destination-out'; og.fillStyle = gr; og.fillRect(0, 0, m.width, m.height);
     const u = 'url(' + out.toDataURL() + ')'; glass.style.webkitMaskImage = u; glass.style.maskImage = u;
+    /* «тихий океан» виден только там, где стекло протёрто; имя — только там, где запотело */
+    /* резкая граница: в каждой точке либо имя, либо «тихий океан», без полупрозрачной каши */
+    /* плавно и без наложения: при запотевании сначала тает «тихий океан», потом проявляется имя; края мягкие */
+    const fm = fogC, fg = fogG; fm.width = inv.width = m.width; fm.height = inv.height = m.height;
+    fg.filter = 'blur(1.2px)'; fg.drawImage(m, 0, 0); fg.filter = 'none';
+    const im = fg.getImageData(0, 0, m.width, m.height), dd = im.data, alpha = ig.createImageData(m.width, m.height), ad = alpha.data;
+    const ss = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    for (let i = 3; i < dd.length; i += 4) { const a = dd[i] / 255; dd[i] = ss(.42, .8, a) * 255; ad[i] = (1 - ss(.2, .5, a)) * 255; }
+    fg.putImageData(im, 0, 0); ig.putImageData(alpha, 0, 0);
+    const v = 'url(' + inv.toDataURL() + ')', f = 'url(' + fm.toDataURL() + ')';
+    alt.style.webkitMaskImage = alt.style.maskImage = v; name.style.webkitMaskImage = name.style.maskImage = f;
   }
+  const inv = document.createElement('canvas'), ig = inv.getContext('2d', { willReadFrequently: true }), fogC = document.createElement('canvas'), fogG = fogC.getContext('2d', { willReadFrequently: true });
+  /* под запотевшим стеклом — «nozomi file», в протёртых местах на его месте «тихий океан» */
+  const name = $('#name'), alt = document.createElement('h1');
+  alt.className = 'name alt'; alt.setAttribute('aria-hidden', 'true');
+  alt.innerHTML = '<span class="w">тихий</span><span class="w">океан</span>';
+  hero.appendChild(alt);
+  let nx = 0, ny = 0;
+  function place(){
+    const hr = hero.getBoundingClientRect(), nr = name.getBoundingClientRect();
+    nx = nr.left - hr.left; ny = nr.top - hr.top;
+    alt.style.left = nx + 'px'; alt.style.top = ny + 'px';
+    const sz = `${hero.clientWidth}px ${hero.clientHeight}px`;
+    [name, alt].forEach(el => { el.style.webkitMaskSize = el.style.maskSize = sz; el.style.webkitMaskPosition = el.style.maskPosition = `${-nx}px ${-ny}px`; });
+  }
+  const oceanOn = () => {};
+  if (document.fonts) document.fonts.ready.then(() => size()); addEventListener('load', () => size());
   function tick(){
-    /* стекло снова запотевает ~за 8 с */
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.035)'; g.fillRect(0, 0, m.width, m.height);
+    /* запотевает как настоящее стекло: конденсат наползает от краёв следа внутрь + лёгкая общая дымка; ~12–15 с до конца */
+    sp.width = m.width; sp.height = m.height; spg.filter = 'blur(.7px)'; spg.drawImage(m, 0, 0); spg.filter = 'none';
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = .025; g.drawImage(sp, 0, 0); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,.0025)'; g.fillRect(0, 0, m.width, m.height);
     paint();
     if (--live > 0) timer = setTimeout(tick, 90); else { timer = 0; g.fillStyle = '#000'; g.fillRect(0, 0, m.width, m.height); paint(); }
   }
   function wipe(x, y){
     const r = hero.getBoundingClientRect(); x = (x - r.left) / K; y = (y - r.top) / K;
-    g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 64 / K;
+    /* мягкая кисть: край следа размытый, как от ладони */
+    g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 58 / K; g.filter = `blur(${(10 / K).toFixed(1)}px)`;
     g.beginPath(); if (last) g.moveTo(last[0], last[1]); else g.moveTo(x - .01, y); g.lineTo(x, y); g.stroke();
+    g.filter = 'none';
     /* капля стекает вниз от следа */
     if (Math.random() < .04) { g.lineWidth = 3 / K * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5), y + 6 + Math.random() * 10); g.stroke(); }
-    last = [x, y]; live = 110; if (!timer) timer = setTimeout(tick, 90); else paint();
-    if (!touched) { touched = true; hint.classList.add('gone'); }
+    last = [x, y]; live = 330; oceanOn(); if (!timer) timer = setTimeout(tick, 90); else paint();
+    if (!touched) { touched = true; if (hint) hint.classList.add('gone'); }
   }
   hero.addEventListener('pointermove', e => wipe(e.clientX, e.clientY));
   hero.addEventListener('pointerleave', () => last = null);
@@ -1006,7 +1212,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
 
 /* --- стена: бетон и чёрный баллончик (сервер Никиты) --- */
 (() => {
-  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 7500, K = matchMedia('(pointer: coarse)').matches ? 0.45 : 0.5;
+  const API = 'https://157-228-126-140.sslip.io/tags', W = 3000, H = 10500, K = matchMedia('(pointer: coarse)').matches ? 0.45 : 0.5;
   const wall = $('#pWall'); if (!wall) return;
   const draft = $('#pDraft'), wg = wall.getContext('2d'), dg = draft.getContext('2d'), msg = $('#pMsg'), paintEl = document.querySelector('.paint');
   wall.width = draft.width = Math.round(W * K); wall.height = draft.height = Math.round(H * K);
@@ -1218,8 +1424,6 @@ document.querySelectorAll('[data-tsort]').forEach(c => c.addEventListener('click
 fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
   const sec = document.getElementById('numbers'); sec.hidden = false;
   const fmt = n => n.toLocaleString('ru-RU');
-  const [y, m, d] = st.date.split('-');
-  document.getElementById('numNote').innerHTML = 'SoundCloud · ' + st.tracks + ' композиций · на ' + d + '.' + m + '.' + y + ' · <a href="https://soundcloud.com/nozomi-file" target="_blank" rel="noopener">профиль ↗</a>';
   const els = [...sec.querySelectorAll('b[data-k]')];
   const show = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.textContent = fmt(st[e.dataset.k])); return; }
