@@ -457,7 +457,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('intro');   // подтёки лого фона ждут конца загрузки
   const au = new Audio('tracks/t55.m4a'); au.preload = 'auto'; window.__introAu = au;
-  const BASE = .8; au.volume = BASE;   // «Проснуться в 2020» на 20 % тише
+  const BASE = .3; au.volume = BASE;   // «Проснуться в 2020» в интро на 30 % громкости
   let t0 = performance.now(), playing = false, gone = false, dropped = false, fading = false;
   const synced = () => playing && !au.paused && au.currentTime >= START - .3;
   const tl = () => (performance.now() - t0) / 1000;   // единое время загрузки; когда звук встал на место — подстраивается под него
