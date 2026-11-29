@@ -445,7 +445,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
    цикл фона (window.__introE), лого фона двигается как под биты. Прокрутку не блокирует. Любой клик/клавиша после открытия гасит музыку.
    Если браузер не дал звук — значок динамика, звук включится от первого касания, в такт. */
 (() => {
-  /* интро и на телефонах (29.11, после переезда на свой сервер); при медленной загрузке трека — пропускается */
+  /* на телефонах интро выключено (29.11, решение Никиты): сайт открывается сразу */
+  if (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { document.getElementById('loader').remove(); return; }
   const L = document.getElementById('loader'), back = L.querySelector('.back'),
         bar = L.querySelector('.bar i'), hint = L.querySelector('.hint'), disc = L.querySelector('.disc'),
         main = disc.querySelector('.main');
