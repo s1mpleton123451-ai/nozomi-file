@@ -446,7 +446,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
    Если браузер не дал звук — значок динамика, звук включится от первого касания, в такт. */
 (() => {
   /* на телефонах интро выключено (29.11, решение Никиты): сайт открывается сразу */
-  if (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { document.getElementById('loader').remove(); return; }
+  if (!/[?&]intro\b/.test(location.search) && (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent))) { document.getElementById('loader').remove(); return; }   // ?intro — проверка на телефоне
   const L = document.getElementById('loader'), back = L.querySelector('.back'),
         bar = L.querySelector('.bar i'), hint = L.querySelector('.hint'), disc = L.querySelector('.disc'),
         main = disc.querySelector('.main');
