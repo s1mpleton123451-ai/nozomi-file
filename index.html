@@ -521,7 +521,6 @@ if (!reduce) {
     shatter();
   }, { passive:true });
 }
-addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 10), { passive:true });
 
 /* --- волны: линии океана, слышат бит --- */
 const cv = $('#sea'), ctx = cv.getContext('2d');
