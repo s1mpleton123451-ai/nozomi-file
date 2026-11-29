@@ -366,6 +366,13 @@ html,body{overflow-x:clip}
 .theme-float{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:21;width:38px;height:38px;background:color-mix(in srgb,var(--paper) 75%,transparent)}
 body.painting .theme-float{visibility:hidden}
 #beats,#tracks,#wall{scroll-margin-top:16px}
+/* активная композиция поднимается над остальными — 3D */
+.tr{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+.tr .cv{transition:box-shadow .5s cubic-bezier(.2,.8,.2,1)}
+.tr.on{z-index:3;transform:perspective(900px) translateY(-14px) rotateX(9deg) scale(1.06)}
+.tr.on .cv{box-shadow:0 30px 40px -14px rgba(0,0,0,.65),0 10px 16px rgba(0,0,0,.3)}
+:root[data-theme="light"] .tr.on .cv{box-shadow:0 30px 40px -14px rgba(20,18,14,.45),0 10px 16px rgba(20,18,14,.18)}
+@media (prefers-reduced-motion:reduce){.tr,.tr .cv{transition:none}}
 </style>
 <script defer src="https://w.soundcloud.com/player/api.js"></script>
 </head>
