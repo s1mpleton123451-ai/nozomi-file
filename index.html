@@ -454,10 +454,19 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   const envAt = sec => ENV ? (ENV[Math.max(0, Math.min(ENV.length - 1, Math.round(sec * FPS)))] || 0) / 99 : 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('intro');   // подтёки лого фона ждут конца загрузки
-  const au = new Audio('tracks/t55.m4a'); au.preload = 'auto';
+  const au = new Audio('tracks/t55.m4a'); au.preload = 'auto'; window.__introAu = au;
   let t0 = performance.now(), playing = false, gone = false, dropped = false, fading = false;
   const synced = () => playing && !au.paused && au.currentTime >= START - .3;
-  const tl = () => synced() ? clock() - START : (performance.now() - t0) / 1000;
+  const tl = () => (performance.now() - t0) / 1000;   // единое время загрузки; когда звук встал на место — подстраивается под него
+  /* полоса: анимация на стороне браузера (ровно даже при подтормаживании страницы): 0→50 % к дропу, 50→100 % после */
+  bar.style.width = '100%'; bar.style.transformOrigin = '0 50%';
+  const barAn = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(.5)', offset: PRE / (PRE + POST) }, { transform: 'scaleX(1)' }],
+    { duration: (PRE + POST) * 1000, easing: 'linear', fill: 'forwards' });
+  const resync = () => {   // звук играет на нужном месте → время загрузки = время трека
+    if (!synced() || gone) return;
+    const lag = (performance.now() - t0) / 1000 - (au.currentTime - START);
+    if (Math.abs(lag) > .08) { t0 += lag * 1000; barAn.currentTime = Math.max(0, (au.currentTime - START) * 1000); }
+  };
 
   /* лого загрузки двигается ровно по формуле лого фона (цикл draw: peakRms → e → env → cone/buzz),
      сдвиг и размытие уменьшены пропорционально размеру (лого загрузки меньше лого фона) */
@@ -497,21 +506,34 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
     }).catch(() => { asking = false; if (!gone) { L.classList.add('mute'); hint.textContent = 'нажми на экран'; } });
   };
   au.addEventListener('loadedmetadata', tryPlay, { once: true }); tryPlay();
-  const early = () => { if (!gone) tryPlay(); };
+  const early = e => { if (gone) return; if (e && e.isTrusted && e.type !== 'pointerdown') wireGain(); tryPlay(); };
   const EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   EV.forEach(ev => addEventListener(ev, early, { capture: true, passive: true }));
-  const stopMusic = () => {
+  /* затухание 2,5 с. На iPhone громкость у <audio> менять нельзя — тогда через звуковой движок (подключается в момент касания) */
+  const FADE = 2500;
+  let gainCtx = null, gain = null;
+  const volLocked = (() => { const a = new Audio(); a.volume = .5; return a.volume !== .5; })();
+  const wireGain = () => {
+    if (gain || !volLocked) return;
+    try { const AC = window.AudioContext || window.webkitAudioContext; gainCtx = new AC();
+      const src = gainCtx.createMediaElementSource(au); gain = gainCtx.createGain(); src.connect(gain); gain.connect(gainCtx.destination); gainCtx.resume(); } catch (e) { gain = null; }
+  };
+  const level = () => gain ? gain.gain.value : au.volume;
+  const stopMusic = e => {
+    if (e && e.type === 'click' && !(e.target.closest && e.target.closest('button,a,input,label,select,[role="button"],.tr,.beat,canvas#pDraft'))) return;   // тап по пустому месту не гасит
     if (fading || !playing) return; fading = true;
+    removeEventListener('click', stopMusic, true); removeEventListener('keydown', stopMusic, true);
+    if (gain) { const now = gainCtx.currentTime; gain.gain.setValueAtTime(gain.gain.value, now); gain.gain.linearRampToValueAtTime(0, now + FADE / 1000); setTimeout(() => au.pause(), FADE + 50); return; }
     const v0 = au.volume, s0 = performance.now();
-    const f = () => { const k = (performance.now() - s0) / 1200; au.volume = Math.max(0, v0 * (1 - k)); if (k < 1) requestAnimationFrame(f); else au.pause(); };
+    const f = () => { const k = (performance.now() - s0) / FADE; au.volume = Math.max(0, v0 * (1 - k * k * (3 - 2 * k))); if (k < 1) requestAnimationFrame(f); else au.pause(); };
     f();
   };
 
   /* загрузка + дроп */
   const loop = () => {
     if (gone) return;
+    resync();
     const t = tl();
-    bar.style.width = (t < PRE ? t / PRE * 50 : 50 + Math.min(1, (t - PRE) / POST) * 50) + '%';
     if (!dropped && t >= PRE) { dropped = true; L.classList.add('drop'); if (playing) hint.textContent = 'nozomi file'; }
     if (!reduce) {
       const mk = document.querySelector('.bgmark'), R = mk ? disc.offsetWidth / mk.offsetWidth : .3;
@@ -537,7 +559,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   function reveal(){
     if (gone) return; gone = true;
     EV.forEach(ev => removeEventListener(ev, early, { capture: true }));
-    setTimeout(() => ['click', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, { once: true, capture: true })), 300);   // прокрутка пальцем музыку не гасит
+    setTimeout(() => ['click', 'keydown'].forEach(ev => addEventListener(ev, stopMusic, true)), 300);   // гасят только кнопки/ссылки/треки и клавиши; прокрутка и тап по пустому месту — нет
     requestAnimationFrame(bg);
     const mk = document.querySelector('.bgmark'), ink = mk && mk.querySelector('.ink'), drip = mk && mk.querySelector('.drip');
     if (!mk || reduce) { document.documentElement.classList.remove('intro'); L.classList.add('morph'); L.style.transition = 'opacity .5s'; L.style.opacity = 0; setTimeout(() => L.remove(), 600); return; }
@@ -557,7 +579,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
       const move = now => {
         if (end.d) return;
         const p = Math.min(1, (now - m0) / D), q = io(p), S = 1 + (sc - 1) * q;
-        const tt = playing && !au.paused ? clock() - START : (now - t0) / 1000;
+        const tt = (now - t0) / 1000;
         const fx = reduce ? { x: 0, y: 0, sc: 1, r: 0, blur: '' } : markFx(envAt(START + tt + LEAD), R0 + (1 - R0) * q);
         disc.style.transform = `translate(${(dx * q + fx.x).toFixed(2)}px,${(dy * q + fx.y).toFixed(2)}px) scale(${(S * fx.sc).toFixed(4)}) rotate(${fx.r.toFixed(3)}deg)`;
         disc.style.filter = fx.blur;
@@ -577,7 +599,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 
   /* фон сайта: пока трек играет, его бас идёт в общий цикл draw — лого фона двигается так же, как под биты */
   function bg(){
-    if (playing && !au.paused && !au.ended) { window.__introE = envAt(clock() + LEAD) * au.volume; requestAnimationFrame(bg); }
+    if (playing && !au.paused && !au.ended) { window.__introE = envAt(clock() + LEAD) * level(); requestAnimationFrame(bg); }
     else window.__introE = null;
   }
   setTimeout(() => { if (!gone) reveal(); }, (PRE + POST + 3) * 1000); // страховка
