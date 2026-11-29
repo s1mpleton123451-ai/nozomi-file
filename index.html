@@ -457,6 +457,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('intro');   // подтёки лого фона ждут конца загрузки
   const au = new Audio('tracks/t55.m4a'); au.preload = 'auto'; window.__introAu = au;
+  const BASE = .8; au.volume = BASE;   // «Проснуться в 2020» на 20 % тише
   let t0 = performance.now(), playing = false, gone = false, dropped = false, fading = false;
   const synced = () => playing && !au.paused && au.currentTime >= START - .3;
   const tl = () => (performance.now() - t0) / 1000;   // единое время загрузки; когда звук встал на место — подстраивается под него
@@ -518,9 +519,9 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   const wireGain = () => {
     if (gain || !volLocked) return;
     try { const AC = window.AudioContext || window.webkitAudioContext; gainCtx = new AC();
-      const src = gainCtx.createMediaElementSource(au); gain = gainCtx.createGain(); src.connect(gain); gain.connect(gainCtx.destination); gainCtx.resume(); } catch (e) { gain = null; }
+      const src = gainCtx.createMediaElementSource(au); gain = gainCtx.createGain(); src.connect(gain); gain.gain.value = BASE; au.volume = 1; gain.connect(gainCtx.destination); gainCtx.resume(); } catch (e) { gain = null; }
   };
-  const level = () => gain ? gain.gain.value : au.volume;
+  const level = () => (gain ? gain.gain.value : au.volume) / BASE;   // 1 = обычная громкость интро (для тряски лого)
   const stopMusic = e => {
     if (fading || !playing) return; fading = true;
     removeEventListener('click', stopMusic, true); removeEventListener('keydown', stopMusic, true);
