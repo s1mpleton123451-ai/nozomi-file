@@ -293,7 +293,7 @@ body::after{opacity:.05!important}
 .name{filter:url(#rain)}
 /* запотевшее стекло на первом экране: протирается курсором/пальцем и снова запотевает */
 .hero .alt{position:absolute;margin:0;pointer-events:none;z-index:1;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.hero .glass{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px) brightness(1.03) saturate(.85);backdrop-filter:blur(6px) brightness(1.03) saturate(.85);background:color-mix(in srgb,var(--paper) 22%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.hero .glass{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px) brightness(1.03) saturate(.85);backdrop-filter:blur(6px) brightness(1.03) saturate(.85);background:color-mix(in srgb,var(--paper) 10%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .hero .cta{position:relative;z-index:3}
 .hero .glass-hint{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;letter-spacing:.08em;color:var(--muted);opacity:.7;pointer-events:none;transition:opacity 1.2s}
 .hero .glass-hint.gone{opacity:0}
@@ -1195,7 +1195,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   const out = document.createElement('canvas'), og = out.getContext('2d');
   function paint(){
     /* низ стекла плавно сходит на нет, без резкой границы */
-    out.width = m.width; out.height = m.height; og.drawImage(m, 0, 0);
+    out.width = m.width; out.height = m.height; og.filter = 'blur(5px)'; og.drawImage(m, 0, 0); og.filter = 'none';
     const gr = og.createLinearGradient(0, m.height * .62, 0, m.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
     og.globalCompositeOperation = 'destination-out'; og.fillStyle = gr; og.fillRect(0, 0, m.width, m.height);
     const u = 'url(' + out.toDataURL() + ')'; glass.style.webkitMaskImage = u; glass.style.maskImage = u;
@@ -1203,7 +1203,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     /* резкая граница: в каждой точке либо имя, либо «тихий океан», без полупрозрачной каши */
     /* плавно и без наложения: при запотевании сначала тает «тихий океан», потом проявляется имя; края мягкие */
     const fm = fogC, fg = fogG; fm.width = inv.width = m.width; fm.height = inv.height = m.height;
-    fg.filter = 'blur(1.2px)'; fg.drawImage(m, 0, 0); fg.filter = 'none';
+    fg.filter = 'blur(4px)'; fg.drawImage(m, 0, 0); fg.filter = 'none';
     const im = fg.getImageData(0, 0, m.width, m.height), dd = im.data, alpha = ig.createImageData(m.width, m.height), ad = alpha.data;
     const ss = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     for (let i = 3; i < dd.length; i += 4) { const a = dd[i] / 255; dd[i] = ss(.42, .8, a) * 255; ad[i] = (1 - ss(.2, .5, a)) * 255; }
@@ -1238,7 +1238,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   function wipe(x, y){
     const r = hero.getBoundingClientRect(); x = (x - r.left) / K; y = (y - r.top) / K;
     /* мягкая кисть: край следа размытый, как от ладони */
-    g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 58 / K; g.filter = `blur(${(10 / K).toFixed(1)}px)`;
+    g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 64 / K; g.filter = `blur(${(26 / K).toFixed(1)}px)`;
     g.beginPath(); if (last) g.moveTo(last[0], last[1]); else g.moveTo(x - .01, y); g.lineTo(x, y); g.stroke();
     g.filter = 'none';
     /* капля стекает вниз от следа */
