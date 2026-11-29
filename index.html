@@ -179,7 +179,7 @@ footer{padding-block:32px 120px;color:var(--muted);font-size:13px}
 
 ::selection{background:var(--blood);color:#fff}
 main,.hero,footer{position:relative;z-index:1}
-.bgmark{position:fixed;left:50%;top:calc(50% + 31px);width:min(94vw,860px);max-width:100%;aspect-ratio:800/810;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
+.bgmark{position:fixed;left:50%;top:50%;width:min(94vw,860px);max-width:100%;aspect-ratio:800/810;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
 .bgmark img{position:absolute;inset:0;width:100%;height:100%}
 .bgmark .ink{opacity:var(--mark-op);filter:var(--mark-filter)}
 .top b .mk img:first-child{filter:var(--mark-filter)}
@@ -362,17 +362,6 @@ html,body{overflow-x:clip}
   .player{background:var(--paper-2)!important}
 }
 #splash{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55;filter:hue-rotate(290deg) saturate(.55) brightness(.85)}
-/* начни с этих */
-.starter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;position:relative;z-index:3}
-.st-l{font-size:12px;letter-spacing:.08em;color:var(--muted)}
-.st-list{display:flex;flex-wrap:wrap;gap:8px}
-.st-b{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 70%,transparent);color:var(--ink);font:400 14px var(--body);cursor:pointer;max-width:260px}
-.st-b img{width:34px;height:34px;object-fit:cover;filter:grayscale(1)}
-.st-b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-b:hover,.st-b.on{border-color:var(--blood)}
-.starter,.st-list{min-width:0;max-width:100%}
-.st-b span{min-width:0}
-@media (max-width:560px){.st-list{width:100%;flex-direction:column}.st-b{max-width:100%;width:100%;box-sizing:border-box;min-width:0}}.st-b:hover img,.st-b.on img{filter:none}
 /* шапки нет — только кнопка темы в углу */
 .theme-float{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:21;width:38px;height:38px;background:color-mix(in srgb,var(--paper) 75%,transparent)}
 body.painting .theme-float{visibility:hidden}
@@ -395,7 +384,6 @@ body.painting .theme-float{visibility:hidden}
       <a class="btn page" href="#beats" data-page="beats">биты</a>
       <button class="btn radio" id="radio" aria-pressed="false"><i aria-hidden="true"></i>радио тихий океан</button>
     </div>
-    <div class="starter" id="starter" hidden><span class="st-l">начни с этих</span><div class="st-list"></div></div>
   </div>
   <div class="glass" id="glass" aria-hidden="true"></div>
   <div class="glass-hint" id="glassHint" aria-hidden="true">протри стекло</div>
@@ -879,8 +867,7 @@ function playTrack(i){
     const card = document.querySelector(`.tr[data-i="${i}"]`); if (card) card.classList.add('load');
     $('#player').classList.add('loading');
     audio.src = x.f; audio.play().catch(() => {}); sync();
-    nowPlaying(x.t, 'композиции', x.c, x.t, 'track');
-    document.querySelectorAll('.st-b').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); return;
+    nowPlaying(x.t, 'композиции', x.c, x.t, 'track'); return;
   }
   if (!scW) initSC();
   if (!scW) { $('#ptitle').textContent = 'плеер загружается…'; $('#player').classList.add('show'); scWait = i; return; }
@@ -1068,7 +1055,7 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
     z = 2.6; tx = -(bw() * z - innerWidth) / 2; ty = -(yc * bh() * z - innerHeight / 2); applyView();
     msg.textContent = 'рисуй одним пальцем · двигай и приближай двумя';
   }
-  function closeFull(){ paintEl.classList.remove('full'); document.body.classList.remove('painting'); board.style.transform = ''; $('#pMode').textContent = 'рисовать на стене'; msg.textContent = strokes.length ? 'тег не отправлен — нажми «рисовать», чтобы вернуться' : ''; }
+  function closeFull(){ paintEl.classList.remove('full'); document.body.classList.remove('painting'); board.style.transform = ''; $('#pMode').textContent = 'рисовать на стене'; msg.textContent = strokes.length ? 'тег не отправлен — нажми «рисовать на стене», чтобы вернуться' : (msg.textContent === 'тег на стене' ? 'тег на стене' : ''); }
   function cancelShortStroke(){ if (drawing) { drawing = false; clearInterval(holdT); if (curS && curS.p.length < 12) { strokes.pop(); } curS = null; drawDraft(); } }
   draft.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' && touchUI && !paintEl.classList.contains('full')) { msg.textContent = 'нажми «рисовать на стене»'; return; }
@@ -1102,25 +1089,30 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   draft.addEventListener('pointerup', up); draft.addEventListener('pointercancel', up); draft.addEventListener('lostpointercapture', up);
   $('#pUndo').onclick = () => { strokes.pop(); drawDraft(); };
   $('#pClear').onclick = () => { strokes = []; drawDraft(); };
-  $('#pMode').onclick = () => paintEl.classList.contains('full') ? closeFull() : openFull();
+  $('#pMode').onclick = () => { if (!paintEl.classList.contains('full')) return openFull(); if (strokes.length) sendTag(closeFull); else closeFull(); };
   addEventListener('resize', () => { if (paintEl.classList.contains('full')) applyView(); });
 
   /* загрузка и отправка */
   function load(){ return fetch(API, { cache: 'no-store' }).then(r => r.json()).then(j => { tags = j; drawWall(); if (!tags.length && !strokes.length) msg.textContent = 'стена чистая — оставь первый тег'; }).catch(() => { msg.textContent = 'стена сейчас недоступна'; }); }
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { drawWall(); load(); o.disconnect(); setInterval(() => { if (!document.hidden && !drawing) load(); }, 60000); } }, { rootMargin: '400px' }).observe(wall);
-  $('#pSend').onclick = () => {
+  function sendTag(then){
     if (!strokes.length) { msg.textContent = 'сначала нарисуй что-нибудь'; return; }
+    if (sending) return; sending = true;
     $('#pSend').disabled = true; msg.textContent = 'оставляю тег…';
-    const s2 = strokes.map(st => ({ c: st.c, w: st.w, k: st.k, p: st.p }));
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: s2 }) })
+    const s2 = strokes.map(st => ({ c: st.c, w: st.w, k: st.k, p: st.p })), body = JSON.stringify({ s: s2 });
+    const post = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    post().catch(() => new Promise(r => setTimeout(r, 1500)).then(post))          /* сеть моргнула — ещё раз */
       .then(r => r.json().then(j => [r.ok, j]))
       .then(([ok, j]) => {
-        if (!ok) { msg.textContent = j.msg || 'не получилось'; return; }
+        if (!ok) { msg.textContent = (j.msg || 'не получилось') + ' — рисунок не пропал'; goal('wall_tag_fail', { why: j.error || '?' }); return; }
         goal('wall_tag'); tags.push({ id: j.id, at: j.at, s: s2 }); strokes = []; drawDraft(); drawWall(); msg.textContent = 'тег на стене';
+        if (then) then();
       })
-      .catch(() => { msg.textContent = 'стена не отвечает, попробуй позже'; })
-      .finally(() => { $('#pSend').disabled = false; });
-  };
+      .catch(() => { msg.textContent = 'стена не отвечает — рисунок не пропал, нажми «оставить тег» ещё раз'; goal('wall_tag_fail', { why: 'network' }); })
+      .finally(() => { sending = false; $('#pSend').disabled = false; });
+  }
+  let sending = false;
+  $('#pSend').onclick = () => sendTag();
 })();
 
 $('#radio').addEventListener('click', () => {
@@ -1129,14 +1121,7 @@ $('#radio').addEventListener('click', () => {
   $('#player').classList.toggle('radio', radio);
   if (radio) { goal('radio_on'); radioNext(); }
 });
-function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); initStarter(); }
-function initStarter(){
-  const top = tracks.filter(x => x.f).slice().sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 3), box = $('#starter');
-  if (!box || !top.length) return;
-  box.querySelector('.st-list').innerHTML = top.map(x => `<button type="button" class="st-b" data-i="${x.i}"><img src="${x.c}" alt="" loading="lazy"><span>${esc(x.t)}</span></button>`).join('');
-  box.hidden = false;
-  box.addEventListener('click', e => { const b = e.target.closest('.st-b'); if (!b) return; goal('start_pick', { name: tracks[+b.dataset.i].t }); playTrack(+b.dataset.i); });
-}
+function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
   let t = tracks.filter(x => !q || x.t.toLowerCase().includes(q));
