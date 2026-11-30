@@ -1679,8 +1679,8 @@ function crackHit(b){
   const L = W * (.18 + .25 * b) * (.55 + 1.6 * Math.pow(p, 1.3));
   const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
   /* сначала обложка коротко вздрагивает, как лого и диск, потом проступает трещина */
-  const slv = document.getElementById('sleeve'), j = () => ((Math.random() - .5) * 2 * (3 + 4 * b)).toFixed(1);
-  slv.animate([{ translate: '0 0', filter: 'none' }, { translate: `${j()}px ${j()}px`, filter: `blur(${(1 + 3 * b).toFixed(1)}px)` }, { translate: `${j()}px ${j()}px`, filter: `blur(${(.6 + 2 * b).toFixed(1)}px)` }, { translate: `${j()}px ${j()}px`, filter: 'blur(.6px)' }, { translate: '0 0', filter: 'none' }], { duration: 230, easing: 'linear' });
+  const slv = document.getElementById('sleeve');
+  slv.animate([{ filter: 'none' }, { filter: `blur(${(1.2 + 3 * b).toFixed(1)}px)` }, { filter: `blur(${(.5 + 1.5 * b).toFixed(1)}px)` }, { filter: `blur(${(1 + 2.5 * b).toFixed(1)}px)` }, { filter: 'none' }], { duration: 230, easing: 'linear' });   /* вздрагивает только размытием, без сдвига */
   const sx = x, sy = y;
   setTimeout(() => { const end = crackLong(g, sx, sy, dir, L, k, 0); imp.push(end); }, 170);
   imp.push([x, y, dir]);
@@ -1721,9 +1721,7 @@ const SPT = 6; /* секунд песни на один оборот диска 
     { const bb = mine ? (window.__bassE || 0) : 0, nowT = performance.now(); const pp = audio.duration ? audio.currentTime / audio.duration : .5; if (bb > .45 && bb - prevB > .15 && nowT - lastHit > 1600 - 1100 * pp) { lastHit = nowT; crackHit(Math.min(1, bb)); } prevB = bb; }
     const b = mine ? Math.min(1, window.__bassE || 0) : 0, j = () => (Math.random() - .5) * 2;
     const buzz = b > .08 ? b : 0; /* как лого фона: рывки на басе, лёгкий поворот и размытие */
-    w.style.translate = buzz ? `${(j() * 2.2 * buzz).toFixed(2)}px ${(j() * 2.2 * buzz).toFixed(2)}px` : '';
-    w.style.rotate = '';
-    w.style.scale = b > .01 ? (1 + b * .03).toFixed(4) : '';
+    w.style.translate = ''; w.style.rotate = ''; w.style.scale = '';   /* диск стоит на месте — вибрация только размытием */
     w.style.filter = b > .03 ? `blur(${(b * 7).toFixed(2)}px)` : '';  /* вибрация читается через размытие, а не через рывки */
     /* заиграл другой трек (сменился, пока окно открыто) — пластинка меняется: диск уезжает, коробка гаснет, приходит новая */
     if (src === 'tr' && scCur !== vLastSc) {
