@@ -50,7 +50,7 @@ const nz = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-я]/g, 
 const fmt = t => t == null ? '—' : `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
 fetch('../tracks.json', { cache: 'no-cache' }).then(r => r.json()).then(ts => {
-  tracks = ts.filter(t => t.l && t.f);
+  tracks = ts.filter(t => t.f).map(t => ({ ...t, l: t.l || t.f.replace('tracks/', 'lyrics/').replace('.m4a', '.json') }));
   tracks.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.t; $('#sel').appendChild(o); });
   const want = new URLSearchParams(location.search).get('t');
   const k = want ? tracks.findIndex(t => t.f.includes(want + '.')) : 0;
@@ -62,11 +62,11 @@ function load(i){
   cur = tracks[i]; dirty = false; hist = []; next = 0;
   au.src = '../' + cur.f;
   history.replaceState(null, '', '?t=' + cur.f.match(/t\d+/)[0]);
-  fetch('../' + cur.l, { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  fetch('../' + cur.l, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
     lines = d.lines.map(l => l.map(w => w[2]));
     starts = d.lines.map(l => l[0][0]);
     render(); st.textContent = '';
-  });
+  }).catch(() => { lines = []; starts = []; render(); st.textContent = 'у этого трека нет текста — пришли его мне'; });
 }
 function render(){
   list.innerHTML = '';

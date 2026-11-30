@@ -1492,7 +1492,7 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 html.lyr-on .lyr{opacity:1}
 html.lyr-on.lyr-gap .lyr{opacity:0} /* проигрыш без слов — текст тает */
 .lyr-in{position:absolute;left:50%;top:0;width:min(1200px,92vw);transform:translate(-50%,0);text-align:center;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.lyr-l{margin:0 0 .35em;font:var(--lyr-w,400) clamp(30px,5.4vw,86px)/1.1 var(--lyr-f,var(--display));letter-spacing:var(--lyr-ls,0);font-style:var(--lyr-st,normal);color:var(--ink);
+.lyr-l{margin:0 0 .35em;font:700 clamp(30px,5.4vw,86px)/1.06 var(--display);letter-spacing:-.02em;color:var(--ink);
   opacity:0;filter:blur(16px);transform:scale(.96);transition:opacity 1s,filter 1.2s,transform 1.2s}
 .lyr-l.now{opacity:.62;filter:blur(.5px);transform:none;transition:opacity 1s,filter 1.2s} /* без плавности transform — иначе дрожь на басе смажется */
 .lyr-l.p1{opacity:.3;filter:blur(5px)}
@@ -1508,26 +1508,6 @@ html.lyr-has .lyr-tg{display:block}
 @media (max-width:760px){.lyr-l{font-size:clamp(26px,8vw,40px)}}
 @media (prefers-reduced-motion:reduce){.lyr,.lyr-in,.lyr-l,.lyr-w{transition:none}}
 </style>
-<script>
-/* шрифт фонового текста; ?lf=1..6 — сравнить варианты (1 = основной) */
-(() => {
-  const F = [
-    ['Rubik Distressed', '', 400, 'normal', '0'],
-    ['Rubik Glitch', '', 400, 'normal', '0'],
-    ['Cormorant Garamond', 'ital,wght@1,500', 500, 'italic', '0'],
-    ['Ruslan Display', '', 400, 'normal', '.02em'],
-    ['Amatic SC', 'wght@700', 700, 'normal', '.02em'],
-    ['Neucha', '', 400, 'normal', '.01em'],
-  ];
-  let k = +(new URLSearchParams(location.search).get('lf') || 1) - 1; if (!F[k]) k = 0;
-  const [name, axes, w, st, ls] = F[k];
-  const l = document.createElement('link'); l.rel = 'stylesheet';
-  l.href = `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}${axes ? ':' + axes : ''}&subset=cyrillic&display=swap`;
-  document.head.appendChild(l);
-  const r = document.documentElement.style;
-  r.setProperty('--lyr-f', `"${name}",serif`); r.setProperty('--lyr-w', w); r.setProperty('--lyr-st', st); r.setProperty('--lyr-ls', ls);
-})();
-</script>
 <div class="lyr" id="lyr" aria-hidden="true"><div class="lyr-in" id="lyrIn"></div></div>
 <button type="button" class="lyr-tg" id="lyrTg">текст: вкл</button>
 <script>
@@ -1571,18 +1551,19 @@ html.lyr-has .lyr-tg{display:block}
     if (gap !== lastGap) { lastGap = gap; root.classList.toggle('lyr-gap', gap); }
     if (li !== lastLine) {
       lastLine = li;
-      lines.forEach((p, i) => { const d = li - i; if (d !== 0) { p.style.transform = ''; p.style.textShadow = ''; } p.classList.toggle('now', d === 0); p.classList.toggle('p1', d === 1); p.classList.toggle('p2', d === 2); });
+      lines.forEach((p, i) => { const d = li - i; if (d !== 0) { p.style.transform = ''; p.style.filter = ''; } p.classList.toggle('now', d === 0); p.classList.toggle('p1', d === 1); p.classList.toggle('p2', d === 2); });
       const p = lines[Math.max(li, 0)];
       const y = p ? p.offsetTop + p.offsetHeight / 2 - innerHeight * 0.46 : 0;
       box.style.transform = `translate(-50%,${-y}px)`;
     }
-    /* бас: текущая строка дрожит в такт, как лого */
+    /* бас: текущая строка мелко вибрирует, как диффузор динамика */
     const nowEl = lines[lastLine];
     if (nowEl) {
       const b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
       if (b > .04 && !reduce) {
-        nowEl.style.transform = `translate(${(j() * 7 * b).toFixed(1)}px,${(j() * 5 * b).toFixed(1)}px) scale(${(1 + b * .025).toFixed(3)})`;
-      } else if (nowEl.style.transform) nowEl.style.transform = '';
+        nowEl.style.transform = `translate(${(j() * 1.6 * b).toFixed(2)}px,${(j() * 1.6 * b).toFixed(2)}px)`;
+        nowEl.style.filter = b > .25 ? `blur(${(.5 + b * 1.4).toFixed(2)}px)` : '';
+      } else if (nowEl.style.transform) { nowEl.style.transform = ''; nowEl.style.filter = ''; }
     }
     if (!au.paused) raf = requestAnimationFrame(tick);
   }
