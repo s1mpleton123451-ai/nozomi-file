@@ -648,7 +648,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   setTimeout(fin, 30000); /* страховка */
 })();
 </script>
-<div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""></div>
+<div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""><svg class="spk" viewBox="0 0 800 810" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="185" y="30" width="430" height="750" rx="30" stroke-width="12"/><rect x="215" y="60" width="370" height="690" rx="16" stroke-width="3" opacity=".5"/><g stroke-width="5" opacity=".7"><circle cx="232" cy="80" r="9"/><circle cx="568" cy="80" r="9"/><circle cx="232" cy="730" r="9"/><circle cx="568" cy="730" r="9"/></g><g class="tw"><circle cx="400" cy="185" r="78" stroke-width="9"/><circle cx="400" cy="185" r="52" stroke-width="4" opacity=".6"/><circle cx="400" cy="185" r="26" stroke-width="7"/></g><circle cx="400" cy="515" r="212" stroke-width="10"/><g class="wf"><circle cx="400" cy="515" r="188" stroke-width="14"/><circle cx="400" cy="515" r="166" stroke-width="3" opacity=".5"/><circle cx="400" cy="515" r="128" stroke-width="2" opacity=".35"/><circle cx="400" cy="515" r="90" stroke-width="2" opacity=".35"/><circle cx="400" cy="515" r="60" stroke-width="10"/><circle cx="400" cy="515" r="60" fill="currentColor" opacity=".12" stroke="none"/></g><rect x="340" y="722" width="120" height="22" rx="11" stroke-width="6"/></svg></div>
 <canvas id="splash" aria-hidden="true"></canvas>
 <button class="theme theme-float" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
 
@@ -902,6 +902,7 @@ function draw(now){
   mJx = j()*2.5*buzz; mJy = j()*2.5*buzz;
   mark.style.transform = `translate(calc(-50% + ${mJx.toFixed(2)}px), calc(-50% + ${mJy.toFixed(2)}px)) scale(${(1 + cone*.04).toFixed(4)})`;
   /* вибрация через размытие: лого почти не дёргается, а «плывёт» на басе */
+  mark.style.setProperty('--cone', cone.toFixed(3));
   mark.style.filter = cone > .02 ? `blur(${(cone*16).toFixed(2)}px)` : '';
   if (headMark) headMark.style.filter = cone > .03 ? `blur(${(cone*1.6).toFixed(2)}px)` : '';
   if (headMark) headMark.style.transform = `translate(${(j()*1.5*buzz).toFixed(2)}px,${(j()*1.5*buzz).toFixed(2)}px) scale(${(1 + cone*.2).toFixed(3)})`;
@@ -1921,57 +1922,95 @@ html.blood .btn.sos{background:var(--blood);color:#fff}
 html.blood .cv img{filter:grayscale(1) sepia(1) saturate(4) hue-rotate(-45deg) contrast(1.25) brightness(.9)}
 html.blood .tr:hover .cv img,html.blood .tr.on .cv img{filter:grayscale(.3) sepia(.6) saturate(3) hue-rotate(-45deg) contrast(1.2)}
 /* помехи: полосы-сбои, строки развёртки, зерно */
-#sosfx{position:fixed;inset:0;z-index:28;pointer-events:none;display:none;mix-blend-mode:multiply}
+.bgmark .spk{position:absolute;inset:0;width:100%;height:100%;color:var(--blood);opacity:0;transition:opacity .6s}
+.bgmark .spk .wf,.bgmark .spk .tw{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 + var(--cone,0) * .16))}
+.bgmark .spk .tw{transform:scale(calc(1 + var(--cone,0) * .06))}
+html.blood .bgmark .ink,html.blood .bgmark .drip{opacity:0!important;animation:none}
+html.blood .bgmark .spk{opacity:.16}
+html.blood .player.loading .pinfo .pt::after{content:none}
+#sosfx{position:fixed;inset:0;z-index:28;pointer-events:none;display:none;mix-blend-mode:multiply;image-rendering:pixelated;width:100%;height:100%}
 html.blood #sosfx{display:block}
-html.blood body::before{content:"";position:fixed;inset:0;z-index:27;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#7a00100d 2px 3px)}
 html.blood.gl main,html.blood.gl .hero{filter:url(#sosgl)}
-html.blood.gl body{text-shadow:2px 0 #ff00335c,-2px 0 #0000002e}
+html.blood .name{font-size:clamp(34px,7.2vw,96px);letter-spacing:-.03em}
 @media (prefers-reduced-motion:reduce){html.blood.gl main,html.blood.gl .hero{filter:none}}
 </style>
 <canvas id="sosfx" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sosgl" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="sosturb" type="fractalNoise" baseFrequency="0 .06" numOctaves="1" seed="1" result="n"/><feDisplacementMap id="sosdisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="B"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sosgl" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence id="sosturb" type="fractalNoise" baseFrequency="0.00001 0.04" numOctaves="1" seed="1" result="n"/><feComponentTransfer in="n" result="q"><feFuncR id="sosq" type="discrete" tableValues="0.5 0.5 0.5 0.2 0.5 0.8 0.5"/><feFuncG type="discrete" tableValues="0.5"/></feComponentTransfer><feDisplacementMap id="sosdisp" in="SourceGraphic" in2="q" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>
 (() => {
+  const PH = 'у меня больше нет сил';
   const btn = document.getElementById('sos'), H = document.documentElement, cv = document.getElementById('sosfx'), g = cv.getContext('2d');
-  const audio = document.getElementById('audio'), turb = document.getElementById('sosturb'), disp = document.getElementById('sosdisp');
+  const turb = document.getElementById('sosturb'), disp = document.getElementById('sosdisp'), q = document.getElementById('sosq');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let on = false, raf = 0, lastB = 0, lastBurst = 0, frame = 0;
-  function size(){ cv.width = Math.ceil(innerWidth / 2); cv.height = Math.ceil(innerHeight / 2); }
+  let on = false, raf = 0, lastB = 0, lastBurst = 0, frame = 0, rips = [], bands = [];
+  /* ── все надписи → «у меня больше нет сил» ── */
+  const orig = new Map(), SKIP = 'SCRIPT,STYLE,NOSCRIPT,TEXTAREA,OPTION,svg';
+  const nm = document.getElementById('name'); let nmHTML = '';
+  const skipNode = n => { const el = n.parentElement; return !el || el.closest(SKIP) || el.closest('.name') || el.closest('#sos') || el.closest('#loader'); };
+  function swap(n){ if (n.nodeValue === PH || !n.nodeValue.trim() || skipNode(n)) return; orig.set(n, n.nodeValue); n.nodeValue = PH; }
+  function walk(root){ if (root.nodeType === 3) return swap(root); if (root.nodeType !== 1) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const l = []; while ((n = w.nextNode())) l.push(n); l.forEach(swap); }
+  const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') swap(m.target); else m.addedNodes.forEach(walk); }));
+  function texts(v){
+    const alt = document.querySelector('.name.alt');
+    if (v) {
+      walk(document.body); mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+      nmHTML = nm.innerHTML; nm.innerHTML = '<span class="w">у меня больше</span><span class="w">нет сил</span>';
+      if (alt) { alt.dataset.o = alt.innerHTML; alt.innerHTML = nm.innerHTML; }
+    } else {
+      mo.disconnect(); orig.forEach((o, n) => { if (n.nodeValue === PH) n.nodeValue = o; }); orig.clear();
+      if (nmHTML) nm.innerHTML = nmHTML; if (alt && alt.dataset.o) alt.innerHTML = alt.dataset.o;
+    }
+    dispatchEvent(new Event('resize')); /* пересчитать маску стекла под новый текст */
+  }
+  /* ── помехи: битые макроблоки, срыв кадра полосами, протечка пикселей вниз ── */
+  function size(){ cv.width = Math.ceil(innerWidth / 4); cv.height = Math.ceil(innerHeight / 4); g.imageSmoothingEnabled = false; }
   function burst(power){
     if (reduce) return;
     turb.setAttribute('seed', String(1 + Math.floor(Math.random() * 999)));
-    turb.setAttribute('baseFrequency', `0 ${(.02 + Math.random() * .1).toFixed(3)}`);
-    disp.setAttribute('scale', String(Math.round(18 + 70 * power)));
-    H.classList.add('gl'); setTimeout(() => H.classList.remove('gl'), 70 + Math.random() * 130);
+    turb.setAttribute('baseFrequency', `0.00001 ${(.01 + Math.random() * .05).toFixed(3)}`);
+    const t = []; for (let i = 0; i < 9; i++) t.push(Math.random() < .55 ? .5 : (Math.random()).toFixed(2)); q.setAttribute('tableValues', t.join(' '));
+    disp.setAttribute('scale', String(Math.round(30 + 120 * power)));
+    H.classList.add('gl'); setTimeout(() => H.classList.remove('gl'), 60 + Math.random() * 110);
+    /* кластер битых блоков */
+    const W = cv.width, Hh = cv.height, bs = Math.random() < .5 ? 2 : 4, cx = Math.random() * W, cy = Math.random() * Hh, run = 6 + Math.random() * 30 * (power + .3);
+    rips.push({ x: Math.floor(cx / bs) * bs, y: Math.floor(cy / bs) * bs, bs, run: Math.floor(run), rows: 1 + Math.floor(Math.random() * 4), life: 3 + Math.floor(Math.random() * 6), seed: Math.random() });
+    if (power > .55 && Math.random() < .6) bands.push({ y: Math.random() * Hh, life: 2 + Math.floor(Math.random() * 3) });
+  }
+  function draw(b){
+    const W = cv.width, Hh = cv.height; g.clearRect(0, 0, W, Hh);
+    rips = rips.filter(r => {
+      for (let row = 0; row < r.rows; row++) for (let i = 0; i < r.run; i++) {
+        if (Math.random() < .18) continue;
+        const x = r.x + i * r.bs - row * r.bs * 3, y = r.y + row * r.bs, k = Math.random();
+        g.fillStyle = k < .5 ? `rgba(195,0,27,${(.25 + Math.random() * .5).toFixed(2)})` : k < .8 ? `rgba(70,0,10,${(.2 + Math.random() * .4).toFixed(2)})` : 'rgba(255,190,190,.6)';
+        g.fillRect(x, y, r.bs, r.bs);
+        if (Math.random() < .07) { /* пиксель течёт вниз */ const L = r.bs * (2 + Math.random() * 14); const gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, 'rgba(150,0,18,.55)'); gr.addColorStop(1, 'rgba(150,0,18,0)'); g.fillStyle = gr; g.fillRect(x, y, Math.max(1, r.bs / 2), L); }
+      }
+      return --r.life > 0;
+    });
+    bands = bands.filter(bd => { /* строка из повторов фразы, как переполненный буфер */
+      g.font = '5px monospace'; g.fillStyle = 'rgba(160,0,20,.55)'; g.fillText((PH + ' ').repeat(12), -Math.random() * 60, bd.y); return --bd.life > 0; });
+    const n = 120 + Math.floor(400 * b); for (let i = 0; i < n; i++) { g.fillStyle = `rgba(110,0,12,${(Math.random() * .18).toFixed(2)})`; g.fillRect(Math.random() * W | 0, Math.random() * Hh | 0, 1, 1); }
   }
   function loop(now){
     raf = 0; if (!on) return;
     frame++;
     const b = Math.min(1, window.__bassE || 0);
-    if ((b > .45 && b - lastB > .15 && now - lastBurst > 180) || now - lastBurst > 1400 + Math.random() * 2600) { lastBurst = now; burst(Math.max(b, .35)); }
+    if ((b > .45 && b - lastB > .15 && now - lastBurst > 180) || now - lastBurst > 1600 + Math.random() * 2800) { lastBurst = now; burst(Math.max(b, .3)); }
     lastB = b;
-    if (frame % 2 === 0) {   /* полосы и зерно ~30 к/с */
-      const W = cv.width, Hh = cv.height; g.clearRect(0, 0, W, Hh);
-      const n = 2 + Math.floor(Math.random() * (3 + 8 * b));
-      for (let i = 0; i < n; i++) {
-        const y = Math.random() * Hh, h = 1 + Math.random() * (Math.random() < .15 ? 28 : 5), x = Math.random() < .5 ? 0 : Math.random() * W * .6;
-        g.fillStyle = Math.random() < .6 ? `rgba(195,0,27,${(.08 + Math.random() * .35).toFixed(2)})` : `rgba(60,0,8,${(.05 + Math.random() * .2).toFixed(2)})`;
-        g.fillRect(x, y, W * (.3 + Math.random() * .7), h);
-      }
-      for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(120,0,12,${(Math.random() * .22).toFixed(2)})`; g.fillRect(Math.random() * W, Math.random() * Hh, 1, 1); }
-    }
+    if (frame % 3 === 0) draw(b);
     raf = requestAnimationFrame(loop);
   }
   function setOn(v){
-    on = v; H.classList.toggle('blood', v); btn.setAttribute('aria-pressed', String(v));
+    on = v; H.classList.toggle('blood', v); btn.setAttribute('aria-pressed', String(v)); texts(v);
     if (v) { size(); burst(.8); if (!raf) raf = requestAnimationFrame(loop); }
-    else { H.classList.remove('gl'); g.clearRect(0, 0, cv.width, cv.height); }
+    else { H.classList.remove('gl'); rips = []; bands = []; g.clearRect(0, 0, cv.width, cv.height); }
   }
   btn.addEventListener('click', () => {
     const v = !on; setOn(v);
     if (!v) return;
     /* «самый маленький на свете» с 0:35 */
-    const ev = new CustomEvent('nf-play', { detail: { f: 'tracks/t03.m4a', at: 35 } }); dispatchEvent(ev);
+    dispatchEvent(new CustomEvent('nf-play', { detail: { f: 'tracks/t03.m4a', at: 35 } }));
     try { goal('sos_on'); } catch (e) {}
   });
   addEventListener('resize', () => { if (on) size(); });
