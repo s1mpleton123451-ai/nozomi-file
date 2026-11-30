@@ -23,7 +23,7 @@
 <meta property="vk:image" content="https://nozomifile.ru/img/og-2.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Shantell+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;900&family=Share+Tech+Mono&family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: белый лист, чёрная тушь, кровь. Логотип-череп за всей страницей, подтёки с шапки и с логотипа; заставка с распадающимся именем, ниже биты, треки, связь. */
 :root{
@@ -766,10 +766,9 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="txm" id="txm" hidden role="dialog" aria-modal="true" aria-labelledby="txh"><div class="txc"><button class="x" id="txx" aria-label="Закрыть">×</button>
-<div class="stage"><div class="vwrap" id="vwrap"><div class="vdisc" id="vdisc"><div class="vlab" id="vlab"></div><div class="vlyr"><svg viewBox="0 0 1000 1000"><defs><path id="arcT" d="M 153.6 700 A 400 400 0 1 1 846.4 700"/><path id="arcT2" d="M 189.9 387.1 A 330 330 0 0 1 810.1 387.1"/><path id="arcB" d="M 158.4 680.9 A 387 387 0 0 0 841.6 680.9"/></defs><text id="vlT" text-anchor="middle"><textPath href="#arcT" startOffset="50%" id="vlTp"></textPath></text><text id="vlT2" text-anchor="middle"><textPath href="#arcT2" startOffset="50%" id="vlT2p"></textPath></text><text class="nx" id="vlB" text-anchor="middle"><textPath href="#arcB" startOffset="50%" id="vlBp"></textPath></text></svg></div></div><div class="vnoise"></div><div class="vsheen"></div></div><div class="sleeve" id="sleeve"><div class="ins" id="sins"></div><div class="murk"></div><div class="mark" id="smark"></div><div class="hi"></div><canvas class="crk" id="crk"></canvas></div><div class="shards" id="shards"></div></div>
+<div class="stage"><div class="vwrap" id="vwrap"><div class="vdisc" id="vdisc"><div class="vlab" id="vlab"></div><div class="vlyr"><svg viewBox="0 0 1000 1000"><defs><path id="arcT" d="M 153.6 700 A 400 400 0 1 1 846.4 700"/><path id="arcT2" d="M 189.9 387.1 A 330 330 0 0 1 810.1 387.1"/><path id="arcB" d="M 158.4 680.9 A 387 387 0 0 0 841.6 680.9"/></defs><text id="vlT" text-anchor="middle"><textPath href="#arcT" startOffset="50%" id="vlTp"></textPath></text><text id="vlT2" text-anchor="middle"><textPath href="#arcT2" startOffset="50%" id="vlT2p"></textPath></text><text class="nx" id="vlB" text-anchor="middle"><textPath href="#arcB" startOffset="50%" id="vlBp"></textPath></text></svg></div></div><div class="vnoise"></div><div class="vsheen"></div></div><div class="sleeve" id="sleeve"><div class="ins" id="sins"></div><canvas class="tag" id="stag"></canvas><canvas class="crk" id="crk"></canvas></div><div class="shards" id="shards"></div></div>
 <div class="vmeta"><h3 id="txh"></h3><div class="vbtns"><button type="button" class="txnav" id="txprev" aria-label="Предыдущий трек"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button><button type="button" class="txpl" id="txpl"></button><button type="button" class="txnav" id="txnext" aria-label="Следующий трек"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button><label class="txvol"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/></svg><input type="range" id="txvol" min="0" max="100" aria-label="Громкость"></label><button type="button" class="txrd" id="txrd">весь текст</button></div></div>
 <div class="txt" id="txt" hidden></div>
-<div class="vcred">фото коробки — DiscoA340 (CC0), грязь — Georges Grondin (PD), Wikimedia Commons</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="marker" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .18" numOctaves="3" seed="8" result="ink"/><feColorMatrix in="ink" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -.9 1.45" result="inka"/><feComposite in="d" in2="inka" operator="in" result="m"/><feGaussianBlur in="m" stdDeviation=".35"/></filter><filter id="wear"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.3"/></filter></svg>
 </div></div>
 <audio id="audio" preload="none"></audio>
@@ -1472,7 +1471,7 @@ function fillDisc(i){
   txI = i;
   $('#txh').textContent = x.t; $('#txh').classList.toggle('long', x.t.length > 42);
   const cov = x.c || 'img/icon-180.png';
-  $('#sins').style.backgroundImage = `url("${cov}")`; txCover = cov; markFor(tid(x));
+  $('#sins').style.backgroundImage = `url("${cov}")`; txCover = cov; tagDraw(tid(x));
   const box = $('#txt'); box.textContent = ''; box.hidden = true; $('#txrd').textContent = 'весь текст';
   t.split('\n').forEach(line => { const el = document.createElement('span'); el.className = line.trim() ? 'txl' : 'txgap'; el.textContent = line; box.appendChild(el); });
   $('#vlab').innerHTML = discSvg(t, cov);
@@ -1487,7 +1486,7 @@ function openText(i){
   txPlSync();
   const m = $('#txm'); m.hidden = false; m.querySelector('.txc').scrollTop = 0;
   const sc = m.querySelector('.txc');
-  sc.scrollTop = 0; void m.offsetWidth; m.classList.add('show'); crackReset(); markFit(); if (document.fonts) document.fonts.ready.then(markFit); /* перерисовка до класса — анимация появления сработает и без кадра анимации */
+  sc.scrollTop = 0; void m.offsetWidth; m.classList.add('show'); crackReset(); tagDraw(tid(x)); /* перерисовка до класса — анимация появления сработает и без кадра анимации */
   document.documentElement.style.overflow = 'hidden'; $('#txx').focus({ preventScroll: true });
   goal('lyrics_open', { name: x.t });
 }
@@ -1563,39 +1562,76 @@ function vGlitch(words){
   const t1 = document.getElementById('vlT');
   t1.classList.add('gl'); t1.setAttribute('fill-opacity', (.72 + Math.random() * .2).toFixed(2)); t1.removeAttribute('transform');
 }
-/* надпись маркером: у каждого трека своё место, наклон и размер (детерминированно от id) */
-function markFor(id){
-  const box = document.getElementById('smark'); if (!box) return;
-  let h = 2166136261; for (const ch of id + 'mk') h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+/* тег маркером «у меня больше нет сил»: буквы нарисованы штрихами, как движение руки (x вправо, y вверх, строчная высота = 1) */
+const TAG_G = {
+  'у': [.9, [[[0,1],[.45,.12]], [[.9,1],[.45,.1],[.27,-.45],[.05,-.55]]]],
+  'м': [.85, [[[0,0],[.06,1],[.42,.32],[.76,1],[.82,0]]]],
+  'е': [.8, [[[.05,.5],[.74,.56],[.7,.86],[.4,1],[.1,.86],[0,.5],[.1,.14],[.42,0],[.76,.16]]]],
+  'н': [.7, [[[0,0],[.02,1]], [[.66,0],[.66,1]], [[0,.5],[.66,.54]]]],
+  'я': [.72, [[[.66,0],[.66,1],[.26,1],[.05,.85],[.06,.62],[.27,.48],[.66,.48]], [[.4,.48],[0,0]]]],
+  'б': [.76, [[[.72,1.55],[.32,1.48],[.1,1.2],[.02,.5],[.1,.1],[.38,0],[.66,.15],[.72,.5],[.56,.84],[.3,.9],[.05,.68]]]],
+  'о': [.8, [[[.42,1],[.1,.86],[0,.5],[.1,.14],[.42,0],[.72,.15],[.8,.5],[.7,.86],[.36,1.03]]]],
+  'л': [.74, [[[0,0],[.16,.2],[.26,.7],[.3,1],[.72,1],[.72,0]]]],
+  'ь': [.64, [[[0,1],[0,0],[.4,0],[.62,.12],[.62,.38],[.4,.5],[0,.5]]]],
+  'ш': [.96, [[[0,1],[0,0],[.96,0],[.96,1]], [[.48,1],[.48,0]]]],
+  'т': [.76, [[[0,1],[.76,1.02]], [[.38,1],[.36,0]]]],
+  'с': [.74, [[[.7,.86],[.4,1],[.1,.86],[0,.5],[.1,.14],[.42,0],[.74,.16]]]],
+  'и': [.7, [[[0,1],[0,0],[.68,1],[.68,0]]]]
+};
+function tagDraw(id){
+  const cv = document.getElementById('stag'), sl = document.getElementById('sleeve'); if (!cv || !sl || !sl.offsetWidth) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = Math.round(sl.offsetWidth * dpr), H = cv.height = Math.round(sl.offsetHeight * dpr);
+  const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+  let h = 2166136261; for (const ch of id + 'tag') h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const R = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-  const two = R() < .45, lines = two ? ['у меня больше', 'нет сил'] : ['у меня больше нет сил'];
-  const fs = two ? .1 + R() * .035 : .07 + R() * .025, rot = (R() - .5) * 26, x = 4 + R() * (two ? 30 : 12), y = 6 + R() * 70;
-  box.textContent = '';
+  const two = R() < .5, lines = two ? ['у меня больше', 'нет сил'] : ['у меня больше нет сил'];
+  const slant = .1 + R() * .22, rot = (R() - .5) * .5;
+  /* раскладка: штрихи в единицах высоты строчной буквы */
+  const strokes = []; let maxX = 0, minY = 1e9, maxY = -1e9;
   lines.forEach((t, li) => {
-    const ln = document.createElement('div'); ln.className = 'ln';
-    ln.style.cssText = `--fs:${fs.toFixed(3)};left:${(x + li * (R() * 6 + 2)).toFixed(1)}%;top:${Math.min(84, y + li * fs * 125).toFixed(1)}%;transform:rotate(${(rot + (R() - .5) * 4).toFixed(1)}deg)`;
-    [...t].forEach(c => { const s = document.createElement('span'); s.textContent = c === ' ' ? ' ' : c; s.style.transform = `translateY(${((R() - .5) * .09).toFixed(3)}em) rotate(${((R() - .5) * 7).toFixed(1)}deg) scale(${(.94 + R() * .14).toFixed(3)})`; s.style.opacity = (.82 + R() * .18).toFixed(2); ln.appendChild(s); });
-    box.appendChild(ln);
-  });
-  markFit();
-}
-/* надпись целиком на вкладыше: если шире — уменьшаем, потом сдвигаем ровно на вылет */
-function markFit(){
-  const box = document.getElementById('smark'); if (!box || !box.clientWidth) return;
-  box.querySelectorAll('.ln').forEach(ln => {
-    for (let n = 0; n < 24; n++) {
-      const r = ln.getBoundingClientRect(), b0 = box.getBoundingClientRect(), pad = 5;
-      if (r.width > b0.width - pad * 2 || r.height > b0.height - pad * 2) { ln.style.setProperty('--fs', (parseFloat(getComputedStyle(ln).getPropertyValue('--fs')) * .9).toFixed(3)); continue; }
-      const dx = r.left < b0.left + pad ? b0.left + pad - r.left : r.right > b0.right - pad ? b0.right - pad - r.right : 0;
-      const dy = r.top < b0.top + pad ? b0.top + pad - r.top : r.bottom > b0.bottom - pad ? b0.bottom - pad - r.bottom : 0;
-      if (!dx && !dy) break;
-      ln.style.left = (parseFloat(ln.style.left) + dx / b0.width * 100).toFixed(2) + '%';
-      ln.style.top = (parseFloat(ln.style.top) + dy / b0.height * 100).toFixed(2) + '%';
+    let x = li * (.3 + R() * 1.2); const base = -li * 2.15 + (R() - .5) * .3;
+    for (const c of t) {
+      if (c === ' ') { x += .42 + R() * .25; continue; }
+      const gl = TAG_G[c]; if (!gl) continue;
+      const sc = .86 + R() * .3, dy = (R() - .5) * .22, rr = (R() - .5) * .16;
+      for (const st of gl[1]) {
+        const pts = st.map(([px, py]) => {
+          let X = px * sc, Y = py * sc;                                   /* масштаб буквы */
+          const cx = X * Math.cos(rr) - Y * Math.sin(rr), cy = X * Math.sin(rr) + Y * Math.cos(rr);
+          X = cx + (R() - .5) * .09; Y = cy + (R() - .5) * .09;              /* дрожание руки */
+          X += Y * slant;                                                    /* наклон почерка */
+          return [x + X, base + dy + Y];
+        });
+        strokes.push(pts); pts.forEach(([X, Y]) => { maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y); });
+      }
+      x += gl[0] * sc + .14 + R() * .1;
     }
   });
+  /* вписать в обложку с отступом, повернуть, поставить в случайное место */
+  const pad = .07 * W, cw = Math.cos(rot), sw = Math.sin(rot);
+  const bw = maxX + .4, bh = maxY - minY + .6;
+  const rotW = Math.abs(bw * cw) + Math.abs(bh * sw), rotH = Math.abs(bw * sw) + Math.abs(bh * cw);
+  const u = Math.min((W - pad * 2) / rotW, (H - pad * 2) / rotH) * (.8 + R() * .18);   /* размер буквы в пикселях */
+  const freeX = W - pad * 2 - rotW * u, freeY = H - pad * 2 - rotH * u;
+  const ox = pad + freeX * R() + rotW * u / 2, oy = pad + freeY * R() + rotH * u / 2;
+  const toScr = ([X, Y]) => { const px = (X - bw / 2) * u, py = -(Y - (maxY + minY) / 2) * u; return [ox + px * cw - py * sw, oy + px * sw + py * cw]; };
+  const lw = Math.max(2.2 * dpr, .19 * u);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const pathOf = (pts, j) => { g.beginPath(); const P = pts.map(toScr).map(([a, b]) => [a + (R() - .5) * j, b + (R() - .5) * j]);
+    g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) { const mx = (P[i][0] + P[i + 1][0]) / 2, my = (P[i][1] + P[i + 1][1]) / 2; g.quadraticCurveTo(P[i][0], P[i][1], mx, my); } const L = P[P.length - 1]; g.lineTo(L[0], L[1]); return P; };
+  for (const st of strokes) {
+    g.strokeStyle = 'rgba(244,242,236,.9)'; g.lineWidth = lw * (.85 + R() * .3); const P = pathOf(st, 0); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = lw * .55; pathOf(st, lw * .25); g.stroke();       /* неровный нажим */
+    /* потёк вниз из нижней точки штриха */
+    if (R() < .22) { const lo = P.reduce((a, b) => b[1] > a[1] ? b : a); const len = u * (.25 + R() * .9);
+      g.strokeStyle = 'rgba(244,242,236,.85)'; g.lineWidth = lw * .32; g.beginPath(); g.moveTo(lo[0], lo[1]); g.lineTo(lo[0] + (R() - .5) * 2, lo[1] + len); g.stroke();
+      g.fillStyle = 'rgba(244,242,236,.85)'; g.beginPath(); g.arc(lo[0], lo[1] + len, lw * .28, 0, 7); g.fill(); }
+  }
+  /* непрокрас: маркер подсыхает — мелкие прорехи в краске */
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = 0, n = Math.round(W * H / 900); i < n; i++) { g.fillStyle = `rgba(0,0,0,${(.25 + R() * .6).toFixed(2)})`; g.fillRect(R() * W, R() * H, 1 + R() * 2.2 * dpr, .6 + R() * 1.4 * dpr); }
+  g.globalCompositeOperation = 'source-over';
 }
-
-/* ---- трещины: звезда прямых лучей от точки удара + поперечные перемычки, как у настоящего скола пластика ---- */
 let dmg = 0, lastHit = 0, prevB = 0, hits = 0, imp = [], holes = [], txCover = '';
 const SHATTER = 15;
 let crackMask = document.createElement('canvas');
@@ -1645,52 +1681,16 @@ function crackHit(b){
   const p = audio.duration ? Math.min(1, audio.currentTime / audio.duration) : .3;
   /* место удара: край коробки или рядом с прошлой трещиной */
   let x, y, side = Math.floor(Math.random() * 4), fromEdge = true; const t = .05 + Math.random() * .9;
-  if (side === 0) { x = W * t; y = 0; } else if (side === 1) { x = W; y = H * t; } else if (side === 2) { x = W * t; y = H; } else { x = W * .135; y = H * t; }
+  if (side === 0) { x = W * t; y = 0; } else if (side === 1) { x = W; y = H * t; } else if (side === 2) { x = W * t; y = H; } else { x = 0; y = H * t; }
   if (imp.length && Math.random() < .4) { const q = imp[Math.floor(Math.random() * imp.length)]; x = q[0] + (Math.random() - .5) * 40 * k; y = q[1] + (Math.random() - .5) * 40 * k; fromEdge = false; }
   /* к середине трека удары начинают приходиться и внутрь коробки */
-  if (fromEdge && p > .45 && Math.random() < p - .3) { x = W * (.15 + Math.random() * .75); y = H * (.08 + Math.random() * .84); fromEdge = false; }
+  if (fromEdge && p > .45 && Math.random() < p - .3) { x = W * (.08 + Math.random() * .84); y = H * (.08 + Math.random() * .84); fromEdge = false; }
   /* размер звезды: в начале — миллиметры, к концу — крупно */
   const R = (4 + 55 * b) * k * (.1 + 1.5 * Math.pow(p, 1.6));
   const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'miter';
   crackStar(g, x, y, R, k);
   imp.push([x, y]);
-  /* скол с края — кусок пластика падает вниз (ближе к концу трека чаще) */
-  if (fromEdge && b > .5 && Math.random() < .08 + .55 * p) {
-    const sl = document.getElementById('sleeve'), sh = document.getElementById('shards'), d = c.width / sl.offsetWidth;
-    const inward = side === 0 ? [0, 1] : side === 1 ? [-1, 0] : side === 2 ? [0, -1] : [1, 0], tx = -inward[1], ty = inward[0];
-    const half = (5 + 16 * b * (.3 + p)) * k, deep = half * (1.1 + Math.random());
-    const poly = [[x - tx * half, y - ty * half], [x + tx * half * (.5 + Math.random() * .5), y + ty * half * (.5 + Math.random() * .5)], [x + inward[0] * deep + tx * (Math.random() - .5) * half, y + inward[1] * deep + ty * (Math.random() - .5) * half]];
-    holes.push(poly);
-    const g2 = c.getContext('2d'); g2.fillStyle = 'rgba(8,8,9,.82)'; g2.beginPath(); poly.forEach((q, n) => n ? g2.lineTo(q[0], q[1]) : g2.moveTo(q[0], q[1])); g2.closePath(); g2.fill(); g2.strokeStyle = 'rgba(235,240,245,.5)'; g2.lineWidth = .7 * k; g2.stroke();
-    shardFall(poly, d, 0);
-  }
 }
-/* кусок коробки (фото + обложка) падает вниз под тяжестью */
-function shardFall(poly, d, delay){
-  const sl = document.getElementById('sleeve'), sh = document.getElementById('shards'); if (!sl) return;
-  const W = sl.offsetWidth, H = sl.offsetHeight;
-  const xs = poly.map(q => q[0] / d), ys = poly.map(q => q[1] / d), bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(1, Math.max(...xs) - bx), bh = Math.max(1, Math.max(...ys) - by);
-  const el = document.createElement('div'); el.className = 'pc';
-  const ix = W * .104, iy = H * .031, iw = W * (1 - .104 - .033), ih = H * (1 - .064);
-  el.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;clip-path:polygon(${xs.map((x, n) => ((x - bx) / bw * 100).toFixed(1) + '% ' + ((ys[n] - by) / bh * 100).toFixed(1) + '%').join(',')});` +
-    `background-image:url(img/cd/case-hi.webp),url("${txCover}"),url(img/cd/case.jpg);background-size:${W}px ${H}px,${iw}px ${ih}px,${W}px ${H}px;background-position:${-bx}px ${-by}px,${ix - bx}px ${iy - by}px,${-bx}px ${-by}px;background-repeat:no-repeat`;
-  sh.appendChild(el);
-  const fall = 420 + Math.random() * 260, drift = (Math.random() - .5) * 50, rot = (Math.random() - .5) * 140;
-  el.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${drift}px,${fall}px) rotate(${rot}deg)`, opacity: 0 }],
-    { duration: 900 + Math.random() * 400, delay, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' }).onfinish = () => el.remove();
-}
-function crackShatter(){
-  const sl = document.getElementById('sleeve'); if (!sl || sl.classList.contains('broken')) return;
-  const c = document.getElementById('crk'), d = c.width / sl.offsetWidth, W = c.width, H = c.height, NX = 6, NY = 5, P = [];
-  for (let i = 0; i <= NY; i++) { P.push([]); for (let j = 0; j <= NX; j++) { const e = i === 0 || j === 0 || i === NY || j === NX; P[i].push([j / NX * W + (e ? 0 : (Math.random() - .5) * W / NX * .7), i / NY * H + (e ? 0 : (Math.random() - .5) * H / NY * .7)]); } }
-  for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) {
-    const a = P[i][j], b = P[i][j + 1], cc = P[i + 1][j + 1], dd = P[i + 1][j];
-    const tris = Math.random() < .5 ? [[a, b, cc], [a, cc, dd]] : [[a, b, dd], [b, cc, dd]];
-    tris.forEach(t => shardFall(t, d, i * 55 + Math.random() * 120));   /* верхние ряды падают чуть позже — как осыпается стекло */
-  }
-  sl.classList.add('broken');
-}
-audio.addEventListener('ended', () => { const m = document.getElementById('txm'); if (m && !m.hidden && src === 'tr' && scCur === txI && dmg >= SHATTER) crackShatter(); });
 function vIdle(title){ vLine = -2; vSet('vlT', title); vSet('vlB', ''); }
 /* вибрация пластинки на басе, пока окно открыто и играет этот трек */
 const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1731,6 +1731,7 @@ const SPT = 6; /* секунд песни на один оборот диска 
     w.style.rotate = '';
     w.style.scale = b > .01 ? (1 + b * .03).toFixed(4) : '';
     w.style.filter = b > .03 ? `blur(${(b * 7).toFixed(2)}px)` : '';  /* вибрация читается через размытие, а не через рывки */
+    { const slv = document.getElementById('sleeve'); slv.style.translate = w.style.translate; slv.style.scale = b > .01 ? (1 + b * .02).toFixed(4) : ''; slv.style.filter = b > .03 ? `blur(${(b * 5).toFixed(2)}px)` : ''; }
     /* заиграл другой трек (сменился, пока окно открыто) — пластинка меняется: диск уезжает, коробка гаснет, приходит новая */
     if (src === 'tr' && scCur !== vLastSc) {
       const was = vLastSc; vLastSc = scCur;
@@ -1860,23 +1861,18 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .txm.show{opacity:1}
 .txm[hidden]{display:none}
 .txc{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 20px 64px;gap:34px}
-.stage{--s:min(340px,31vw);position:relative;width:calc(var(--s) * 2.18);height:var(--s);flex:none}
+.stage{--s:min(370px,34vw);position:relative;width:calc(var(--s) * 2.04);height:var(--s);flex:none}
 /* конверт */
-.sleeve{position:absolute;left:0;top:0;width:calc(var(--s) * 1.136);height:var(--s);z-index:2;background:url(img/cd/case.jpg) center/100% 100%;box-shadow:0 30px 60px -22px #000;border-radius:2px}
-/* фото настоящей CD-коробки (Wikimedia Commons, DiscoA340, CC0); вкладыш — обложка трека */
-.sleeve .ins{position:absolute;left:10.4%;top:3.1%;right:3.3%;bottom:3.3%;background:#111 center/cover no-repeat}
-.sleeve .murk{position:absolute;left:10.4%;top:3.1%;right:3.3%;bottom:3.3%;background:url(img/cd/murk.webp) center/100% 100%;pointer-events:none}
-.sleeve .mark{position:absolute;left:10.4%;top:3.1%;right:3.3%;bottom:3.3%;pointer-events:none;filter:url(#marker)}
-.sleeve .mark .ln{position:absolute;white-space:nowrap;font:600 calc(var(--s) * var(--fs,.085))/1 "Shantell Sans",sans-serif;color:#f6f3ec;transform-origin:left center}
-.sleeve .mark .ln span{display:inline-block}
-.sleeve .hi{position:absolute;inset:0;background:url(img/cd/case-hi.webp) center/100% 100%;pointer-events:none}
+.sleeve{position:absolute;left:0;top:0;width:var(--s);height:var(--s);z-index:2;box-shadow:0 30px 60px -22px #000;will-change:transform,filter}
+.sleeve .ins{position:absolute;inset:0;background:#111 center/cover no-repeat}
+.sleeve .tag{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .txnav,.txvol{color:#f3eeec;background:none;border:1px solid #f3eeec55;border-radius:999px;height:36px;display:inline-flex;align-items:center;justify-content:center}
 .txnav{width:36px;cursor:pointer;padding:0}.txnav svg{width:12px;height:12px;fill:currentColor}
 .txnav:hover,.txnav:focus-visible{border-color:var(--blood-hi);color:var(--blood-hi)}
 .txvol{gap:8px;padding:0 12px}.txvol svg{width:13px;height:13px;fill:currentColor}.txvol input{width:90px;accent-color:#f3eeec}
 /* диск выезжает из конверта */
 .vwrap{position:absolute;top:calc(var(--s) * .03);left:calc(var(--s) * .03);width:calc(var(--s) * .94);height:calc(var(--s) * .94);z-index:1;transform:translateX(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .15s}
-.txm.show .vwrap{transform:translateX(125%)}
+.txm.show .vwrap{transform:translateX(108%)}
 .vdisc{position:absolute;inset:0;border-radius:50%;cursor:grab;touch-action:none;will-change:transform;
   background:repeating-radial-gradient(circle,#f5f2ec 0 1.3px,#e3ded6 1.3px 3px);box-shadow:0 20px 50px -18px #000,inset 0 0 0 2px #fff}
 .vdisc.drag{cursor:grabbing}
@@ -1885,13 +1881,8 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .vsheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:multiply;background:conic-gradient(from 20deg,transparent 0 8%,#0000000f 12%,transparent 18% 50%,#0000000b 62%,transparent 68%)}
 .vlyr{display:none}
 /* обложка в пластике: трескается от баса, куски отлетают, в конце сильного трека разбивается */
-.crk{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;transition:opacity .25s}
-.sleeve.broken{background:none;box-shadow:none}
-.sleeve.broken .hi,.sleeve.broken .crk,.sleeve.broken .mark,.sleeve.broken .murk{opacity:0}
-.sleeve.broken .ins{box-shadow:0 20px 40px -18px #000}
+.crk{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .shards{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
-.shards i{position:absolute;display:block;background:linear-gradient(135deg,#ffffffb0,#ffffff30 60%,#ffffff70);box-shadow:0 0 0 1px #ffffff55}
-.shards .pc{position:absolute;left:0;top:0;background-size:cover;background-position:center}
 .vlab,.vlab svg{position:absolute;inset:0;width:100%;height:100%}
 /* помехи: голос есть, а слов алгоритм не разобрал — диску плохо */
 .vnoise{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:multiply;transition:opacity .15s;
@@ -1920,7 +1911,7 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .txl{display:block}.txgap{display:block;height:1.1em}
 .txc .x{position:fixed;right:max(18px,3vw);top:max(18px,3vh);z-index:3;width:44px;height:44px;border:0;background:none;color:#f3eeec;font-size:30px;line-height:1;cursor:pointer;transition:transform .3s,color .2s}
 .txc .x:hover,.txc .x:focus-visible{color:var(--blood-hi);transform:rotate(90deg)}
-@media (max-width:700px){.stage{--s:40vw}.txm.show .vwrap{transform:translateX(125%)}}
+@media (max-width:700px){.stage{--s:44vw}.txm.show .vwrap{transform:translateX(106%)}}
 @media (prefers-reduced-motion:reduce){.txm,.vwrap,.txc .x{transition:none}.vdisc{animation:none}}
 </style>
 </body>
