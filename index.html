@@ -397,7 +397,10 @@ body.painting .theme-float{visibility:hidden}
 /* загрузка-интро «Проснуться в 2020»: 3 с до дропа → дроп (лого как фон под биты) 2 с → лого уходит на место лого фона */
 #loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden}
 #loader.morph{pointer-events:none}
-#loader .back{position:absolute;inset:0;background:var(--paper)}
+#loader .back{position:absolute;inset:0;background:var(--paper);overflow:hidden}
+/* стена: мелкий повторяющийся текст на весь экран */
+#loader .spam{position:absolute;inset:-2px;font:9px/1.18 var(--mono);letter-spacing:.02em;word-spacing:.15em;color:var(--ink);opacity:.16;text-align:justify;overflow:hidden;user-select:none;pointer-events:none}
+#loader .spam b{font-weight:400;color:var(--blood)}
 #loader .in{position:relative;display:grid;justify-items:center;gap:28px}
 #loader .disc{position:relative;width:min(52vw,240px);aspect-ratio:800/810;animation:ldin .6s ease-out both;will-change:transform}
 #loader .disc img{position:absolute;inset:0;width:100%;height:100%;filter:var(--mark-filter);opacity:var(--mark-op)}
@@ -437,7 +440,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 </head>
 <body>
 <div id="loader" aria-hidden="true">
-  <div class="back"></div>
+  <div class="back"><div class="spam" id="spam"></div></div>
   <div class="in">
     <div class="disc"><img class="main" src="img/logo-ink.png" alt=""></div>
     <div class="bar"><i></i></div>
@@ -455,6 +458,8 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 (() => {
   /* на телефонах интро выключено (29.11, решение Никиты): сайт открывается сразу */
   if (!/[?&]intro\b/.test(location.search) && (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent))) { document.getElementById('loader').remove(); return; }   // ?intro — проверка на телефоне
+  /* стена из «у меня больше нет сил» на весь экран загрузки */
+  { const sp = document.getElementById('spam'); if (sp) { const ph = 'у меня больше нет сил ', n = Math.ceil(innerWidth * innerHeight / 1150 * 1.35); sp.textContent = ph.repeat(n); } }
   const L = document.getElementById('loader'), back = L.querySelector('.back'),
         bar = L.querySelector('.bar i'), hint = L.querySelector('.hint'), disc = L.querySelector('.disc'),
         main = disc.querySelector('.main');
@@ -482,14 +487,17 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   /* лого загрузки двигается ровно по формуле лого фона (цикл draw: peakRms → e → env → cone/buzz),
      сдвиг и размытие уменьшены пропорционально размеру (лого загрузки меньше лого фона) */
   let pk = 0, en = 0;
+  let vibS = 1;
   const markFx = (rms, R) => {
     pk = Math.max(pk * .9993, rms, 1e-4);
     const e = Math.max(0, (rms / pk - .35) / .65);
     en = e > en ? e : en * .86;
-    const cone = en * en, buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
-    const x = j()*11*buzz*R, y = j()*11*buzz*R, sc = 1 + cone*.07, r = j()*1.3*buzz;
-    return { x, y, sc, r, tr: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sc.toFixed(4)}) rotate(${r.toFixed(3)}deg)`,
-             blur: cone > .03 ? `blur(${(cone*9*R).toFixed(2)}px)` : '' };
+    /* вибрация как у диффузора колонки: частое мелкое дрожание, сила плавно от громкости баса; слабый бас тоже заметен */
+    const v = en < .03 ? 0 : en; vibS = -vibS;
+    const amp = v ? (1.1 + 5.2 * v) * R : 0, x = vibS * amp * (.55 + .45 * Math.random()), y = -vibS * amp * .6 * (.55 + .45 * Math.random());
+    const sc = 1 + v * .035, r = 0;
+    return { x, y, sc, r, tr: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sc.toFixed(4)})`,
+             blur: v > .18 ? `blur(${(v * 1.6 * R).toFixed(2)}px)` : '' };
   };
   /* ровные часы трека: currentTime у браузера обновляется рывками — ведём своё время и подстраиваемся */
   let cBase = 0, cAt = 0, cLast = -1;
@@ -856,7 +864,7 @@ function splashStep(now){
   });
   sg.globalAlpha = 1; if (!parts.length) sg.clearRect(0, 0, sW, sH);
 }
-let mJx = 0, mJy = 0, lastFlash = '', lastMarkIdle = false, lastSeekF = '', lastVolF = '';
+let mJx = 0, mJy = 0, lastFlash = '', lastMarkIdle = false, lastSeekF = '', lastVolF = ''; let vibSign = 1;
 const seekEl = document.getElementById('seek'), volEl = document.getElementById('vol'); const flashEls = [];
 function draw(now){
   const sf = (seekEl.value / 10) + '%', vf = volEl.value + '%';
@@ -889,15 +897,17 @@ function draw(now){
   if (fl !== lastFlash) { lastFlash = fl; flashEls.forEach(el => el.style.setProperty('--flash', fl)); }
   /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
   const buzz = cone > .08 ? cone : 0, j = () => (Math.random() - .5) * 2;
-  const idle = cone < .004;
+  const idle = env < .03;
   if (idle && lastMarkIdle) { /* тишина — ничего не трогаем */ } else {
   lastMarkIdle = idle;
-  mJx = j()*11*buzz; mJy = j()*11*buzz;
-  mark.style.transform = `translate(calc(-50% + ${mJx.toFixed(2)}px), calc(-50% + ${mJy.toFixed(2)}px)) scale(${(1 + cone*.07).toFixed(4)}) rotate(${(j()*1.3*buzz).toFixed(3)}deg)`;
-  /* размытие на басе: лого «дрожит» как диффузор */
-  mark.style.filter = cone > .03 ? `blur(${(cone*9).toFixed(2)}px)` : '';
-  if (headMark) headMark.style.filter = cone > .03 ? `blur(${(cone*1.6).toFixed(2)}px)` : '';
-  if (headMark) headMark.style.transform = `translate(${(j()*1.5*buzz).toFixed(2)}px,${(j()*1.5*buzz).toFixed(2)}px) scale(${(1 + cone*.2).toFixed(3)})`;
+  /* вибрация диффузора: частое мелкое дрожание туда-обратно, сила плавно от громкости баса (env, без возведения в квадрат) */
+  const vv = env < .03 ? 0 : env; vibSign = -vibSign;
+  const amp = vv ? 1.1 + 5.2 * vv : 0;
+  mJx = vibSign * amp * (.55 + .45 * Math.random()); mJy = -vibSign * amp * .6 * (.55 + .45 * Math.random());
+  mark.style.transform = `translate(calc(-50% + ${mJx.toFixed(2)}px), calc(-50% + ${mJy.toFixed(2)}px)) scale(${(1 + vv * .035).toFixed(4)})`;
+  mark.style.filter = vv > .18 ? `blur(${(vv * 1.6).toFixed(2)}px)` : '';
+  if (headMark) headMark.style.filter = '';
+  if (headMark) headMark.style.transform = vv ? `translate(${(vibSign * (.4 + 1.2 * vv)).toFixed(2)}px,0) scale(${(1 + vv * .06).toFixed(3)})` : '';
   }
   /* сайт не трясётся — только лого */
   if (veinFill) veinFill.style.setProperty('--pulse', (1 + cone*1.5).toFixed(2));
