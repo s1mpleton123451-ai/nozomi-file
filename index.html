@@ -854,6 +854,7 @@ function draw(now){
   if (e > .7 && e - prevE > .28 && now - lastBurst > 450) { lastBurst = now; burst(e); }
   prevE = e; splashStep(now);
   const cone = env * env;
+  window.__bassE = cone; /* для текста песни на фоне */
   const fl = (cone > .5 ? cone : cone * .4).toFixed(2);
   if (fl !== lastFlash) { lastFlash = fl; flashEls.forEach(el => el.style.setProperty('--flash', fl)); }
   /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
@@ -1492,12 +1493,13 @@ html.lyr-on .lyr{opacity:1}
 .lyr-in{position:absolute;left:50%;top:0;width:min(1200px,92vw);transform:translate(-50%,0);text-align:center;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .lyr-l{margin:0 0 .35em;font:700 clamp(30px,5.4vw,86px)/1.06 var(--display);letter-spacing:-.02em;color:var(--ink);
   opacity:0;filter:blur(16px);transform:scale(.96);transition:opacity 1s,filter 1.2s,transform 1.2s}
-.lyr-l.now{opacity:.62;filter:blur(.5px);transform:none}
+.lyr-l.now{opacity:.62;filter:blur(.5px);transform:none;transition:opacity 1s,filter 1.2s} /* без плавности transform — иначе дрожь на басе смажется */
 .lyr-l.p1{opacity:.3;filter:blur(5px)}
 .lyr-l.p2{opacity:.14;filter:blur(10px)}
 .lyr-w{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(.18em);transition:opacity .35s,filter .5s,transform .5s}
 .lyr-w.on{opacity:1;filter:none;transform:none}
-.lyr-l.now .lyr-w.hot{color:var(--blood)}
+.lyr-l.now .lyr-w.hot{color:var(--blood);text-shadow:0 0 .35em color-mix(in srgb,var(--blood) 55%,transparent)}
+.lyr-l.now{will-change:transform}
 .lyr-tg{display:none;position:fixed;z-index:21;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));
   font:12px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 2px}
 .lyr-tg:hover{color:var(--blood)}
@@ -1541,13 +1543,24 @@ html.lyr-has .lyr-tg{display:block}
     }
     if (li !== lastLine) {
       lastLine = li;
-      lines.forEach((p, i) => { const d = li - i; p.classList.toggle('now', d === 0); p.classList.toggle('p1', d === 1); p.classList.toggle('p2', d === 2); });
+      lines.forEach((p, i) => { const d = li - i; if (d !== 0) { p.style.transform = ''; p.style.textShadow = ''; } p.classList.toggle('now', d === 0); p.classList.toggle('p1', d === 1); p.classList.toggle('p2', d === 2); });
       const p = lines[Math.max(li, 0)];
       const y = p ? p.offsetTop + p.offsetHeight / 2 - innerHeight * 0.46 : 0;
       box.style.transform = `translate(-50%,${-y}px)`;
     }
+    /* бас: текущая строка дрожит, на сильных ударах буквы расслаиваются кровью и холодным бирюзовым */
+    const nowEl = lines[lastLine];
+    if (nowEl) {
+      const b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
+      if (b > .04 && !reduce) {
+        nowEl.style.transform = `translate(${(j() * 7 * b).toFixed(1)}px,${(j() * 5 * b).toFixed(1)}px) scale(${(1 + b * .025).toFixed(3)})`;
+        const sp = b > .35 ? (b * 9).toFixed(1) : 0;
+        nowEl.style.textShadow = sp ? `${-sp}px 0 color-mix(in srgb,var(--blood) 70%,transparent),${sp}px 0 rgba(90,220,215,.45)` : '';
+      } else if (nowEl.style.transform) { nowEl.style.transform = ''; nowEl.style.textShadow = ''; }
+    }
     if (!au.paused) raf = requestAnimationFrame(tick);
   }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
   function check(){
     const t = map[fileOf()] || null;
