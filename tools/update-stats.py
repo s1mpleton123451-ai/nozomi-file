@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Снимок статистики SoundCloud для блока «в цифрах».
 Запуск: python3 tools/update-stats.py  -> пишет stats.json
-Берёт треки из tracks.json (только профиль nozomi-file), читает публичные страницы треков."""
+Берёт все треки из tracks.json, включая фиты на чужих страницах (так считает и SoundCloud Artist Studio), читает публичные страницы треков."""
 import json, re, sys, time, urllib.request, datetime, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 tracks = json.load(open(ROOT / "tracks.json"))
@@ -9,7 +9,6 @@ keys = ["playback_count", "likes_count", "reposts_count", "comment_count"]
 tot = dict.fromkeys(keys, 0); n = 0; fails = []
 for t in tracks:
     u = t["u"]
-    if "/nozomi-file/" not in u: continue
     try:
         req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
         html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
