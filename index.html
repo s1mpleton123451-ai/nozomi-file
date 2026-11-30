@@ -766,7 +766,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="txm" id="txm" hidden role="dialog" aria-modal="true" aria-labelledby="txh"><div class="txc"><button class="x" id="txx" aria-label="Закрыть">×</button>
-<div class="stage"><div class="vwrap" id="vwrap"><div class="vdisc" id="vdisc"><div class="vlab" id="vlab"></div><div class="vlyr"><svg viewBox="0 0 1000 1000"><defs><path id="arcT" d="M 153.6 700 A 400 400 0 1 1 846.4 700"/><path id="arcT2" d="M 189.9 387.1 A 330 330 0 0 1 810.1 387.1"/><path id="arcB" d="M 158.4 680.9 A 387 387 0 0 0 841.6 680.9"/></defs><text id="vlT" text-anchor="middle"><textPath href="#arcT" startOffset="50%" id="vlTp"></textPath></text><text id="vlT2" text-anchor="middle"><textPath href="#arcT2" startOffset="50%" id="vlT2p"></textPath></text><text class="nx" id="vlB" text-anchor="middle"><textPath href="#arcB" startOffset="50%" id="vlBp"></textPath></text></svg></div></div><div class="vnoise"></div><div class="vsheen"></div></div><div class="sleeve" id="sleeve"><div class="ins" id="sins"></div><canvas class="tag" id="stag"></canvas><canvas class="crk" id="crk"></canvas></div><div class="shards" id="shards"></div></div>
+<div class="stage"><div class="vwrap" id="vwrap"><div class="vdisc" id="vdisc"><div class="vlab" id="vlab"></div><div class="vlyr"><svg viewBox="0 0 1000 1000"><defs><path id="arcT" d="M 153.6 700 A 400 400 0 1 1 846.4 700"/><path id="arcT2" d="M 189.9 387.1 A 330 330 0 0 1 810.1 387.1"/><path id="arcB" d="M 158.4 680.9 A 387 387 0 0 0 841.6 680.9"/></defs><text id="vlT" text-anchor="middle"><textPath href="#arcT" startOffset="50%" id="vlTp"></textPath></text><text id="vlT2" text-anchor="middle"><textPath href="#arcT2" startOffset="50%" id="vlT2p"></textPath></text><text class="nx" id="vlB" text-anchor="middle"><textPath href="#arcB" startOffset="50%" id="vlBp"></textPath></text></svg></div></div><div class="vnoise"></div><div class="vsheen"></div></div><div class="sleeve" id="sleeve"><div class="ins" id="sins"></div><div class="murk"></div><div class="scr"></div><canvas class="tag" id="stag"></canvas><canvas class="crk" id="crk"></canvas></div><div class="shards" id="shards"></div></div>
 <div class="vmeta"><h3 id="txh"></h3><div class="vbtns"><button type="button" class="txnav" id="txprev" aria-label="Предыдущий трек"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button><button type="button" class="txpl" id="txpl"></button><button type="button" class="txnav" id="txnext" aria-label="Следующий трек"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button><label class="txvol"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/></svg><input type="range" id="txvol" min="0" max="100" aria-label="Громкость"></label><button type="button" class="txrd" id="txrd">весь текст</button></div></div>
 <div class="txt" id="txt" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="marker" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .18" numOctaves="3" seed="8" result="ink"/><feColorMatrix in="ink" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -.9 1.45" result="inka"/><feComposite in="d" in2="inka" operator="in" result="m"/><feGaussianBlur in="m" stdDeviation=".35"/></filter><filter id="wear"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.3"/></filter></svg>
@@ -1589,11 +1589,12 @@ function tagDraw(id){
   /* раскладка: штрихи в единицах высоты строчной буквы */
   const strokes = []; let maxX = 0, minY = 1e9, maxY = -1e9;
   lines.forEach((t, li) => {
-    let x = li * (.3 + R() * 1.2); const base = -li * 2.15 + (R() - .5) * .3;
+    let x = li * (.3 + R() * 1.2); const base = -li * 2.4 + (R() - .5) * .3; let walk = 0;
     for (const c of t) {
       if (c === ' ') { x += .42 + R() * .25; continue; }
       const gl = TAG_G[c]; if (!gl) continue;
-      const sc = .86 + R() * .3, dy = (R() - .5) * .22, rr = (R() - .5) * .16;
+      walk = Math.max(-1.1, Math.min(1.1, walk + (R() - .5) * .9 + (R() < .15 ? (R() - .5) * 1.2 : 0)));   /* одна буква выше, другая ниже */
+      const sc = .72 + R() * .62, dy = walk + (R() - .5) * .25, rr = (R() - .5) * .55;
       for (const st of gl[1]) {
         const pts = st.map(([px, py]) => {
           let X = px * sc, Y = py * sc;                                   /* масштаб буквы */
@@ -1604,7 +1605,7 @@ function tagDraw(id){
         });
         strokes.push(pts); pts.forEach(([X, Y]) => { maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y); });
       }
-      x += gl[0] * sc + .14 + R() * .1;
+      x += gl[0] * sc + (R() < .2 ? -.08 : .06 + R() * .22);   /* иногда буквы наезжают друг на друга */
     }
   });
   /* вписать в обложку с отступом, повернуть, поставить в случайное место */
@@ -1731,7 +1732,6 @@ const SPT = 6; /* секунд песни на один оборот диска 
     w.style.rotate = '';
     w.style.scale = b > .01 ? (1 + b * .03).toFixed(4) : '';
     w.style.filter = b > .03 ? `blur(${(b * 7).toFixed(2)}px)` : '';  /* вибрация читается через размытие, а не через рывки */
-    { const slv = document.getElementById('sleeve'); slv.style.translate = w.style.translate; slv.style.scale = b > .01 ? (1 + b * .02).toFixed(4) : ''; slv.style.filter = b > .03 ? `blur(${(b * 5).toFixed(2)}px)` : ''; }
     /* заиграл другой трек (сменился, пока окно открыто) — пластинка меняется: диск уезжает, коробка гаснет, приходит новая */
     if (src === 'tr' && scCur !== vLastSc) {
       const was = vLastSc; vLastSc = scCur;
@@ -1863,8 +1863,10 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .txc{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 20px 64px;gap:34px}
 .stage{--s:min(370px,34vw);position:relative;width:calc(var(--s) * 2.04);height:var(--s);flex:none}
 /* конверт */
-.sleeve{position:absolute;left:0;top:0;width:var(--s);height:var(--s);z-index:2;box-shadow:0 30px 60px -22px #000;will-change:transform,filter}
+.sleeve{position:absolute;left:0;top:0;width:var(--s);height:var(--s);z-index:2;box-shadow:0 30px 60px -22px #000}
 .sleeve .ins{position:absolute;inset:0;background:#111 center/cover no-repeat}
+.sleeve .murk{position:absolute;inset:0;background:url(img/cover-murk.webp) center/cover;pointer-events:none}
+.sleeve .scr{position:absolute;inset:0;background:url(img/cover-scratch.webp) center/cover;pointer-events:none;mix-blend-mode:screen;opacity:.6}
 .sleeve .tag{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .txnav,.txvol{color:#f3eeec;background:none;border:1px solid #f3eeec55;border-radius:999px;height:36px;display:inline-flex;align-items:center;justify-content:center}
 .txnav{width:36px;cursor:pointer;padding:0}.txnav svg{width:12px;height:12px;fill:currentColor}
@@ -1907,7 +1909,6 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .txpl svg{width:11px;height:11px;fill:currentColor}
 .txc .txt{max-width:34em;font:400 18px/1.62 var(--body);color:#ddd7d4;text-align:left}
 .txc .txt[hidden]{display:none}
-.vcred{font:10px/1.4 var(--mono);color:#f3eeec55;text-align:center;max-width:90vw}
 .txl{display:block}.txgap{display:block;height:1.1em}
 .txc .x{position:fixed;right:max(18px,3vw);top:max(18px,3vh);z-index:3;width:44px;height:44px;border:0;background:none;color:#f3eeec;font-size:30px;line-height:1;cursor:pointer;transition:transform .3s,color .2s}
 .txc .x:hover,.txc .x:focus-visible{color:var(--blood-hi);transform:rotate(90deg)}
