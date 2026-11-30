@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разметка текста по тапу</title>
+<style>
+:root{--bg:#151613;--fg:#e6e4da;--mut:#8a8b80;--acc:#c0476a;--line:#30312c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;z-index:2}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;background:#22231f;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+audio{width:100%;margin-top:10px}
+.help{color:var(--mut);font-size:13px;margin-top:8px}
+.help b{color:var(--fg)}
+main{padding:10px 20px 60vh;max-width:900px}
+.l{display:flex;gap:14px;padding:7px 10px;border-radius:6px;cursor:pointer;align-items:baseline}
+.l:hover{background:#1e1f1b}
+.l .t{font:13px ui-monospace,Menlo,monospace;color:var(--mut);min-width:64px}
+.l.done .t{color:#9fbf8f}
+.l.next{outline:2px solid var(--acc)}
+.l.now{background:#2a1d22}
+.st{margin-left:auto;font-size:13px;color:var(--mut)}
+.saved{color:#9fbf8f}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <select id="sel"></select>
+    <button id="sp">скорость 1×</button>
+    <button id="reset">начать разметку заново</button>
+    <button class="main" id="save">сохранить</button>
+    <span class="st" id="st"></span>
+  </div>
+  <audio id="au" controls preload="auto"></audio>
+  <div class="help">
+    <b>Пробел</b> — в момент, когда начинается строка, обведённая красным. <b>←</b> — отменить последний тап. <b>Клик по строке</b> — перемотать на 2 с до неё и размечать с неё. <b>Enter</b> — пауза/играть.
+    Строки после последнего тапа остаются со старым временем. В конце нажми «сохранить» (файл ляжет в «Загрузки»).
+  </div>
+</header>
+<main id="list"></main>
+<script>
+const $ = s => document.querySelector(s);
+const au = $('#au'), list = $('#list'), st = $('#st');
+let tracks = [], cur = null, lines = [], starts = [], next = 0, hist = [], dirty = false;
+const nz = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-я]/g, '');
+const fmt = t => t == null ? '—' : `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+
+fetch('../tracks.json', { cache: 'no-cache' }).then(r => r.json()).then(ts => {
+  tracks = ts.filter(t => t.l && t.f);
+  tracks.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.t; $('#sel').appendChild(o); });
+  const want = new URLSearchParams(location.search).get('t');
+  const k = want ? tracks.findIndex(t => t.f.includes(want + '.')) : 0;
+  $('#sel').value = Math.max(0, k); load(Math.max(0, k));
+});
+$('#sel').onchange = e => { if (dirty && !confirm('Есть несохранённая разметка. Переключить трек?')) { $('#sel').value = tracks.indexOf(cur); return; } load(+e.target.value); };
+
+function load(i){
+  cur = tracks[i]; dirty = false; hist = []; next = 0;
+  au.src = '../' + cur.f;
+  history.replaceState(null, '', '?t=' + cur.f.match(/t\d+/)[0]);
+  fetch('../' + cur.l, { cache: 'no-cache' }).then(r => r.json()).then(d => {
+    lines = d.lines.map(l => l.map(w => w[2]));
+    starts = d.lines.map(l => l[0][0]);
+    render(); st.textContent = '';
+  });
+}
+function render(){
+  list.innerHTML = '';
+  lines.forEach((ws, i) => {
+    const el = document.createElement('div'); el.className = 'l'; el.dataset.i = i;
+    el.innerHTML = `<span class="t"></span><span>${ws.join(' ')}</span>`;
+    el.onclick = () => { next = i; au.currentTime = Math.max(0, (starts[i] ?? 0) - 2); paint(); au.play(); };
+    list.appendChild(el);
+  });
+  paint();
+}
+function paint(){
+  [...list.children].forEach((el, i) => {
+    el.querySelector('.t').textContent = fmt(starts[i]);
+    el.classList.toggle('next', i === next);
+    el.classList.toggle('done', hist.includes(i));
+  });
+  const n = list.children[next]; if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function tick(){
+  const t = au.currentTime; let k = -1;
+  starts.forEach((s, i) => { if (s != null && s <= t) k = i; });
+  [...list.children].forEach((el, i) => el.classList.toggle('now', i === k));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') {
+    e.preventDefault(); if (next >= lines.length) return;
+    starts[next] = Math.max(0, au.currentTime - 0.15); /* поправка на реакцию */
+    hist.push(next); next++; dirty = true; paint();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault(); const i = hist.pop(); if (i == null) return; next = i; dirty = true; paint();
+  } else if (e.code === 'Enter') {
+    e.preventDefault(); au.paused ? au.play() : au.pause();
+  }
+});
+const speeds = [1, 0.75, 0.5]; let si = 0;
+$('#sp').onclick = () => { si = (si + 1) % speeds.length; au.playbackRate = speeds[si]; $('#sp').textContent = `скорость ${speeds[si]}×`; };
+$('#reset').onclick = () => { next = 0; hist = []; au.currentTime = 0; paint(); au.play(); };
+
+/* слова внутри строки: равномерно по числу букв, не быстрее естественного темпа */
+function build(){
+  const dur = au.duration || 1e9, out = [];
+  lines.forEach((ws, i) => {
+    const a = starts[i]; let b = i + 1 < lines.length ? starts[i + 1] : dur;
+    const n = ws.reduce((s, w) => s + nz(w).length + 2, 0);
+    b = Math.min(b - 0.05, a + Math.max(1.2, n / 11));
+    let t = a; const l = [];
+    ws.forEach(w => { const d = (b - a) * (nz(w).length + 2) / n; l.push([+t.toFixed(2), +(t + d * 0.92).toFixed(2), w]); t += d; });
+    out.push(l);
+  });
+  return { lines: out, synced: 'tap' };
+}
+$('#save').onclick = () => {
+  const bad = starts.findIndex((s, i) => i && s < starts[i - 1]);
+  if (bad > 0 && !confirm(`Строка ${bad + 1} начинается раньше предыдущей. Всё равно сохранить?`)) return;
+  const id = cur.f.match(/t\d+/)[0];
+  const blob = new Blob([JSON.stringify(build())], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sync-${id}.json`; a.click();
+  try { localStorage.setItem('sync-' + id, JSON.stringify(build())); } catch (x) {}
+  dirty = false; st.innerHTML = `<span class="saved">сохранено: sync-${id}.json в «Загрузках»</span>`;
+};
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

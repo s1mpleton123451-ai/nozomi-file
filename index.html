@@ -1540,7 +1540,7 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
   }
   function tick(){
     raf = 0; if (!cur) return;
-    const t = au.currentTime + 0.04; let li = -1;
+    const t = au.currentTime + 0.18; let li = -1; /* слово появляется чуть раньше звука — так глаз успевает */
     for (const w of words) {
       const on = w.s <= t; if (w.el._on !== on) { w.el._on = on; w.el.classList.toggle('on', on); }
       const hot = on && t < w.e + 0.15; if (w.el._hot !== hot) { w.el._hot = hot; w.el.classList.toggle('hot', hot); }
