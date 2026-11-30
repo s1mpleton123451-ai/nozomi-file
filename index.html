@@ -1651,29 +1651,16 @@ function crackLineDraw(g, pts, k){
   g.strokeStyle = `rgba(0,0,0,${(al * .55).toFixed(2)})`; g.lineWidth = .7 * k; path(.6 * k, .6 * k);      /* тень грани */
   g.strokeStyle = `rgba(246,249,255,${al.toFixed(2)})`; g.lineWidth = .45 * k; path(0, 0);         /* светлая грань скола */
 }
-function crackStar(g, x, y, R, k){
-  const n = 5 + Math.floor(Math.random() * 5), base = Math.random() * Math.PI * 2, rays = [];
-  for (let i = 0; i < n; i++) {
-    const a0 = base + i / n * Math.PI * 2 + (Math.random() - .5) * (Math.PI * 2 / n) * .6, len = R * (.45 + Math.random() * .6);
-    const pts = [[x, y]]; let a = a0, px = x, py = y, segs = 2 + Math.floor(Math.random() * 3);
-    for (let s2 = 0; s2 < segs; s2++) { a += (Math.random() - .5) * .16; px += Math.cos(a) * len / segs; py += Math.sin(a) * len / segs; pts.push([px, py]); }
-    rays.push({ a: a0, len, pts }); crackLineDraw(g, pts, k);
+/* длинная трещина: идёт от точки через пластик с изломами, изредка ответвляется под острым углом */
+function crackLong(g, x, y, a, L, k, depth){
+  const pts = [[x, y]]; let px = x, py = y, left = L;
+  while (left > 0) {
+    const st = Math.min(left, L * (.06 + Math.random() * .08));
+    a += (Math.random() - .5) * .3; px += Math.cos(a) * st; py += Math.sin(a) * st; pts.push([px, py]); left -= st;
+    if (depth < 2 && left > L * .2 && Math.random() < .16) crackLong(g, px, py, a + (Math.random() < .5 ? -1 : 1) * (.3 + Math.random() * .45), left * (.35 + Math.random() * .4), k, depth + 1);
   }
-  /* поперечные перемычки между соседними лучами */
-  const rings = R > 18 * k ? 1 + Math.floor(Math.random() * 2) : 0;
-  for (let j = 0; j < rings; j++) {
-    const rr = R * (.22 + j * .22 + Math.random() * .1);
-    for (let i = 0; i < n; i++) {
-      if (Math.random() < .5) continue;
-      const A = rays[i], B = rays[(i + 1) % n]; if (rr > A.len || rr > B.len) continue;
-      const r1 = rr * (.9 + Math.random() * .2), r2 = rr * (.9 + Math.random() * .2);
-      const ax = x + Math.cos(A.a) * r1, ay = y + Math.sin(A.a) * r1, bx2 = x + Math.cos(B.a) * r2, by2 = y + Math.sin(B.a) * r2, f = .45 + Math.random() * .55;
-      crackLineDraw(g, [[ax, ay], [ax + (bx2 - ax) * f, ay + (by2 - ay) * f]], k);   /* перемычка часто не доходит до соседнего луча */
-    }
-  }
-  /* точка смятия в центре */
-  const gr = g.createRadialGradient(x, y, 0, x, y, 3 * k); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, 3 * k, 0, 7); g.fill();
+  crackLineDraw(g, pts, k);
+  return [px, py, a];
 }
 function crackHit(b){
   const c = document.getElementById('crk'); if (!c) return;
@@ -1684,13 +1671,19 @@ function crackHit(b){
   let x, y, side = Math.floor(Math.random() * 4), fromEdge = true; const t = .05 + Math.random() * .9;
   if (side === 0) { x = W * t; y = 0; } else if (side === 1) { x = W; y = H * t; } else if (side === 2) { x = W * t; y = H; } else { x = 0; y = H * t; }
   if (imp.length && Math.random() < .4) { const q = imp[Math.floor(Math.random() * imp.length)]; x = q[0] + (Math.random() - .5) * 40 * k; y = q[1] + (Math.random() - .5) * 40 * k; fromEdge = false; }
-  /* к середине трека удары начинают приходиться и внутрь коробки */
-  if (fromEdge && p > .45 && Math.random() < p - .3) { x = W * (.08 + Math.random() * .84); y = H * (.08 + Math.random() * .84); fromEdge = false; }
-  /* размер звезды: в начале — миллиметры, к концу — крупно */
-  const R = (4 + 55 * b) * k * (.1 + 1.5 * Math.pow(p, 1.6));
-  const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'miter';
-  crackStar(g, x, y, R, k);
-  imp.push([x, y]);
+  /* направление — внутрь обложки от края (или продолжение старой трещины) */
+  let dir = side === 0 ? Math.PI / 2 : side === 1 ? Math.PI : side === 2 ? -Math.PI / 2 : 0;
+  if (!fromEdge) dir = imp.length ? imp[imp.length - 1][2] || Math.random() * 6.28 : Math.random() * 6.28;
+  dir += (Math.random() - .5) * 1.1;
+  /* длина: в начале трека короткая, к концу — через всю обложку */
+  const L = W * (.18 + .25 * b) * (.55 + 1.6 * Math.pow(p, 1.3));
+  const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
+  /* сначала обложка коротко вздрагивает, как лого и диск, потом проступает трещина */
+  const slv = document.getElementById('sleeve'), j = () => ((Math.random() - .5) * 2 * (3 + 4 * b)).toFixed(1);
+  slv.animate([{ translate: '0 0', filter: 'none' }, { translate: `${j()}px ${j()}px`, filter: `blur(${(1 + 3 * b).toFixed(1)}px)` }, { translate: `${j()}px ${j()}px`, filter: `blur(${(.6 + 2 * b).toFixed(1)}px)` }, { translate: `${j()}px ${j()}px`, filter: 'blur(.6px)' }, { translate: '0 0', filter: 'none' }], { duration: 230, easing: 'linear' });
+  const sx = x, sy = y;
+  setTimeout(() => { const end = crackLong(g, sx, sy, dir, L, k, 0); imp.push(end); }, 170);
+  imp.push([x, y, dir]);
 }
 function vIdle(title){ vLine = -2; vSet('vlT', title); vSet('vlB', ''); }
 /* вибрация пластинки на басе, пока окно открыто и играет этот трек */
