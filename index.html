@@ -293,6 +293,8 @@ body::after{opacity:.05!important}
 .name{filter:url(#rain)}
 /* запотевшее стекло на первом экране: протирается курсором/пальцем и снова запотевает */
 .hero .alt{position:absolute;margin:0;pointer-events:none;z-index:1;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.name .brv{position:relative}
+.name .brv::before{content:'';position:absolute;left:50%;top:-.04em;width:.46em;height:.21em;transform:translateX(-50%);background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'%3E%3Cpath d='M12 10 Q50 62 88 10' fill='none' stroke='%23000' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'%3E%3Cpath d='M12 10 Q50 62 88 10' fill='none' stroke='%23000' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .hero .glass{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px) brightness(1.03) saturate(.85);backdrop-filter:blur(6px) brightness(1.03) saturate(.85);background:color-mix(in srgb,var(--paper) 10%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .hero .cta{position:relative;z-index:3}
 .hero .glass-hint{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;letter-spacing:.08em;color:var(--muted);opacity:.7;pointer-events:none;transition:opacity 1.2s}
@@ -1215,7 +1217,8 @@ $('#grid').addEventListener('touchstart', warm, { passive: true });
   /* под запотевшим стеклом — «nozomi file», в протёртых местах на его месте «тихий океан» */
   const name = $('#name'), alt = document.createElement('h1');
   alt.className = 'name alt'; alt.setAttribute('aria-hidden', 'true');
-  alt.innerHTML = '<span class="w">тихий</span><span class="w">океан</span>';
+  /* в Unbounded кратка над Й плоская сверху — рисуем свою дугу над «и» */
+  alt.innerHTML = '<span class="w">тихи<span class="brv">и</span></span><span class="w">океан</span>';
   hero.appendChild(alt);
   let nx = 0, ny = 0;
   function place(){
@@ -1480,6 +1483,91 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); show(); } }, { threshold: .4 });
   io.observe(sec);
 }).catch(() => {});
+</script>
+<!-- текст песни справа (только компьютер): слова появляются, когда звучат. Данные: поле "l" в tracks.json → lyrics/tNN.json -->
+<style>
+.lyr,.lyr-tab{display:none}
+@media (min-width:1100px) and (hover:hover){
+  html.lyr-on body{padding-right:min(380px,30vw);transition:padding-right .5s cubic-bezier(.2,.8,.2,1)}
+  .lyr{display:block;position:fixed;z-index:8;right:0;top:72px;bottom:96px;width:min(380px,30vw);padding:0 28px 0 24px;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  html.lyr-on .lyr{transform:none;pointer-events:auto}
+  .lyr-h{display:flex;justify-content:space-between;align-items:baseline;font:12px var(--mono);letter-spacing:.08em;color:var(--muted);padding:6px 0 10px}
+  .lyr-h b{font-weight:500;color:var(--blood)}
+  .lyr-h button,.lyr-tab{font:12px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;cursor:pointer;padding:4px 0}
+  .lyr-h button:hover,.lyr-tab:hover{color:var(--blood)}
+  .lyr-box{position:absolute;left:24px;right:28px;top:40px;bottom:0;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+  .lyr-in{position:absolute;left:0;right:0;top:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .lyr-l{font:500 22px/1.32 var(--body);color:var(--muted);opacity:.55;margin:0 0 .5em;transition:opacity .4s,color .4s}
+  .lyr-l[hidden]{display:block!important;visibility:hidden}
+  .lyr-l.now{color:var(--ink);opacity:1}
+  .lyr-w{display:inline;opacity:0;filter:blur(6px);transition:opacity .25s,filter .35s}
+  .lyr-w.on{opacity:1;filter:none}
+  .lyr-l.now .lyr-w.hot{color:var(--blood)}
+  html.lyr-has:not(.lyr-on) .lyr-tab{display:block;position:fixed;z-index:8;right:14px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%)}
+}
+@media (min-width:1100px) and (hover:hover) and (prefers-reduced-motion:reduce){.lyr,.lyr-in,.lyr-w,html.lyr-on body{transition:none}}
+</style>
+<aside class="lyr" id="lyr" aria-label="Текст песни"><div class="lyr-h"><span><b>текст</b> · <span id="lyrT"></span></span><button type="button" id="lyrX">скрыть ×</button></div><div class="lyr-box"><div class="lyr-in" id="lyrIn"></div></div></aside>
+<button type="button" class="lyr-tab" id="lyrTab">текст</button>
+<script>
+(() => {
+  const au = document.getElementById('audio'); if (!au) return;
+  const root = document.documentElement, box = document.getElementById('lyrIn');
+  const wide = matchMedia('(min-width:1100px) and (hover:hover)');
+  let map = {}, cur = null, words = [], lines = [], raf = 0, lastLine = -1;
+  let hide = false; try { hide = localStorage.getItem('lyrHide') === '1'; } catch (e) {}
+  fetch('tracks.json', { cache: 'no-cache' }).then(r => r.json()).then(ts => { ts.forEach(t => { if (t.l && t.f) map[t.f] = t; }); check(); }).catch(() => {});
+  const fileOf = () => { try { return decodeURI(new URL(au.currentSrc || au.src, location.href).pathname).replace(/^.*?(tracks\/)/, '$1'); } catch (e) { return ''; } };
+  /* колонка сдвигает страницу: пересчитать запотевшее стекло и всё, что меряет размеры (после анимации сдвига) */
+  const relayout = () => [0, 300, 650].forEach(ms => setTimeout(() => dispatchEvent(new Event('resize')), ms));
+  function show(on){
+    const was = root.classList.contains('lyr-on');
+    root.classList.toggle('lyr-has', on); root.classList.toggle('lyr-on', on && !hide && wide.matches);
+    if (was !== root.classList.contains('lyr-on')) relayout();
+  }
+  function build(t, d){
+    box.innerHTML = ''; words = []; lines = []; lastLine = -1; box.style.transform = '';
+    document.getElementById('lyrT').textContent = t.t;
+    d.lines.forEach((ln, li) => {
+      const p = document.createElement('p'); p.className = 'lyr-l'; p.hidden = true;
+      ln.forEach((w, k) => {
+        const s = document.createElement('span'); s.className = 'lyr-w'; s.textContent = w[2];
+        p.appendChild(s); if (k < ln.length - 1) p.appendChild(document.createTextNode(' '));
+        words.push({ s: w[0], e: w[1], el: s, li });
+      });
+      box.appendChild(p); lines.push(p);
+    });
+  }
+  function tick(){
+    raf = 0; if (!cur) return;
+    const t = au.currentTime + 0.04; let li = -1;
+    for (const w of words) {
+      const on = w.s <= t; if (w.el._on !== on) { w.el._on = on; w.el.classList.toggle('on', on); }
+      const hot = on && t < w.e + 0.15; if (w.el._hot !== hot) { w.el._hot = hot; w.el.classList.toggle('hot', hot); }
+      if (on) li = w.li;
+    }
+    lines.forEach((p, i) => { const vis = i <= li; if (p.hidden === vis) p.hidden = !vis; p.classList.toggle('now', i === li); });
+    if (li !== lastLine) {
+      lastLine = li;
+      const p = lines[Math.max(li, 0)], H = box.parentNode.clientHeight;
+      const y = li < 0 ? 0 : Math.max(0, p.offsetTop + p.offsetHeight - H * 0.6);
+      box.style.transform = `translateY(${-y}px)`;
+    }
+    if (!au.paused) raf = requestAnimationFrame(tick);
+  }
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function check(){
+    const t = map[fileOf()] || null;
+    if (t === cur) { show(!!cur); return; }
+    cur = t; show(false); if (!t) return;
+    fetch(t.l, { cache: 'no-cache' }).then(r => r.json()).then(d => { if (cur !== t) return; build(t, d); show(true); go(); }).catch(() => { cur = null; });
+  }
+  ['loadstart', 'play'].forEach(e => au.addEventListener(e, check));
+  ['play', 'seeked', 'timeupdate'].forEach(e => au.addEventListener(e, go));
+  document.getElementById('lyrX').onclick = () => { hide = true; try { localStorage.setItem('lyrHide', '1'); } catch (e) {} show(!!cur); };
+  document.getElementById('lyrTab').onclick = () => { hide = false; try { localStorage.removeItem('lyrHide'); } catch (e) {} show(!!cur); go(); };
+  wide.addEventListener && wide.addEventListener('change', () => show(!!cur));
+})();
 </script>
 </body>
 </html>
