@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>шрифты текста</title>
+<style>body{margin:0;background:#151613;color:#c9cbc0;padding:10px 30px}div{display:flex;gap:24px;align-items:baseline;border-bottom:1px solid #30312c;padding:4px 0}
+b{font:12px monospace;color:#7f8177;min-width:150px}p{margin:0;font-size:40px;opacity:.8;line-height:1.15}</style></head><body>
+<script>
+const F=[['Cormorant Garamond','ital,wght@1,500',500,'italic'],['Underdog'],['Neucha'],['Rubik Glitch'],['Rubik Burned'],['Rubik Dirt'],['Rubik Distressed'],['Rubik Wet Paint'],['Ruslan Display'],['Amatic SC','wght@700',700],['Marck Script'],['Bad Script'],['Oranienbaum'],['Yeseva One'],['Stalinist One'],['Press Start 2P'],['Kurale'],['Old Standard TT','ital@1',400,'italic']];
+const fam=F.map(([n,a])=>'family='+n.replace(/ /g,'+')+(a?':'+a:'')).join('&');
+const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+fam+'&display=block';document.head.appendChild(l);
+F.forEach(([n,a,w,st],i)=>document.write(`<div><b>${i+1} ${n}</b><p style="font-family:'${n}';font-weight:${w||400};font-style:${st||'normal'}">Мама, я хотел успеть рассказать</p></div>`));
+</script></body></html>
