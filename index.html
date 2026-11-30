@@ -1921,9 +1921,11 @@ html.blood .btn.sos{background:var(--blood);color:#fff}
 html.blood .cv img{filter:grayscale(1) sepia(1) saturate(4) hue-rotate(-45deg) contrast(1.25) brightness(.9)}
 html.blood .tr:hover .cv img,html.blood .tr.on .cv img{filter:grayscale(.3) sepia(.6) saturate(3) hue-rotate(-45deg) contrast(1.2)}
 /* помехи: полосы-сбои, строки развёртки, зерно */
-#sosbg{position:fixed;inset:-20px;z-index:-1;pointer-events:none;font:9px/1.18 var(--mono);letter-spacing:.02em;word-spacing:.15em;color:var(--blood);opacity:0;text-align:justify;overflow:hidden;user-select:none;display:none;transition:opacity 6s ease}
+#sosbg{position:fixed;inset:-20px;z-index:-1;pointer-events:none;font:9px/1.18 var(--mono);letter-spacing:.02em;word-spacing:.15em;color:var(--blood);opacity:0;text-align:justify;overflow:hidden;user-select:none;display:none}
 html.blood #sosbg{display:block}
-html.blood #sosbg.on{opacity:.2}
+#soser{display:none}
+@media (hover:none){html.blood #soser{display:block;position:fixed;left:0;right:0;top:45vh;height:1px;z-index:46;pointer-events:none;background:var(--blood);box-shadow:0 0 8px 1px color-mix(in srgb,var(--blood) 70%,transparent),0 0 24px 4px color-mix(in srgb,var(--blood) 25%,transparent)}}
+html.blood .bgmark .drip,html.blood .top b .mk img:last-child{filter:none!important}
 html.blood .name{font-size:clamp(34px,7.2vw,96px);letter-spacing:-.03em}
 html.blood .player.loading .pinfo .pt::after{content:none}
 </style>
@@ -1971,7 +1973,25 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     ], { duration: dur, easing: 'linear', fill: 'forwards' }).finished.then(() => { if (el.dataset.fell) el.style.visibility = 'hidden'; }).catch(() => {});
     return true;
   }
-  function unfall(){ document.querySelectorAll('[data-fell]').forEach(el => { el.getAnimations().forEach(a => a.cancel()); delete el.dataset.fell; el.style.willChange = el.style.position = el.style.zIndex = el.style.visibility = ''; }); }
+  /* ── всё, чего касаешься, пропадает; каждый раз «тихий океан» проступает сильнее ── */
+  const TGT = '#grid .tr, #beatList .beat, .btn, .chip, button, a, h1, h2, h3, h4, p, li, label, input, img, .pinfo, .nums .cell, .name, .label, .sc';
+  let gone = 0;
+  function vanish(node){
+    const el = node && node.closest && node.closest(TGT);
+    if (!el || el.id === 'sos' || el.closest('#sos') || el.closest('#sosbg') || el.dataset.gone) return;
+    el.getAnimations().forEach(a => a.cancel()); el.dataset.gone = '1'; el.dataset.fell = '1'; el.style.visibility = 'hidden'; gone++;
+  }
+  document.addEventListener('pointerover', e => { if (on && e.pointerType !== 'touch') vanish(e.target); });
+  document.addEventListener('pointerdown', e => { if (on) vanish(e.target); });
+  /* телефон: линия-стиралка посередине экрана, всё, что проезжает через неё при прокрутке, исчезает */
+  const touch = matchMedia('(hover: none)').matches;
+  const eraser = document.createElement('div'); eraser.id = 'soser'; eraser.setAttribute('aria-hidden', 'true'); document.body.appendChild(eraser);
+  addEventListener('scroll', () => {
+    if (!on || !touch) return; const y = innerHeight * .45;
+    for (let x = 6; x < innerWidth; x += 28) document.elementsFromPoint(x, y).forEach(vanish);
+  }, { passive: true });
+  addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.txm.show')) setOn(false); });
+  function unfall(){ gone = 0; document.querySelectorAll('[data-fell]').forEach(el => { el.getAnimations().forEach(a => a.cancel()); delete el.dataset.fell; delete el.dataset.gone; el.style.willChange = el.style.position = el.style.zIndex = el.style.visibility = ''; }); }
   /* ── весь сайт дрожит, сильнее со временем и на басе ── */
   const shakeEls = () => [document.querySelector('main'), document.querySelector('.hero'), document.querySelector('.player'), document.querySelector('.top')].filter(Boolean);
   const ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -1984,6 +2004,10 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       const wa = ramp(t, 12, 30) * (1.2 + 3 * b);
       wall.style.filter = wa > .05 ? `blur(${(Math.random() * wa).toFixed(2)}px)` : '';
     }
+    { const pr = Math.min(1, ramp(t, 2, 90) * .45 + gone / 45);
+      wall.style.opacity = (.08 + .92 * Math.min(1, pr * 1.6)).toFixed(3);
+      wall.style.zIndex = pr > .3 ? '45' : ''; const bg = ramp(pr, .45, 1);
+      wall.style.background = bg > 0 ? `rgba(251,245,244,${bg.toFixed(3)})` : ''; wall.style.fontWeight = pr > .7 ? '700' : ''; }
     if (t > 7 && now > nextFall) { fallOne(); nextFall = now + Math.max(180, 1100 - t * 18) * (.5 + Math.random()); }
     raf = requestAnimationFrame(loop);
   }
@@ -1993,10 +2017,9 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     if (v) {
       const n = Math.ceil((innerWidth + 40) * (innerHeight + 40) / 1150 * 1.35);
       wall.textContent = 'тихий океан '.repeat(Math.ceil(n * 21 / 12));
-      timers.push(setTimeout(() => wall.classList.add('on'), 3500));
       t0 = performance.now(); nextFall = 0; if (!raf) raf = requestAnimationFrame(loop);
     } else {
-      wall.classList.remove('on'); wall.style.translate = wall.style.filter = '';
+      wall.style.translate = wall.style.filter = wall.style.opacity = wall.style.zIndex = wall.style.background = wall.style.fontWeight = '';
       shakeEls().forEach(el => { el.style.translate = ''; el.style.filter = ''; });
       unfall();
     }
