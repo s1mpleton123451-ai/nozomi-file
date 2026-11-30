@@ -735,7 +735,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="txm" id="txm" hidden role="dialog" aria-modal="true" aria-labelledby="txh"><div class="txc"><button class="x" id="txx" aria-label="Закрыть">×</button><h3 id="txh"></h3><div class="txt" id="txt"></div></div></div>
+<div class="txm" id="txm" hidden role="dialog" aria-modal="true" aria-labelledby="txh"><div class="txbg" id="txbg"></div><div class="txc"><button class="x" id="txx" aria-label="Закрыть">×</button><div class="txhd"><img id="txi" alt=""><div class="ti"><h3 id="txh"></h3><button type="button" class="txpl" id="txpl"></button></div></div><div class="txt" id="txt"></div></div></div>
 <audio id="audio" preload="none"></audio>
 <iframe id="scw" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/nozomi-file&auto_play=false"></iframe>
 
@@ -1423,14 +1423,32 @@ $('#radio').addEventListener('click', () => {
 let TX = {};
 const tid = x => (x.f || '').replace(/^tracks\/|\.m4a$/g, '');
 fetch('texts.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { TX = d; if (tracks.length) drawTracks(); ptxSync(); }).catch(() => {});
-let txLast = null;
+let txLast = null, txI = -1;
+/* «слушать» в окне: запускает этот трек или ставит на паузу, если он уже играет */
+function txPlSync(){
+  const b = $('#txpl'); if (!b) return;
+  const on = src === 'tr' && scCur === txI && !audio.paused;
+  b.innerHTML = on ? '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>пауза' : '<svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg>слушать';
+}
 function openText(i){
   const x = tracks[i], t = x && TX[tid(x)]; if (!t) return;
   txLast = document.activeElement;
-  $('#txh').textContent = x.t; $('#txt').textContent = t;
+  txI = i;
+  $('#txh').textContent = x.t;
+  $('#txi').src = x.c || 'img/icon-180.png';
+  $('#txbg').style.backgroundImage = `url("${x.c || 'img/icon-180.png'}")`;
+  const box = $('#txt'); box.textContent = ''; let k = 0;
+  t.split('\n').forEach(line => {
+    const el = document.createElement('span');
+    if (line.trim()) { el.className = 'txl'; el.textContent = line; el.style.setProperty('--i', Math.min(k++, 40)); }
+    else el.className = 'txgap';
+    box.appendChild(el);
+  });
+  txPlSync();
   const m = $('#txm'); m.hidden = false; m.querySelector('.txc').scrollTop = 0;
-  requestAnimationFrame(() => m.classList.add('show'));
-  document.documentElement.style.overflow = 'hidden'; $('#txx').focus();
+  const sc = m.querySelector('.txc');
+  sc.scrollTop = 0; void m.offsetWidth; m.classList.add('show'); /* перерисовка до класса — анимация появления сработает и без кадра анимации */
+  document.documentElement.style.overflow = 'hidden'; $('#txx').focus({ preventScroll: true });
   goal('lyrics_open', { name: x.t });
 }
 function closeText(){
@@ -1439,6 +1457,8 @@ function closeText(){
   if (txLast && txLast.focus) txLast.focus();
 }
 $('#txx').onclick = closeText;
+$('#txpl').onclick = () => { if (txI < 0) return; if (src === 'tr' && scCur === txI) { audio.paused ? audio.play() : audio.pause(); } else playTrack(txI); setTimeout(txPlSync, 60); };
+audio.addEventListener('play', txPlSync); audio.addEventListener('pause', txPlSync);
 $('#txm').addEventListener('click', e => { if (e.target.id === 'txm') closeText(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeText(); });
 /* кнопка «текст» в плеере — у играющего трека, если текст есть */
@@ -1520,17 +1540,32 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
 .txb:hover{color:var(--blood);text-decoration-color:currentColor}
 .ptx{font:12px var(--mono);letter-spacing:.06em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:10px;vertical-align:1px}
 .ptx:hover{color:var(--blood);border-color:currentColor}
-.txm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--paper) 62%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .3s}
+.txm{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0c0b0b;color:#e8e3e1;opacity:0;transition:opacity .35s}
 .txm.show{opacity:1}
 .txm[hidden]{display:none}
-.txc{position:relative;width:min(640px,100%);max-height:min(86vh,100%);overflow:auto;background:var(--paper);border:1px solid var(--line);padding:34px 38px 40px;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);transform:translateY(12px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.txm.show .txc{transform:none}
-.txc h3{margin:0 40px 22px 0;font:700 22px/1.2 var(--display);letter-spacing:-.01em}
-.txc .txt{white-space:pre-line;font:17px/1.65 var(--body);color:var(--ink)}
-.txc .x{position:absolute;right:14px;top:12px;width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer}
-.txc .x:hover{color:var(--blood)}
-@media (max-width:560px){.txm{padding:0}.txc{max-height:100%;height:100%;border:0;padding:28px 22px 60px}}
-@media (prefers-reduced-motion:reduce){.txm,.txc{transition:none}}
+/* комната = обложка трека: на весь экран, размыта, ч/б, медленно «дышит» */
+.txbg{position:absolute;inset:-8%;background:center/cover no-repeat;filter:grayscale(1) blur(34px) brightness(.38) contrast(1.15);transform:scale(1.12);transition:transform 1.4s cubic-bezier(.2,.8,.2,1),filter 1.4s}
+.txm.show .txbg{transform:scale(1);filter:grayscale(1) blur(22px) brightness(.34) contrast(1.15);animation:txbreath 14s ease-in-out 1.4s infinite alternate}
+@keyframes txbreath{to{transform:scale(1.06) translate(-1%,1%)}}
+.txm::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 80% at 30% 40%,transparent 30%,rgba(0,0,0,.55))}
+.txc{position:relative;z-index:1;height:100%;overflow:auto;overscroll-behavior:contain;padding:0 max(24px,9vw) 18vh}
+.txhd{display:flex;gap:20px;align-items:flex-end;padding:clamp(36px,9vh,88px) 0 34px}
+.txhd img{width:88px;height:88px;object-fit:cover;flex:none;box-shadow:0 18px 40px -16px #000}
+.txhd .ti{min-width:0;flex:1}
+.txc h3{margin:0 0 12px;font:700 clamp(22px,3.2vw,40px)/1.05 var(--display);letter-spacing:-.02em;color:#f3eeec;overflow-wrap:anywhere}
+.txpl{font:500 14px var(--body);color:#f3eeec;background:none;border:1px solid #f3eeec55;border-radius:999px;padding:6px 14px 6px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:border-color .2s,color .2s}
+.txpl:hover,.txpl:focus-visible{border-color:var(--blood-hi);color:var(--blood-hi)}
+.txpl svg{width:11px;height:11px;fill:currentColor}
+.txc .txt{max-width:34em;font:400 clamp(18px,1.6vw,22px)/1.62 var(--body);color:#ddd7d4}
+.txl{display:block;opacity:0;filter:blur(8px);transform:translateY(6px);transition:opacity .6s,filter .7s,transform .7s,color .25s;transition-delay:calc(var(--i)*22ms + .25s)}
+.txm.show .txl{opacity:1;filter:none;transform:none}
+.txl:hover{color:#fff}
+.txgap{display:block;height:1.1em}
+.txc .x{position:fixed;right:max(18px,3vw);top:max(18px,3vh);z-index:3;width:44px;height:44px;border:0;background:none;color:#f3eeec;font-size:30px;line-height:1;cursor:pointer;transition:transform .3s,color .2s}
+.txc .x:hover,.txc .x:focus-visible{color:var(--blood-hi);transform:rotate(90deg)}
+.txm{--blood-hi:color-mix(in srgb,var(--blood) 70%,#ff4d5e)}
+@media (max-width:560px){.txhd img{width:64px;height:64px}.txc{padding:0 22px 14vh}}
+@media (prefers-reduced-motion:reduce){.txm,.txbg,.txl,.txc .x{transition:none;animation:none}.txl{opacity:1;filter:none;transform:none}}
 </style>
 </body>
 </html>
