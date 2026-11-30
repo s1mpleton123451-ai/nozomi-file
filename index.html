@@ -1518,7 +1518,7 @@ html.lyr-has .lyr-tg{display:block}
   fetch('tracks.json', { cache: 'no-cache' }).then(r => r.json()).then(ts => { ts.forEach(t => { if (t.l && t.f) map[t.f] = t; }); check(); }).catch(() => {});
   const fileOf = () => { try { return decodeURI(new URL(au.currentSrc || au.src, location.href).pathname).replace(/^.*?(tracks\/)/, '$1'); } catch (e) { return ''; } };
   function show(on){
-    root.classList.toggle('lyr-has', on); root.classList.toggle('lyr-on', on && !hide);
+    root.classList.toggle('lyr-has', on); root.classList.toggle('lyr-on', on && !hide && !au.paused); /* на паузе текст тает */
     tg.textContent = hide ? 'текст: выкл' : 'текст: вкл';
   }
   function build(d){
@@ -1570,6 +1570,7 @@ html.lyr-has .lyr-tg{display:block}
   }
   ['loadstart', 'play'].forEach(e => au.addEventListener(e, check));
   ['play', 'seeked', 'timeupdate'].forEach(e => au.addEventListener(e, go));
+  ['pause', 'ended'].forEach(e => au.addEventListener(e, () => show(!!cur)));
   tg.onclick = () => { hide = !hide; try { hide ? localStorage.setItem('lyrHide', '1') : localStorage.removeItem('lyrHide'); } catch (e) {} show(!!cur); go(); };
   addEventListener('resize', () => { lastLine = -2; go(); });
 })();
