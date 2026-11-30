@@ -720,7 +720,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
       <button id="next" aria-label="Следующий бит"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
     </div>
     <div class="pinfo">
-      <div class="pt" id="ptitle">—</div>
+      <div class="pt"><span id="ptitle">—</span><button type="button" class="ptx" id="ptx" hidden>текст</button></div>
       <div class="seekrow">
         <button class="skip" id="back10" aria-label="Назад на 10 секунд">−10</button>
         <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
@@ -735,6 +735,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="txm" id="txm" hidden role="dialog" aria-modal="true" aria-labelledby="txh"><div class="txc"><button class="x" id="txx" aria-label="Закрыть">×</button><h3 id="txh"></h3><div class="txt" id="txt"></div></div></div>
 <audio id="audio" preload="none"></audio>
 <iframe id="scw" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/nozomi-file&auto_play=false"></iframe>
 
@@ -854,7 +855,6 @@ function draw(now){
   if (e > .7 && e - prevE > .28 && now - lastBurst > 450) { lastBurst = now; burst(e); }
   prevE = e; splashStep(now);
   const cone = env * env;
-  window.__bassE = cone; /* для текста песни на фоне */
   const fl = (cone > .5 ? cone : cone * .4).toFixed(2);
   if (fl !== lastFlash) { lastFlash = fl; flashEls.forEach(el => el.style.setProperty('--flash', fl)); }
   /* динамик: лого раздувается на басе и мелко вибрирует, как диффузор */
@@ -993,7 +993,7 @@ function toggle(i){
   $('#player').classList.add('show');
   if (i === cur) { audio.paused ? audio.play() : audio.pause(); sync(); return; }
   cur = i;
-  audio.src = b.f; audio.play();
+  audio.src = b.f; audio.play(); if (typeof ptxSync === 'function') ptxSync();
   nowPlaying(`${b.title} · ${b.bpm} bpm`, 'биты · тихий океан', null, 'бит ' + b.title + ' ' + b.bpm, 'beat');
 }
 /* --- экран блокировки и шторка: обложка, название, кнопки --- */
@@ -1134,7 +1134,7 @@ function playTrack(i){
     const card = document.querySelector(`.tr[data-i="${i}"]`); if (card) card.classList.add('load');
     $('#player').classList.add('loading');
     audio.src = x.f; audio.play().catch(() => {}); sync();
-    nowPlaying(x.t, 'композиции', x.c, x.t, 'track'); return;
+    nowPlaying(x.t, 'композиции', x.c, x.t, 'track'); ptxSync(); return;
   }
   if (!scW) initSC();
   if (!scW) { $('#ptitle').textContent = 'плеер загружается…'; $('#player').classList.add('show'); scWait = i; return; }
@@ -1420,7 +1420,35 @@ $('#radio').addEventListener('click', () => {
   $('#player').classList.toggle('radio', radio);
   if (radio) { goal('radio_on'); radioNext(); }
 });
-function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); }
+let TX = {};
+const tid = x => (x.f || '').replace(/^tracks\/|\.m4a$/g, '');
+fetch('texts.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { TX = d; if (tracks.length) drawTracks(); ptxSync(); }).catch(() => {});
+let txLast = null;
+function openText(i){
+  const x = tracks[i], t = x && TX[tid(x)]; if (!t) return;
+  txLast = document.activeElement;
+  $('#txh').textContent = x.t; $('#txt').textContent = t;
+  const m = $('#txm'); m.hidden = false; m.querySelector('.txc').scrollTop = 0;
+  requestAnimationFrame(() => m.classList.add('show'));
+  document.documentElement.style.overflow = 'hidden'; $('#txx').focus();
+  goal('lyrics_open', { name: x.t });
+}
+function closeText(){
+  const m = $('#txm'); if (m.hidden) return; m.classList.remove('show');
+  setTimeout(() => { m.hidden = true; }, 300); document.documentElement.style.overflow = '';
+  if (txLast && txLast.focus) txLast.focus();
+}
+$('#txx').onclick = closeText;
+$('#txm').addEventListener('click', e => { if (e.target.id === 'txm') closeText(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeText(); });
+/* кнопка «текст» в плеере — у играющего трека, если текст есть */
+function ptxSync(){
+  const b = $('#ptx'); if (!b) return;
+  const x = (src === 'tr' || src === 'sc') && scCur >= 0 ? tracks[scCur] : null;
+  b.hidden = !(x && TX[tid(x)]);
+}
+$('#ptx').onclick = () => { if (scCur >= 0) openText(scCur); };
+function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); ptxSync(); }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
   let t = tracks.filter(x => (!q || x.t.toLowerCase().includes(q)) && (tsort !== 'feat' || x.ft));
@@ -1431,11 +1459,11 @@ function drawTracks(){
     return `<div class="tr${(src==='sc'||src==='tr')&&x.i===scCur?' on':''}" data-i="${x.i}" role="button" tabindex="0" aria-label="Слушать: ${esc(x.t)}">
       <div class="cv">${img}<span class="pl"><svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg></span></div>
       <div class="t">${esc(x.t)}</div>
-      <div class="m">${x.d.slice(0,4)}${x.ft ? ' · фит' : ''}</div></div>`;
+      <div class="m">${x.d.slice(0,4)}${x.ft ? ' · фит' : ''}${TX[tid(x)] ? ' · <button type="button" class="txb" data-tx="' + x.i + '">текст</button>' : ''}</div></div>`;
   }).join('') || '<div class="empty">Ничего не нашлось. Попробуй другое слово.</div>';
 }
-$('#grid').addEventListener('click', e => { if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
-$('#grid').addEventListener('keydown', e => { const c = e.target.closest('.tr'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playTrack(+c.dataset.i); } });
+$('#grid').addEventListener('click', e => { const tb = e.target.closest('.txb'); if (tb) { e.stopPropagation(); openText(+tb.dataset.tx); return; } if (e.target.closest('.ext')) return; const c = e.target.closest('.tr'); if (c) playTrack(+c.dataset.i); });
+$('#grid').addEventListener('keydown', e => { if (e.target.closest('.txb')) return; const c = e.target.closest('.tr'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playTrack(+c.dataset.i); } });
 document.querySelectorAll('[data-tsort]').forEach(c => c.addEventListener('click', () => {
   tsort = c.dataset.tsort; goal('tracks_sort', { sort: tsort }); document.querySelectorAll('[data-tsort]').forEach(x => x.setAttribute('aria-pressed', String(x===c))); drawTracks();
 }));
@@ -1485,102 +1513,24 @@ fetch('stats.json', { cache: 'no-cache' }).then(r => r.json()).then(st => {
   io.observe(sec);
 }).catch(() => {});
 </script>
-<!-- текст песни на заднем плане: крупные размытые строки за контентом, слова проявляются, когда звучат. Данные: поле "l" в tracks.json → lyrics/tNN.json -->
+
+<!-- текст песни: кнопка «текст» у трека и в плеере открывает окно с полным текстом (texts.json) -->
 <style>
-.lyr{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s ease;
-  -webkit-mask:linear-gradient(transparent 6%,#000 30%,#000 70%,transparent 94%);mask:linear-gradient(transparent 6%,#000 30%,#000 70%,transparent 94%)}
-html.lyr-on .lyr{opacity:1}
-html.lyr-on.lyr-gap .lyr{opacity:0} /* проигрыш без слов — текст тает */
-.lyr-in{position:absolute;left:50%;top:0;width:min(1200px,92vw);transform:translate(-50%,0);text-align:center;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.lyr-l{margin:0 0 .35em;font:700 clamp(30px,5.4vw,86px)/1.06 var(--display);letter-spacing:-.02em;color:var(--ink);
-  opacity:0;filter:blur(16px);transform:scale(.96);transition:opacity 1s,filter 1.2s,transform 1.2s}
-.lyr-l.now{opacity:.62;filter:blur(.5px);transform:none;transition:opacity 1s,filter 1.2s} /* без плавности transform — иначе дрожь на басе смажется */
-.lyr-l.p1{opacity:.3;filter:blur(5px)}
-.lyr-l.p2{opacity:.14;filter:blur(10px)}
-.lyr-w{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(.18em);transition:opacity .35s,filter .5s,transform .5s}
-.lyr-w.on{opacity:1;filter:none;transform:none}
-.lyr-l.now .lyr-w.hot{color:var(--blood);text-shadow:0 0 .35em color-mix(in srgb,var(--blood) 55%,transparent)}
-.lyr-l.now{will-change:transform}
-.lyr-tg{display:none;position:fixed;z-index:21;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));
-  font:12px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 2px}
-.lyr-tg:hover{color:var(--blood)}
-html.lyr-has .lyr-tg{display:block}
-@media (max-width:760px){.lyr-l{font-size:clamp(26px,8vw,40px)}}
-@media (prefers-reduced-motion:reduce){.lyr,.lyr-in,.lyr-l,.lyr-w{transition:none}}
+.txb{font:12px var(--mono);letter-spacing:.06em;color:var(--muted);background:none;border:0;padding:0 0 0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.txb:hover{color:var(--blood);text-decoration-color:currentColor}
+.ptx{font:12px var(--mono);letter-spacing:.06em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:10px;vertical-align:1px}
+.ptx:hover{color:var(--blood);border-color:currentColor}
+.txm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--paper) 62%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .3s}
+.txm.show{opacity:1}
+.txm[hidden]{display:none}
+.txc{position:relative;width:min(640px,100%);max-height:min(86vh,100%);overflow:auto;background:var(--paper);border:1px solid var(--line);padding:34px 38px 40px;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);transform:translateY(12px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.txm.show .txc{transform:none}
+.txc h3{margin:0 40px 22px 0;font:700 22px/1.2 var(--display);letter-spacing:-.01em}
+.txc .txt{white-space:pre-line;font:17px/1.65 var(--body);color:var(--ink)}
+.txc .x{position:absolute;right:14px;top:12px;width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer}
+.txc .x:hover{color:var(--blood)}
+@media (max-width:560px){.txm{padding:0}.txc{max-height:100%;height:100%;border:0;padding:28px 22px 60px}}
+@media (prefers-reduced-motion:reduce){.txm,.txc{transition:none}}
 </style>
-<div class="lyr" id="lyr" aria-hidden="true"><div class="lyr-in" id="lyrIn"></div></div>
-<button type="button" class="lyr-tg" id="lyrTg">текст: вкл</button>
-<script>
-(() => {
-  const au = document.getElementById('audio'); if (!au) return;
-  const root = document.documentElement, box = document.getElementById('lyrIn'), tg = document.getElementById('lyrTg');
-  let map = {}, cur = null, words = [], lines = [], lineStart = [], lineEnd = [], lastGap = null, raf = 0, lastLine = -2;
-  let hide = false; try { hide = localStorage.getItem('lyrHide') === '1'; } catch (e) {}
-  fetch('tracks.json', { cache: 'no-cache' }).then(r => r.json()).then(ts => { ts.forEach(t => { if (t.l && t.f) map[t.f] = t; }); check(); }).catch(() => {});
-  const fileOf = () => { try { return decodeURI(new URL(au.currentSrc || au.src, location.href).pathname).replace(/^.*?(tracks\/)/, '$1'); } catch (e) { return ''; } };
-  function show(on){
-    root.classList.toggle('lyr-has', on); root.classList.toggle('lyr-on', on && !hide && !au.paused); /* на паузе текст тает */
-    tg.textContent = hide ? 'текст: выкл' : 'текст: вкл';
-  }
-  function build(d){
-    box.innerHTML = ''; words = []; lines = []; lineStart = []; lineEnd = []; lastLine = -2; lastGap = null; box.style.transform = 'translate(-50%,0)';
-    d.lines.forEach((ln, li) => {
-      const p = document.createElement('p'); p.className = 'lyr-l';
-      ln.forEach((w, k) => {
-        const s = document.createElement('span'); s.className = 'lyr-w'; s.textContent = w[2];
-        p.appendChild(s); if (k < ln.length - 1) p.appendChild(document.createTextNode(' '));
-        words.push({ s: w[0], e: w[1], el: s, li });
-      });
-      box.appendChild(p); lines.push(p); lineStart.push(ln[0][0]); lineEnd.push(ln[ln.length - 1][1]);
-    });
-  }
-  function tick(){
-    raf = 0; if (!cur) return;
-    const t = au.currentTime + 0.18; let li = -1; /* слово появляется чуть раньше звука — так глаз успевает */
-    for (const w of words) {
-      const on = w.s <= t; if (w.el._on !== on) { w.el._on = on; w.el.classList.toggle('on', on); }
-      const hot = on && t < w.e + 0.15; if (w.el._hot !== hot) { w.el._hot = hot; w.el.classList.toggle('hot', hot); }
-      if (on) li = w.li;
-    }
-    /* проигрыш: последняя строка допета больше 1,5 с назад, а следующая ещё не скоро */
-    let gap = li < 0;
-    if (li >= 0) {
-      const endPrev = lineEnd[li], nextS = li + 1 < lineStart.length ? lineStart[li + 1] : Infinity;
-      gap = t > endPrev + 1.5 && nextS - t > 0.9;
-    }
-    if (gap !== lastGap) { lastGap = gap; root.classList.toggle('lyr-gap', gap); }
-    if (li !== lastLine) {
-      lastLine = li;
-      lines.forEach((p, i) => { const d = li - i; if (d !== 0) { p.style.transform = ''; p.style.filter = ''; } p.classList.toggle('now', d === 0); p.classList.toggle('p1', d === 1); p.classList.toggle('p2', d === 2); });
-      const p = lines[Math.max(li, 0)];
-      const y = p ? p.offsetTop + p.offsetHeight / 2 - innerHeight * 0.46 : 0;
-      box.style.transform = `translate(-50%,${-y}px)`;
-    }
-    /* бас: текущая строка мелко вибрирует, как диффузор динамика */
-    const nowEl = lines[lastLine];
-    if (nowEl) {
-      const b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
-      if (b > .04 && !reduce) {
-        nowEl.style.transform = `translate(${(j() * 1.6 * b).toFixed(2)}px,${(j() * 1.6 * b).toFixed(2)}px)`;
-        nowEl.style.filter = b > .25 ? `blur(${(.5 + b * 1.4).toFixed(2)}px)` : '';
-      } else if (nowEl.style.transform) { nowEl.style.transform = ''; nowEl.style.filter = ''; }
-    }
-    if (!au.paused) raf = requestAnimationFrame(tick);
-  }
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  function check(){
-    const t = map[fileOf()] || null;
-    if (t === cur) { show(!!cur); return; }
-    cur = t; show(false); if (!t) return;
-    fetch(t.l, { cache: 'no-cache' }).then(r => r.json()).then(d => { if (cur !== t) return; build(d); show(true); go(); }).catch(() => { cur = null; });
-  }
-  ['loadstart', 'play'].forEach(e => au.addEventListener(e, check));
-  ['play', 'seeked', 'timeupdate'].forEach(e => au.addEventListener(e, go));
-  ['pause', 'ended'].forEach(e => au.addEventListener(e, () => show(!!cur)));
-  tg.onclick = () => { hide = !hide; try { hide ? localStorage.setItem('lyrHide', '1') : localStorage.removeItem('lyrHide'); } catch (e) {} show(!!cur); go(); };
-  addEventListener('resize', () => { lastLine = -2; go(); });
-})();
-</script>
 </body>
 </html>
