@@ -2173,7 +2173,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   });
 })();
 </script>
-<!-- ===== 01.12: «примерить бит» ===== -->
+<!-- ===== 01.12: «примерить бит» — мини-студия: дорожки, дубли, вырезание, питч ===== -->
 <style>
 /* кнопка «примерить» у бита */
 .beat .acts{display:flex;gap:8px;align-items:center}
@@ -2184,119 +2184,237 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 /* студия */
 .studio{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--paper) 55%,transparent);-webkit-backdrop-filter:blur(10px) grayscale(.6);backdrop-filter:blur(10px) grayscale(.6)}
 .studio[hidden]{display:none}
-.st-box{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.45);padding:26px 24px 22px;font:15px/1.45 var(--body)}
-.st-x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--muted);font:28px/1 var(--body);cursor:pointer;padding:4px 8px}
+.st-box{position:relative;width:min(960px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.45);padding:22px 22px 18px;font:15px/1.45 var(--body)}
+.st-x{position:absolute;right:10px;top:6px;border:0;background:none;color:var(--muted);font:28px/1 var(--body);cursor:pointer;padding:4px 8px}
 .st-x:hover{color:var(--blood)}
 .st-h{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.st-beat{font-size:22px;margin:4px 0 18px}
-.st-beat small{display:block;font:13px var(--mono);color:var(--muted);margin-top:2px}
-.st-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:15px;font:500 16px var(--body);letter-spacing:.03em;cursor:pointer}
-.st-big i{width:12px;height:12px;border-radius:50%;background:var(--blood)}
-.st-big.on{border-color:var(--blood);color:var(--blood)}
-.st-big.on i{border-radius:2px;animation:onair 1.1s ease-in-out infinite}
-.st-big:disabled{opacity:.45;cursor:default}
-.st-meter{height:3px;background:var(--line);margin:12px 0 6px;overflow:hidden}
-.st-meter b{display:block;height:100%;width:0;background:var(--blood);transition:width .06s}
-.st-time{font:13px var(--mono);color:var(--muted);display:flex;justify-content:space-between}
-.st-note{font-size:13px;color:var(--muted);margin:12px 0 0}
-.st-row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;margin:14px 0 0;font-size:14px}
+.st-beat{font-size:20px;margin:2px 0 14px}
+.st-beat small{font:13px var(--mono);color:var(--muted);margin-left:10px}
+.st-trans{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.st-rec{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--blood);background:transparent;color:var(--blood);padding:9px 15px;font:500 15px var(--body);cursor:pointer}
+.st-rec i{width:11px;height:11px;border-radius:50%;background:var(--blood)}
+.st-rec.on{background:var(--blood);color:var(--paper)}
+.st-rec.on i{border-radius:2px;background:var(--paper);animation:onair 1.1s ease-in-out infinite}
+.st-rec:disabled,.st-play:disabled{opacity:.45;cursor:default}
+.st-play{width:44px;height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:15px var(--body);cursor:pointer}
+.st-clock{font:14px var(--mono);color:var(--muted)}
+.st-clock b{color:var(--ink);font-weight:500}
+.st-lvl{flex:1;min-width:50px;height:3px;background:var(--line);overflow:hidden}
+.st-lvl b{display:block;height:100%;width:0;background:var(--blood);transition:width .06s}
+.st-zoom{display:flex;gap:4px}
+.st-zoom button{width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);font:17px/1 var(--body);cursor:pointer}
+.st-zoom button:hover,.st-edit button:hover,.st-acts button:hover{border-color:var(--ink)}
+.st-tl{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);overscroll-behavior-x:contain}
+.st-tlin{position:relative}
+#stCvB{display:block;touch-action:pan-x;cursor:pointer}
+#stCvT{display:block;touch-action:pan-y;cursor:text;border-top:1px solid var(--line)}
+.st-ph{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.st-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:40px;margin:8px 0 6px;font-size:13px;color:var(--muted)}
+.st-edit span{margin-right:auto;flex:1 1 220px}
+.st-edit button,.st-acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px;font:14px var(--body);cursor:pointer}
+.st-fx{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media (max-width:720px){.st-fx{grid-template-columns:1fr}.st-box{padding:18px 14px 14px}}
+.st-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;margin:10px 0 0;font-size:14px}
 .st-row>span{color:var(--muted)}
 .st-seg{display:flex;flex-wrap:wrap;gap:6px}
 .st-seg button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 11px;font:14px var(--body);cursor:pointer}
 .st-seg button[aria-pressed="true"]{border-color:var(--blood);color:var(--blood)}
 .st-row input[type=range]{width:100%;accent-color:var(--blood)}
-.st-seek{display:flex;align-items:center;gap:10px;margin:0 0 4px}
-.st-seek input{flex:1;accent-color:var(--blood)}
-.st-seek input:disabled{opacity:1}
-.st-seek em{font:normal 13px var(--mono);color:var(--muted);min-width:40px;text-align:right}
-.st-seek button{flex:none;width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--body);cursor:pointer}
-.st-seek button:hover{border-color:var(--blood);color:var(--blood)}
-.st-seek button:disabled{opacity:.4;cursor:default}
-.st-hint{font-size:13px;color:var(--muted);margin:0 0 14px}
-.st-row .sv{display:flex;align-items:center;gap:8px}.st-row em{font:normal 12px var(--mono);color:var(--muted);min-width:52px;text-align:right}
-.st-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.st-acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 13px;font:14px var(--body);cursor:pointer}
-.st-acts button:hover{border-color:var(--ink)}
-.st-acts .buy{border-radius:0;border-color:var(--blood);color:var(--blood);margin-left:auto}
+.st-row .sv{display:flex;align-items:center;gap:8px}
+.st-row em{font:normal 12px var(--mono);color:var(--muted);min-width:52px;text-align:right}
 .st-busy{font:13px var(--mono);color:var(--muted);margin-top:10px;min-height:1.2em}
+.st-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.st-acts .buy{border-radius:0;border-color:var(--blood);color:var(--blood);margin-left:auto}
+.st-note{font-size:12px;color:var(--muted);margin:12px 0 0}
 </style>
 <div class="studio" id="studio" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
   <div class="st-box">
     <button class="st-x" id="stX" aria-label="Закрыть">×</button>
     <div class="st-h" id="stTitle">примерить бит</div>
     <div class="st-beat" id="stBeat"></div>
-    <div id="stRecPane">
-      <div class="st-seek"><button id="stPv" aria-label="Послушать бит с этого места">▶</button><input type="range" id="stFrom" min="0" max="120" step="0.5" value="0" aria-label="С какого места бита записывать"><em id="stFromV">0:00</em></div>
-      <p class="st-hint">Перемотай бит на место, откуда будешь читать.</p>
-      <button class="st-big" id="stRec"><i></i><span>записать голос</span></button>
-      <div class="st-meter"><b id="stLvl"></b></div>
-      <div class="st-time"><span id="stT">0:00</span><span id="stMax">до 0:30</span></div>
-      <p class="st-note">Бит заиграет сразу, читай поверх. Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере.</p>
+    <div class="st-trans">
+      <button class="st-rec" id="stRec"><i></i><span>запись</span></button>
+      <button class="st-play" id="stPlay" aria-label="Играть">▶</button>
+      <span class="st-clock"><b id="stPos">0:00.0</b> / <span id="stDur">0:00</span></span>
+      <span class="st-lvl" aria-hidden="true"><b id="stLvl"></b></span>
+      <span class="st-zoom"><button id="stZo" aria-label="Отдалить">−</button><button id="stZi" aria-label="Приблизить">+</button></span>
     </div>
-    <div id="stMixPane" hidden>
-      <button class="st-big" id="stPlay">▶ слушать</button>
-      <div class="st-row"><span>автотюн</span><div class="st-seg" data-k="tune"><button data-v="off">выкл</button><button data-v="soft">мягко</button><button data-v="hard">жёстко</button></div></div>
-      <div class="st-row"><span>пресет</span><div class="st-seg" data-k="fx"><button data-v="clean">чистый</button><button data-v="ocean">тихий океан</button><button data-v="phone">мыльница</button></div></div>
-      <label class="st-row"><span>голос</span><div class="sv"><input type="range" id="stVol" min="30" max="200" value="100"><em id="stVolV">100%</em></div></label>
-      <label class="st-row"><span>сдвиг</span><div class="sv"><input type="range" id="stOff" min="-300" max="300" step="5" value="0"><em id="stOffV">0 мс</em></div></label>
-      <div class="st-busy" id="stBusy"></div>
-      <div class="st-acts"><button id="stAgain">переписать</button><button id="stSave">скачать</button><button id="stShare" hidden>отправить</button><button class="buy" id="stBuy">забрать бит — 1000 ₽</button></div>
+    <div class="st-tl" id="stTl"><div class="st-tlin" id="stTlIn"><canvas id="stCvB"></canvas><canvas id="stCvT"></canvas><div class="st-ph" id="stPh"></div></div></div>
+    <div class="st-edit">
+      <span id="stSelT"></span>
+      <button id="stCut" hidden>вырезать кусок</button>
+      <button id="stMute" hidden>заглушить дубль</button>
+      <button id="stDel" hidden>удалить дубль</button>
+      <button id="stUndo" hidden>отменить</button>
     </div>
+    <div class="st-fx">
+      <div>
+        <div class="st-row"><span>автотюн</span><div class="st-seg" data-k="tune"><button data-v="off">выкл</button><button data-v="soft">мягко</button><button data-v="hard">жёстко</button></div></div>
+        <div class="st-row"><span>пресет</span><div class="st-seg" data-k="fx"><button data-v="clean">чистый</button><button data-v="ocean">тихий океан</button></div></div>
+        <label class="st-row"><span>питч</span><div class="sv"><input type="range" id="stSemi" min="-12" max="12" step="1" value="0"><em id="stSemiV">0</em></div></label>
+      </div>
+      <div>
+        <label class="st-row"><span>голос</span><div class="sv"><input type="range" id="stVol" min="30" max="200" value="100"><em id="stVolV">100%</em></div></label>
+        <label class="st-row"><span>сдвиг</span><div class="sv"><input type="range" id="stOff" min="-300" max="300" step="5" value="0"><em id="stOffV">0 мс</em></div></label>
+      </div>
+    </div>
+    <div class="st-busy" id="stBusy"></div>
+    <div class="st-acts"><button id="stSave">скачать</button><button id="stShare" hidden>отправить</button><button class="buy" id="stBuy">забрать бит — 1000 ₽</button></div>
+    <p class="st-note">Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере. Пробел — играть или пауза, Delete — вырезать выделенное, Ctrl+Z — отменить.</p>
   </div>
 </div>
 <script>
-/* ===== «примерить бит»: запись голоса поверх бита, автотюн в лад бита, пресет, сведение — всё в браузере ===== */
+/* ===== «примерить бит»: мини-студия в браузере ===== */
 (() => {
   const $s = id => document.getElementById(id);
-  const box = $s('studio'), MAX = 30;
+  const box = $s('studio'), MAXT = 60, MAXN = 6, RH = 18, BH = 46, LH = 48;
   const NOTES = { c:0,'c#':1,d:2,'d#':3,e:4,f:5,'f#':6,g:7,'g#':8,a:9,'a#':10,b:11 };
   const SCALE = { major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10] };
   const scaleOf = k => { const m = String(k).toLowerCase().match(/^([a-g]#?)\s*(major|minor)/); return m ? SCALE[m[2]].map(x => (x + NOTES[m[1]]) % 12) : [0,2,4,5,7,9,11]; };
-  let ac = null, beat = null, beatBuf = null, beatRms = .2, recFrom = 0, beatFrom = 0, pv = null, beatP = null, stream = null, wlReady = null;
-  let rec = null, raw = null, sr = 48000, tuned = {}, playAt = 0, playOff = 0, renderId = 0;
-  const st = { tune: 'hard', fx: 'ocean', vol: 1, off: 0 };
-  try { Object.assign(st, JSON.parse(localStorage.getItem('nf-studio') || '{}')); } catch (e) {}
+  let ac = null, beat = null, beatBuf = null, beatP = null, beatRms = .2, beatPk = null, stream = null, wlReady = null, worker = null, sr = 48000;
+  let takes = [], byId = new Map(), tidN = 0, takeN = 0, rec = null, live = null, pos = 0, playAt = 0, playFrom = 0, sel = null, undo = [], pps = 10, zmin = 1;
+  const st = { tune: 'hard', fx: 'ocean', vol: 1, off: 0, semi: 0 };
+  try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; } catch (e) {}
+  if (st.fx !== 'clean' && st.fx !== 'ocean') st.fx = 'ocean';
   const save = () => { try { localStorage.setItem('nf-studio', JSON.stringify({ tune: st.tune, fx: st.fx })); } catch (e) {} };
-  const mm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const mm = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  const mmf = s => mm(s) + '.' + Math.floor((Math.max(0, s) % 1) * 10);
   const busy = t => { $s('stBusy').textContent = t || ''; };
+  const key = () => st.tune + '|' + st.semi;
+  const dur = () => beatBuf ? beatBuf.duration : (beat && beat.dur) || 120;
+  const cssv = n => getComputedStyle(box).getPropertyValue(n).trim() || '#888';
 
   window.openStudio = i => {
     const N = window.__nf; if (!N) return; const b = N.beat(i); if (!b) return;
     try { if (window.__introKill) window.__introKill(); } catch (e) {} N.stopMain();
     if (!(window.AudioContext || window.webkitAudioContext) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { N.toast('Этот браузер не умеет записывать звук. Открой сайт в Chrome или Safari.'); return; }
-    beat = b; window.__nf.goal('beat_try', { beat: b.title + ' ' + b.bpm });
+    beat = b; N.goal('beat_try', { beat: b.title + ' ' + b.bpm });
     $s('stBeat').innerHTML = `${b.title}<small>${b.bpm} bpm · автотюн подстроится под лад бита</small>`;
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sr = ac.sampleRate; }
     ac.resume();
-    beatBuf = null; beatP = fetch(b.f).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { beatBuf = x; const d = x.getChannelData(0); let q = 0, c = 0; for (let i = 0; i < d.length; i += 7) { q += d[i] * d[i]; c++; } beatRms = Math.sqrt(q / Math.max(1, c)) || .2; return x; });
-    recFrom = 0; setSeekMax(b.dur || 120); beatP.then(x => setSeekMax(x.duration)).catch(() => {});
-    showRec(); box.hidden = false; $s('stRec').focus();
+    takes = []; byId = new Map(); takeN = 0; undo = []; sel = null; pos = 0; beatBuf = null; beatPk = null;
+    beatP = fetch(b.f).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => {
+      if (beat !== b) return x;
+      beatBuf = x; const d = x.getChannelData(0); let q = 0, c = 0; for (let i = 0; i < d.length; i += 7) { q += d[i] * d[i]; c++; } beatRms = Math.sqrt(q / Math.max(1, c)) || .2;
+      beatPk = peaks(d, x.sampleRate, 50); fit(); draw(); return x;
+    });
+    $s('stShare').hidden = !(navigator.canShare && window.File);
+    box.hidden = false; paint(); fit(); draw(); edit(); busy('гружу бит…'); beatP.then(() => busy(''), () => busy('Бит не загрузился. Закрой окно и попробуй ещё раз.'));
+    $s('stRec').focus();
   };
-  function showRec(){ renderId++; stopPlay(); stopPv(); seekLock(false); seekPaint(recFrom); $s('stRecPane').hidden = false; $s('stMixPane').hidden = true; $s('stT').textContent = '0:00'; $s('stLvl').style.width = 0; setRecBtn(false); }
-  /* перемотка: с какого места бита писать, можно послушать заранее */
-  function seekLock(on){ $s('stFrom').disabled = on; $s('stPv').disabled = on; }
-  function setSeekMax(d){ const f = $s('stFrom'); f.max = Math.max(0, Math.floor(d - 3)); if (recFrom > +f.max) recFrom = +f.max; seekPaint(recFrom); maxPaint(); }
-  function maxPaint(){ const d = beatBuf ? beatBuf.duration : (beat && beat.dur) || 120; $s('stMax').textContent = 'до ' + mm(Math.min(MAX, d - recFrom)); }
-  function seekPaint(t){ $s('stFrom').value = t; $s('stFromV').textContent = mm(t); }
-  function stopPv(){ if (pv) { const p = pv; pv = null; try { p.s.stop(); } catch (e) {} } $s('stPv').textContent = '▶'; }
-  function startPv(){
-    stopPv(); if (!beatBuf) { $s('stPv').textContent = '…'; beatP.then(() => { if (!box.hidden && !rec) startPv(); }); return; }
-    ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = beatBuf; g.gain.value = .85; s.connect(g); g.connect(ac.destination);
-    const at = ac.currentTime + .02; s.start(at, recFrom); pv = { s, at, from: recFrom }; const me = pv;
-    s.onended = () => { if (pv === me) stopPv(); };
-    $s('stPv').textContent = '❚❚';
-    const tk = () => { if (pv !== me) return; seekPaint(Math.min(+$s('stFrom').max, me.from + ac.currentTime - me.at)); requestAnimationFrame(tk); }; requestAnimationFrame(tk);
-  }
-  $s('stPv').onclick = () => { if (pv) { recFrom = +$s('stFrom').value; stopPv(); seekPaint(recFrom); } else startPv(); };
-  $s('stFrom').oninput = e => { recFrom = +e.target.value; $s('stFromV').textContent = mm(recFrom); maxPaint(); if (pv) startPv(); };
-  function setRecBtn(on){ const r = $s('stRec'); r.classList.toggle('on', on); r.querySelector('span').textContent = on ? 'стоп' : 'записать голос'; }
 
+  /* ---------- таймлайн ---------- */
+  function peaks(d, rate, per){
+    const step = rate / per, n = Math.ceil(d.length / step), o = new Float32Array(n), sk = Math.max(1, Math.floor(step / 64));
+    for (let k = 0; k < n; k++) { let p = 0; const e = Math.min(d.length, Math.round((k + 1) * step)); for (let i = Math.round(k * step); i < e; i += sk) { const v = Math.abs(d[i]); if (v > p) p = v; } o[k] = p; }
+    return o;
+  }
+  function fit(){ const w = ($s('stTl').clientWidth || 600) - 2; zmin = w / dur(); pps = zmin; }
+  function canvas(cv, w, h){ const d = devicePixelRatio || 1; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return x; }
+  function wave(x, pk, per, t0, t1, y, h, skip){
+    const amp = h / 2 - 3, mid = y + h / 2;
+    for (let px = Math.floor(t0 * pps); px < Math.ceil(t1 * pps); px++) {
+      const a = px / pps, b = (px + 1) / pps; if (skip && skip(a - t0)) continue;
+      let p = 0; for (let k = Math.floor((a - t0) * per); k <= Math.floor((b - t0) * per); k++) if (pk[k] > p) p = pk[k];
+      const v = Math.max(1, Math.min(1, p * 1.15) * amp); x.fillRect(px, mid - v, 1, v * 2);
+    }
+  }
+  function draw(){ drawB(); drawT(); ph(); }
+  function drawB(){
+    const W = Math.max(1, Math.ceil(dur() * pps)); $s('stTlIn').style.width = W + 'px';
+    const x = canvas($s('stCvB'), W, RH + BH), mut = cssv('--muted');
+    x.fillStyle = mut; x.font = '10px ' + cssv('--mono');
+    const step = [1, 2, 5, 10, 15, 30, 60].find(s => s * pps >= 46) || 60;
+    for (let t = 0; t <= dur(); t += step) { const px = Math.round(t * pps); x.fillRect(px, RH - 5, 1, 5); x.fillText(mm(t), px + 3, RH - 6); }
+    x.globalAlpha = .55; if (beatPk) wave(x, beatPk, 50, 0, dur(), RH, BH); else x.fillText('гружу бит…', 8, RH + BH / 2 + 3);
+    x.globalAlpha = 1;
+  }
+  const inCut = tk => t => tk.cuts.some(([a, b]) => t >= a && t < b);
+  function drawT(){
+    const W = Math.max(1, Math.ceil(dur() * pps)), n = takes.length + (rec ? 1 : 0), x = canvas($s('stCvT'), W, Math.max(1, n) * LH);
+    const ink = cssv('--ink'), mut = cssv('--muted'), blood = cssv('--blood'), line = cssv('--line');
+    x.font = '11px ' + cssv('--mono');
+    if (!n) { x.fillStyle = mut; x.fillText('здесь появятся дубли: поставь линию, нажми «запись» и читай', 8, LH / 2 + 4); return; }
+    takes.forEach((tk, i) => {
+      const y = i * LH, a = tk.start * pps, w = tk.len * pps, on = sel && sel.tk === tk;
+      x.fillStyle = line; x.fillRect(0, y + LH - 1, W, 1);
+      x.globalAlpha = on ? .16 : .07; x.fillStyle = on ? blood : ink; x.fillRect(a, y + 3, w, LH - 7); x.globalAlpha = 1;
+      const pk = takePk(tk);
+      x.fillStyle = tk.mute ? mut : blood; x.globalAlpha = tk.mute ? .5 : .9;
+      if (pk) wave(x, pk, 100, tk.start, tk.start + tk.len, y + 6, LH - 10, inCut(tk));
+      x.globalAlpha = 1;
+      tk.cuts.forEach(([c0, c1]) => { x.fillStyle = mut; x.fillRect((tk.start + c0) * pps, y + LH / 2, (c1 - c0) * pps, 1); });
+      x.fillStyle = on ? blood : mut; x.fillText('дубль ' + tk.n + (tk.mute ? ' · заглушён' : '') + (!tk.p[key()] ? ' · обработка…' : ''), a + 5, y + 14);
+      if (on && sel.b - sel.a > .02) { x.globalAlpha = .28; x.fillStyle = ink; x.fillRect(sel.a * pps, y + 3, (sel.b - sel.a) * pps, LH - 7); x.globalAlpha = 1; }
+    });
+    if (rec) { const y = takes.length * LH, t = Math.max(0, ac.currentTime - rec.T0); x.globalAlpha = .25; x.fillStyle = blood; x.fillRect(rec.from * pps, y + 3, t * pps, LH - 7); x.globalAlpha = 1; x.fillStyle = blood; x.fillText('● запись', rec.from * pps + 5, y + 14); }
+  }
+  function ph(){
+    const t = curPos(); $s('stPh').style.transform = `translateX(${t * pps}px)`;
+    $s('stPos').textContent = mmf(t); $s('stDur').textContent = mm(dur());
+  }
+  function follow(){
+    const tl = $s('stTl'), px = curPos() * pps;
+    if (px > tl.scrollLeft + tl.clientWidth - 30 || px < tl.scrollLeft) tl.scrollLeft = px - 30;
+  }
+  function zoom(f){
+    const tl = $s('stTl'), c = (tl.scrollLeft + tl.clientWidth / 2) / pps;
+    pps = Math.min(80, Math.max(zmin, pps * f)); draw(); tl.scrollLeft = c * pps - tl.clientWidth / 2;
+  }
+  $s('stZi').onclick = () => zoom(1.7); $s('stZo').onclick = () => zoom(1 / 1.7);
+  addEventListener('resize', () => { if (box.hidden) return; const was = pps <= zmin * 1.01; const w = ($s('stTl').clientWidth || 600) - 2; zmin = w / dur(); if (was || pps < zmin) pps = zmin; draw(); });
+  const tAt = (cv, e) => { const r = cv.getBoundingClientRect(); return { t: Math.max(0, Math.min(dur(), (e.clientX - r.left) / pps)), y: e.clientY - r.top }; };
+  /* бит и линейка: клик ставит линию (протяжка листает) */
+  { const cv = $s('stCvB'); let d = null;
+    cv.addEventListener('pointerdown', e => { d = e.clientX; });
+    cv.addEventListener('pointerup', e => { if (d != null && Math.abs(e.clientX - d) < 6 && !rec) { sel = null; seek(tAt(cv, e).t); edit(); drawT(); } d = null; });
+    cv.addEventListener('pointercancel', () => { d = null; }); }
+  /* дубли: клик выбирает дубль, протяжка выделяет кусок */
+  { const cv = $s('stCvT'); let d = null;
+    cv.addEventListener('pointerdown', e => {
+      if (rec) return; const { t, y } = tAt(cv, e), tk = takes[Math.floor(y / LH)];
+      if (!tk || t < tk.start || t > tk.start + tk.len) { sel = null; seek(t); edit(); drawT(); return; }
+      d = { tk, t0: t, x: e.clientX }; sel = { tk, a: t, b: t }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawT(); edit();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!d) return; const { t } = tAt(cv, e), c = Math.max(d.tk.start, Math.min(d.tk.start + d.tk.len, t));
+      sel = { tk: d.tk, a: Math.min(d.t0, c), b: Math.max(d.t0, c) }; drawT(); edit();
+    });
+    const up = e => { if (!d) return; if (Math.abs(e.clientX - d.x) < 5) { sel = { tk: d.tk, a: d.t0, b: d.t0 }; seek(d.t0); } d = null; drawT(); edit(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; }); }
+
+  /* ---------- правка ---------- */
+  function edit(){
+    const has = sel && takes.includes(sel.tk), range = has && sel.b - sel.a > .05;
+    $s('stCut').hidden = !range; $s('stMute').hidden = !has; $s('stDel').hidden = !has; $s('stUndo').hidden = !undo.length || !!rec;
+    if (has) $s('stMute').textContent = sel.tk.mute ? 'включить дубль' : 'заглушить дубль';
+    $s('stSelT').textContent = rec ? 'Пишу. Нажми «стоп», когда закончишь.'
+      : range ? `Выделено ${mmf(sel.a)}–${mmf(sel.b)} в дубле ${sel.tk.n}.`
+      : has ? `Дубль ${sel.tk.n}. Протяни по нему, чтобы выделить кусок.`
+      : takes.length ? 'Нажми на дубль, чтобы выбрать его. Новый дубль ляжет отдельной дорожкой с белой линии.'
+      : 'Поставь белую линию кликом по биту, нажми «запись» и читай поверх.';
+  }
+  $s('stCut').onclick = () => { if (!sel || sel.b - sel.a <= .05) return; const tk = sel.tk; tk.cuts.push([sel.a - tk.start, sel.b - tk.start]); undo.push({ t: 'cut', tk }); sel = { tk, a: sel.a, b: sel.a }; changed(); };
+  $s('stMute').onclick = () => { if (!sel) return; sel.tk.mute = !sel.tk.mute; undo.push({ t: 'mute', tk: sel.tk }); changed(); };
+  $s('stDel').onclick = () => { if (!sel) return; const i = takes.indexOf(sel.tk); if (i < 0) return; takes.splice(i, 1); undo.push({ t: 'del', tk: sel.tk, i }); sel = null; changed(); };
+  $s('stUndo').onclick = () => {
+    if (rec) return; const u = undo.pop(); if (!u) return;
+    if (u.t === 'cut') u.tk.cuts.pop(); else if (u.t === 'mute') u.tk.mute = !u.tk.mute;
+    else if (u.t === 'del') takes.splice(Math.min(u.i, takes.length), 0, u.tk);
+    else if (u.t === 'rec') { const i = takes.indexOf(u.tk); if (i >= 0) takes.splice(i, 1); }
+    sel = takes.includes(u.tk) ? { tk: u.tk, a: u.tk.start, b: u.tk.start } : null; changed();
+  };
+  function changed(){ draw(); edit(); replay(); }
+
+  /* ---------- запись ---------- */
   const WL = `class R extends AudioWorkletProcessor{constructor(){super();this.on=true;this.b=new Float32Array(4096);this.p=0;this.f=-1;this.port.onmessage=()=>{this.flush();this.on=false}}
 flush(){if(this.p){this.port.postMessage({f:this.f,d:this.b.slice(0,this.p)});this.p=0;this.f=-1}}
 process(i){const c=i[0]&&i[0][0];if(c&&this.on){if(this.f<0)this.f=currentFrame;this.b.set(c,this.p);this.p+=c.length;if(this.p>=4096)this.flush()}return this.on}}
 registerProcessor('nf-rec',R)`;
-
+  function setRecBtn(on){ const r = $s('stRec'); r.classList.toggle('on', on); r.querySelector('span').textContent = on ? 'стоп' : 'запись'; $s('stPlay').disabled = on; }
   async function startRec(){
+    if (takes.length >= MAXN) { window.__nf.toast(`Больше ${MAXN} дублей не влезет. Удали лишний.`); return; }
+    const r = $s('stRec');
     try {
       try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
@@ -2304,59 +2422,58 @@ registerProcessor('nf-rec',R)`;
       if (!ac.audioWorklet) throw new Error('worklet');
       if (!wlReady) wlReady = ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WL], { type: 'text/javascript' })));
       await wlReady;
-      busy(''); $s('stRec').disabled = true; $s('stRec').querySelector('span').textContent = 'гружу бит…';
-      await beatP;
-      $s('stRec').disabled = false;
+      r.disabled = true; r.querySelector('span').textContent = 'гружу бит…';
+      await beatP; r.disabled = false;
       if (box.hidden) return;
-      window.__nf.stopMain();
     } catch (e) {
-      $s('stRec').disabled = false; setRecBtn(false);
+      r.disabled = false; setRecBtn(false);
       window.__nf.toast(e && e.name === 'NotAllowedError' ? 'Нужен доступ к микрофону: разреши его в адресной строке.' : 'Не получилось включить запись в этом браузере.');
       return;
     }
+    window.__nf.stopMain(); stopPlay();
+    const from = pos >= dur() - 1 ? 0 : pos;
     const mic = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 'nf-rec'), an = ac.createAnalyser(), z = ac.createGain();
     an.fftSize = 512; z.gain.value = 0; mic.connect(node); mic.connect(an); node.connect(z); z.connect(ac.destination);
-    const bs = ac.createBufferSource(), bg = ac.createGain(); bs.buffer = beatBuf; bg.gain.value = .85; bs.connect(bg); bg.connect(ac.destination);
-    stopPv(); recFrom = Math.min(recFrom, Math.max(0, beatBuf.duration - 3)); seekLock(true);
-    const T0 = ac.currentTime + .12, len = Math.min(MAX, beatBuf.duration - recFrom);
-    bs.start(T0, recFrom);
+    const T0 = ac.currentTime + .12;
+    playAt = T0; playFrom = from; live = graph(ac, T0, from, dur());   /* бит и уже записанные дубли играют, пока пишешь */
     const chunks = []; node.port.onmessage = e => chunks.push(e.data);
-    rec = { mic, node, an, z, bs, T0, len, from: recFrom, chunks, buf: new Float32Array(an.fftSize) };
-    setRecBtn(true); window.__nf.goal('beat_try_rec');
+    rec = { mic, node, an, z, T0, from, len: Math.min(MAXT, dur() - from), chunks, buf: new Float32Array(an.fftSize) };
+    sel = null; setRecBtn(true); edit(); window.__nf.goal('beat_try_rec');
     const tick = () => {
       if (!rec) return;
       const t = ac.currentTime - rec.T0;
-      $s('stT').textContent = mm(Math.max(0, t)); seekPaint(Math.min(+$s('stFrom').max, rec.from + Math.max(0, t)));
       rec.an.getFloatTimeDomainData(rec.buf); let p = 0; for (const v of rec.buf) p = Math.max(p, Math.abs(v));
       $s('stLvl').style.width = Math.min(100, p * 140) + '%';
+      drawT(); ph(); follow();
       if (t >= rec.len) return stopRec();
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
   function stopRec(){
-    if (!rec) return; const r = rec; rec = null;
-    const dur = Math.min(r.len, Math.max(0, ac.currentTime - r.T0));
-    try { r.bs.stop(); } catch (e) {}
+    if (!rec) return; const r = rec;
+    const len = Math.min(r.len, Math.max(0, ac.currentTime - r.T0));
+    stopPlay(); rec = null; pos = r.from;
     r.node.port.postMessage('stop');
+    $s('stLvl').style.width = 0;
     setTimeout(() => {
       r.mic.disconnect(); r.node.disconnect(); r.z.disconnect();
-      setRecBtn(false); seekLock(false); beatFrom = r.from;
-      if (dur < 1.5) { busy(''); window.__nf.toast('Слишком коротко. Запиши хотя бы пару строк.'); return; }
+      setRecBtn(false);
+      if (len < 1.5) { draw(); edit(); window.__nf.toast('Слишком коротко. Запиши хотя бы пару строк.'); return; }
       /* голос по времени бита: кадр микрофона минус задержка вывода и ввода */
       const lat = Math.round(((ac.outputLatency || 0) + (ac.baseLatency || 0) + .01) * sr), f0 = Math.round(r.T0 * sr);
-      raw = new Float32Array(Math.round(dur * sr));
+      const raw = new Float32Array(Math.round(len * sr));
       for (const c of r.chunks) { const o = c.f - f0 - lat; for (let j = 0; j < c.d.length; j++) { const k = o + j; if (k >= 0 && k < raw.length) raw[k] = c.d[j]; } }
       { let p = 0; for (const v of raw) p = Math.max(p, Math.abs(v)); if (p < .02) window.__nf.toast('Голос почти не слышно. Проверь микрофон: Системные настройки → Конфиденциальность → Микрофон → Chrome.'); }
-      $s('stRecPane').hidden = true; $s('stMixPane').hidden = false; $s('stShare').hidden = !(navigator.canShare && window.File);
-      paint(); process();
+      const tk = { id: ++tidN, n: ++takeN, start: r.from, len, raw, off: null, p: {}, pend: {}, cuts: [], mute: false, auto: true };
+      takes.push(tk); byId.set(tk.id, tk); undo.push({ t: 'rec', tk }); sel = { tk, a: r.from, b: r.from };
+      need(); draw(); edit();
     }, 120);
   }
   $s('stRec').onclick = () => rec ? stopRec() : startRec();
-  $s('stAgain').onclick = () => { showRec(); };
 
-  /* ---------- автотюн: высота тона (YIN) → ближайшая нота лада → сдвиг тона (PSOLA) ---------- */
-  function autotune(x, mode, sr, sc){
+  /* ---------- обработка голоса (фоновый поток) ---------- */
+  function autotune(x, mode, sr, sc, semi){
     const D = Math.max(1, Math.round(sr / 12000)), fs = sr / D, n = Math.floor(x.length / D), y = new Float32Array(n);
     for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < D; j++) s += x[i * D + j]; y[i] = s / D; }
     const W = 384, H = 96, minL = Math.floor(fs / 900), maxL = Math.ceil(fs / 75), F = Math.max(0, Math.floor((n - W - maxL) / H));
@@ -2376,16 +2493,18 @@ registerProcessor('nf-rec',R)`;
     const g = new Float32Array(F);
     for (let k = 0; k < F; k++) { if (!f0[k]) continue; const w = []; for (let j = -2; j <= 2; j++) if (f0[k + j]) w.push(f0[k + j]); w.sort((p, q) => p - q); g[k] = w.length >= 3 ? w[w.length >> 1] : 0; }
     const hop = H * D / sr, ratio = new Float32Array(F).fill(1);
-    let prev = null, cs = 0;
+    let prev = null, cs = 0; const sh = semi || 0;
     for (let k = 0; k < F; k++) {
       if (!g[k]) { prev = null; cs = 0; continue; }
-      const m = 69 + 12 * Math.log2(g[k] / 440);
-      let t = prev;
-      if (t === null || Math.abs(m - t) > .62) { let bd = 9; for (let q = Math.round(m) - 2; q <= Math.round(m) + 2; q++) if (sc.includes(((q % 12) + 12) % 12) && Math.abs(q - m) < bd) { bd = Math.abs(q - m); t = q; } }
-      prev = t;
-      let c = t - m;
-      if (mode === 'soft') { const a = 1 - Math.exp(-hop / .05); cs += (c * .75 - cs) * a; c = cs; }
-      ratio[k] = Math.pow(2, c / 12);
+      const m = 69 + 12 * Math.log2(g[k] / 440) + sh;   /* куда уводит питч; лад ищем уже для сдвинутой ноты */
+      let c = 0;
+      if (mode !== 'off') {
+        let t = prev;
+        if (t === null || Math.abs(m - t) > .62) { let bd = 9; for (let q = Math.round(m) - 2; q <= Math.round(m) + 2; q++) if (sc.includes(((q % 12) + 12) % 12) && Math.abs(q - m) < bd) { bd = Math.abs(q - m); t = q; } }
+        prev = t; c = t - m;
+        if (mode === 'soft') { const a = 1 - Math.exp(-hop / .05); cs += (c * .75 - cs) * a; c = cs; }
+      }
+      ratio[k] = Math.pow(2, (c + sh) / 12);
     }
     const fr = i => Math.min(F - 1, Math.max(0, Math.round((i / D - W / 2) / H)));
     /* PSOLA */
@@ -2401,9 +2520,7 @@ registerProcessor('nf-rec',R)`;
     }
     for (let i = 0; i < N; i++) out[i] /= Math.max(ws[i], 1);
     return out;
-  }
-  /* громкость голоса + шумодав между фразами: паузы (ниже шумового пола ×2,5) тише в 8 раз, усиление не больше +24 дБ */
-  function clean(x, sr){
+  }  function clean(x, sr){
     const n = x.length, fl = Math.round(sr * .02), F = Math.ceil(n / fl), e = new Float32Array(F);
     for (let k = 0; k < F; k++) { let s = 0, c = 0; for (let i = k * fl; i < Math.min(n, (k + 1) * fl); i++) { s += x[i] * x[i]; c++; } e[k] = Math.sqrt(s / Math.max(1, c)); }
     const sorted = Array.from(e).sort((a, b) => a - b), floor = sorted[Math.floor(F * .1)] || 0, top = sorted[Math.floor(F * .97)] || 0;
@@ -2414,23 +2531,43 @@ registerProcessor('nf-rec',R)`;
     const k = p > 1e-5 && ar > 1e-6 ? Math.min(.1 / ar, .9 / p, 16) : 1;   /* громкость голоса ≈ −20 дБ по пропетому, пики не выше −1 дБ */
     for (let i = 0; i < n; i++) y[i] *= k;
     return y;
+  }  const WK = () => `const clean=${clean};const autotune=${autotune};
+onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m.x,m.mode,m.sr,m.sc,m.semi);postMessage({tid:m.tid,kind:m.kind,k:m.k,d},[d.buffer])}`;
+  function job(tk, kind, k){
+    const m = { tid: tk.id, kind, k, sr, sc: scaleOf(beat.k) };
+    if (kind === 'clean') m.x = tk.raw; else { const [mode, s] = k.split('|'); m.x = tk.off; m.mode = mode; m.semi = +s; }
+    tk.pend[k] = 1;
+    if (worker === null) { try { worker = new Worker(URL.createObjectURL(new Blob([WK()], { type: 'text/javascript' }))); worker.onmessage = e => got(e.data); } catch (e) { worker = false; } }
+    if (worker) worker.postMessage(m);
+    else setTimeout(() => got({ tid: m.tid, kind, k, d: kind === 'clean' ? clean(m.x, sr) : autotune(m.x, m.mode, sr, m.sc, m.semi) }), 20);
   }
-  /* обработка голоса в фоновом потоке: страница не зависает. Сразу считаем все три варианта автотюна */
-  let worker = null;
-  const WK = () => `const clean=${clean};const autotune=${autotune};
-onmessage=e=>{const{x,sr,sc,id}=e.data;const off=clean(x,sr);postMessage({id,k:'off',d:off});
-for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m,d})}}`;
-  function process(){
-    const id = ++renderId; tuned = {}; playOff = 0; busy('обрабатываю голос…');
-    const sc = scaleOf(beat.k);
-    const got = (k, d) => { if (id !== renderId) return; tuned[k] = d; if (k === st.tune) { busy(''); play(playOff); } else if (!tuned[st.tune]) busy('автотюн…'); };
-    try {
-      if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WK()], { type: 'text/javascript' })));
-      worker.onmessage = e => { if (e.data.id === id) got(e.data.k, e.data.d); };
-      worker.postMessage({ x: raw, sr, sc, id });
-    } catch (e) {
-      setTimeout(() => { const o = clean(raw, sr); got('off', o); ['hard', 'soft'].forEach(m => got(m, autotune(o, m, sr, sc))); }, 30);
+  function got(m){
+    const tk = byId.get(m.tid); if (!tk) return; delete tk.pend[m.k];
+    if (m.kind === 'clean') { tk.off = m.d; tk.p['off|0'] = m.d; } else tk.p[m.k] = m.d;
+    need();
+    if (tk.auto && tk.p[key()] && !rec) { tk.auto = false; draw(); play(tk.start); return; }
+    if (m.k === key() || m.kind === 'clean') { draw(); replay(); }
+  }
+  function need(){
+    const k = key();
+    for (const tk of byId.values()) {
+      if (!tk.off) { if (!tk.pend.clean) job(tk, 'clean', 'clean'); continue; }
+      if (!tk.p[k] && !tk.pend[k]) job(tk, 'tune', k);
     }
+    const left = takes.filter(t => !t.p[k]).length;
+    busy(left ? (st.tune !== 'off' ? 'автотюн…' : st.semi ? 'меняю питч…' : 'чищу голос…') : '');
+  }
+  const takeArr = tk => tk.p[key()] || tk.off || null;
+  function takePk(tk){ const a = takeArr(tk); if (!a) return null; if (tk.pkOf !== a) { tk.pk = peaks(a, sr, 100); tk.pkOf = a; } return tk.pk; }
+  function voiceArr(tk){
+    const a = takeArr(tk); if (!a || !tk.cuts.length) return a;
+    const y = a.slice(), F = Math.round(sr * .006);
+    for (const [c0, c1] of tk.cuts) {
+      const i0 = Math.max(0, Math.round(c0 * sr)), i1 = Math.min(y.length, Math.round(c1 * sr));
+      for (let i = i0; i < i1; i++) y[i] = 0;
+      for (let j = 0; j < F; j++) { if (i0 - F + j >= 0) y[i0 - F + j] *= 1 - j / F; if (i1 + j < y.length) y[i1 + j] *= j / F; }
+    }
+    return y;
   }
 
   /* ---------- пресеты на голос ---------- */
@@ -2438,14 +2575,13 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
     const n = Math.round(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += (Math.random() * 2 - 1 - lp) * damp; d[i] = lp * Math.pow(1 - i / n, 3); } }
     return b;
-  }
-  function voiceChain(c, inp, fx){
+  }  function voiceChain(c, inp, fx){
     const bq = (type, f, g, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (g != null) b.gain.value = g; if (q != null) b.Q.value = q; return b; };
     const comp = (t, r, at, rl, kn) => { const k = c.createDynamicsCompressor(); k.threshold.value = t; k.ratio.value = r; k.attack.value = at; k.release.value = rl; k.knee.value = kn; return k; };
     const sat = drive => { const w = c.createWaveShaper(), cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; cv[i] = Math.tanh(x * drive) / Math.tanh(drive); } w.curve = cv; w.oversample = '2x'; return w; };
     const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
     const link = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
-    const out = gain({ clean: .375, ocean: .305, phone: .285 }[fx] || .35);   /* выход откалиброван: голос на ~7 дБ тише бита */
+    const out = gain({ clean: .375, ocean: .315 }[fx] || .35);   /* выход откалиброван: голос на ~7 дБ тише бита */
     /* общая основа: срез гула, двухступенчатая компрессия (быстрая ловит пики, медленная выравнивает), де-эссер полкой */
     const base = (hp, mud, pres, air, makeup) => link(inp, bq('highpass', hp, null, .7), bq('peaking', 320, mud, 1.1),
       comp(-18, 6, .002, .06, 3), comp(-26, 3, .02, .25, 10),
@@ -2453,75 +2589,78 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
     const verb = (from, sec, damp, wet, hp, lp) => { const cv = c.createConvolver(), pd = c.createDelay(.2); pd.delayTime.value = .03; cv.buffer = irBuf(c, sec, damp); link(from, gain(wet), bq('highpass', hp, null, .7), bq('lowpass', lp, null, .7), pd, cv, out); };
     const echo = (from, t, fbv, wet, pan, lp) => { const d = c.createDelay(2), fb = gain(fbv), f = bq('lowpass', lp, null, .7), h = bq('highpass', 400, null, .7), pn = c.createStereoPanner(); d.delayTime.value = t; pn.pan.value = pan; link(from, gain(wet), h, d, f, pn, out); f.connect(fb); fb.connect(d); };
     const beatT = 60 / beat.bpm;
-    if (fx === 'phone') {
-      /* мыльница: узкая полоса как у старого телефона, мягкий перегруз, плотно и сухо */
-      const v = link(inp, bq('highpass', 380, null, .9), bq('highpass', 380, null, .9), comp(-20, 5, .003, .08, 4), gain(1.6), sat(2.2),
-        bq('lowpass', 3600, null, .9), bq('lowpass', 3600, null, .9), bq('peaking', 1700, 4, 1.2), bq('peaking', 900, -2, 1), comp(-16, 4, .005, .1, 6), gain(1.5));
-      v.connect(out); echo(v, beatT * .5, .18, .12, 0, 3000);
-    } else if (fx === 'ocean') {
-      /* тихий океан: тёмный, широкий, голос впереди, хвост сзади. Дабл по сторонам, длинный тёмный зал, эхо пинг-понгом на 1/4 и 3/8 */
+    if (fx === 'ocean') {
+      /* тихий океан: тёмный, широкий, голос впереди, хвост сзади. Дабл по сторонам, длинный тёмный зал, тихое эхо на 1/4 и 3/8 */
       const v = base(130, -4, 2600, 1.5, 2.2); const dry = link(v, bq('lowpass', 12000, null, .7)); dry.connect(out);
       [[.017, -.7, 1], [.026, .7, -1]].forEach(([t, p]) => { const d = c.createDelay(.1), pn = c.createStereoPanner(); d.delayTime.value = t; pn.pan.value = p; link(dry, bq('lowpass', 7000, null, .7), gain(.22), d, pn, out); });
       verb(dry, 3.2, .22, .28, 350, 5500);
-      echo(dry, beatT, .3, .16, -.55, 2400); echo(dry, beatT * 1.5, .25, .12, .55, 2000);
+      echo(dry, beatT, .12, .045, -.45, 2200); echo(dry, beatT * 1.5, .1, .03, .45, 1900);   /* эхо еле слышно, только хвост */
     } else {
       /* чистый: ровный, плотный, разборчивый, короткий воздух вокруг */
       const v = base(90, -3, 3200, 2.5, 2); v.connect(out); verb(v, 1.1, .5, .1, 300, 8000);
     }
     return out;
   }
-
-  /* ---------- сведение: слушаем вживую (ползунки без пересчёта), файл сводим офлайн ---------- */
-  const mixLen = () => Math.min(beatBuf.duration - beatFrom, raw.length / sr + 1.5);
-  function graph(c, t0, from){
-    const v = tuned[st.tune]; if (!v) return null;
+  /* ---------- сведение: слушаем вживую, файл сводим офлайн ---------- */
+  const autoK = () => Math.min(2, Math.max(.15, beatRms * .7 * .45 / .1));   /* голос ниже бита примерно на 7 дБ */
+  function graph(c, t0, from, to){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 0;
     const bsrc = c.createBufferSource(), bg = c.createGain(); bsrc.buffer = beatBuf; bg.gain.value = .7; bsrc.connect(bg); bg.connect(lim);
-    const vb = c.createBuffer(1, v.length, sr); vb.copyToChannel(v, 0);
-    const vs = c.createBufferSource(), vg = c.createGain(); vs.buffer = vb; vg.gain.value = st.vol * autoK(); vs.connect(vg);
-    voiceChain(c, vg, st.fx).connect(lim); lim.connect(c.destination);
-    const end = mixLen(), off = st.off / 1000, vt = from - off;
-    bsrc.start(t0, beatFrom + from); bsrc.stop(t0 + Math.max(0, end - from));
-    if (vt >= 0) { if (vt < vb.duration) vs.start(t0, vt); } else vs.start(t0 - vt);
-    return { bsrc, vs, vg, lim };
+    bsrc.start(t0, from); bsrc.stop(t0 + Math.max(0, to - from));
+    const vg = c.createGain(); vg.gain.value = st.vol * autoK(); voiceChain(c, vg, st.fx).connect(lim); lim.connect(c.destination);
+    const off = st.off / 1000, srcs = [];
+    takes.forEach(tk => {
+      if (tk.mute) return; const a = voiceArr(tk); if (!a) return;
+      const at = tk.start + off, rel = from - at, vd = a.length / sr;
+      if (rel >= vd || at >= to) return;
+      const vb = c.createBuffer(1, a.length, sr); vb.copyToChannel(a, 0);
+      const s = c.createBufferSource(); s.buffer = vb; s.connect(vg);
+      if (rel >= 0) s.start(t0, rel); else s.start(t0 - rel);
+      srcs.push(s);
+    });
+    return { bsrc, vg, lim, srcs };
   }
-  let live = null;
-  const autoK = () => Math.min(2, Math.max(.15, beatRms * .7 * .45 / .1));   /* голос ниже бита примерно на 7 дБ */
-  const curPos = () => live ? Math.min(mixLen(), playOff + ac.currentTime - playAt) : playOff;
+  const curPos = () => live && !rec ? Math.min(dur(), playFrom + ac.currentTime - playAt) : rec ? Math.min(dur(), rec.from + Math.max(0, ac.currentTime - rec.T0)) : pos;
   function play(from){
-    stopPlay(); if (!raw || !beatBuf || !tuned[st.tune]) return;
-    playOff = from >= mixLen() - .05 ? 0 : from; ac.resume();
-    playAt = ac.currentTime + .03; live = graph(ac, playAt, playOff); if (!live) return;
-    const me = live;
-    live.bsrc.onended = () => { if (live === me) { live = null; playOff = 0; $s('stPlay').textContent = '▶ слушать'; } };
-    $s('stPlay').textContent = '❚❚ пауза';
+    stopPlay(); if (!beatBuf) return;
+    from = from >= dur() - .05 ? 0 : Math.max(0, from); ac.resume();
+    playAt = ac.currentTime + .03; playFrom = from; live = graph(ac, playAt, from, dur()); const me = live;
+    me.bsrc.onended = () => { if (live === me) { stopPlay(); pos = 0; ph(); } };
+    $s('stPlay').textContent = '❚❚'; $s('stPlay').setAttribute('aria-label', 'Пауза');
+    const tk = () => { if (live !== me || rec) return; ph(); follow(); requestAnimationFrame(tk); }; requestAnimationFrame(tk);
   }
   function stopPlay(){
-    if (live) { playOff = curPos(); const l = live; live = null; try { l.bsrc.stop(); } catch (e) {} try { l.vs.stop(); } catch (e) {} try { l.lim.disconnect(); } catch (e) {} }
-    $s('stPlay').textContent = '▶ слушать';
+    if (live) { if (!rec) pos = curPos(); const l = live; live = null; try { l.bsrc.stop(); } catch (e) {} l.srcs.forEach(s => { try { s.stop(); } catch (e) {} }); try { l.lim.disconnect(); } catch (e) {} }
+    $s('stPlay').textContent = '▶'; $s('stPlay').setAttribute('aria-label', 'Играть');
   }
-  const replay = () => { if (live) play(curPos()); };
+  function seek(t){ if (live && !rec) play(t); else { pos = t; ph(); } }
+  const replay = () => { if (live && !rec) play(curPos()); };
+  $s('stPlay').onclick = () => { if (rec) return; live ? stopPlay() : play(pos); };
   async function renderFile(){
-    if (!raw || !tuned[st.tune]) return null;
+    const on = takes.filter(t => !t.mute && takeArr(t));
+    if (!beatBuf || !on.length) { window.__nf.toast('Сначала запиши хотя бы один дубль.'); return null; }
+    const off = st.off / 1000, a = Math.max(0, Math.min(...on.map(t => t.start + off))), b = Math.min(dur(), Math.max(...on.map(t => t.start + off + t.len)) + 1.5);
     busy('свожу файл…'); await new Promise(r => setTimeout(r, 30));
-    const L = Math.round(mixLen() * beatBuf.sampleRate), oc = new OfflineAudioContext(2, L, beatBuf.sampleRate);
-    graph(oc, 0, 0);
-    const b = await oc.startRendering();
-    let p = 0; for (let ch = 0; ch < 2; ch++) for (const x of b.getChannelData(ch)) p = Math.max(p, Math.abs(x));
-    if (p > .97) for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= .97 / p; }
-    busy(''); return b;
+    const oc = new OfflineAudioContext(2, Math.max(1, Math.round((b - a) * beatBuf.sampleRate)), beatBuf.sampleRate);
+    graph(oc, 0, a, b);
+    const buf = await oc.startRendering();
+    let p = 0; for (let ch = 0; ch < 2; ch++) for (const x of buf.getChannelData(ch)) p = Math.max(p, Math.abs(x));
+    if (p > .97) for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= .97 / p; }
+    need(); return buf;
   }
-  $s('stPlay').onclick = () => { live ? stopPlay() : play(playOff); };
 
+  /* ---------- ручки ---------- */
   function paint(){
     box.querySelectorAll('.st-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st[g.dataset.k]))));
     $s('stVol').value = Math.round(st.vol * 100); $s('stVolV').textContent = Math.round(st.vol * 100) + '%';
     $s('stOff').value = st.off; $s('stOffV').textContent = (st.off > 0 ? '+' : '') + st.off + ' мс';
+    $s('stSemi').value = st.semi; $s('stSemiV').textContent = (st.semi > 0 ? '+' : st.semi < 0 ? '−' : '') + Math.abs(st.semi) + (st.semi ? ' пт' : '');
   }
-  box.querySelectorAll('.st-seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[g.dataset.k] = b.dataset.v; save(); paint(); if (tuned[st.tune]) { busy(''); replay(); } else { stopPlay(); busy('автотюн…'); } }));
-  let rt; const later = () => { clearTimeout(rt); rt = setTimeout(replay, 200); };
+  box.querySelectorAll('.st-seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[g.dataset.k] = b.dataset.v; save(); paint(); need(); draw(); replay(); }));
+  let rt, pt; const later = () => { clearTimeout(rt); rt = setTimeout(replay, 200); };
   $s('stVol').oninput = e => { st.vol = e.target.value / 100; paint(); if (live) live.vg.gain.setTargetAtTime(st.vol * autoK(), ac.currentTime, .02); };
   $s('stOff').oninput = e => { st.off = +e.target.value; paint(); later(); };
+  $s('stSemi').oninput = e => { st.semi = +e.target.value; paint(); clearTimeout(pt); pt = setTimeout(() => { need(); draw(); replay(); }, 300); };
 
   /* ---------- WAV и отправка ---------- */
   function wav(b){
@@ -2531,8 +2670,7 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
     const d = [...Array(ch)].map((_, i) => b.getChannelData(i)); let o = 44;
     for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, d[c][i])); v.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2; }
     return new Blob([buf], { type: 'audio/wav' });
-  }
-  const fname = () => `примерка ${beat.title} ${beat.bpm} bpm (prod. nozomi file).wav`;
+  }  const fname = () => `примерка ${beat.title} ${beat.bpm} bpm (prod. nozomi file).wav`;
   $s('stSave').onclick = async () => {
     const mixBuf = await renderFile(); if (!mixBuf) return; window.__nf.goal('beat_try_save', { beat: beat.title + ' ' + beat.bpm });
     const a = document.createElement('a'); a.href = URL.createObjectURL(wav(mixBuf)); a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
@@ -2547,15 +2685,22 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
   $s('stBuy').onclick = () => window.__nf.buy(beat.i);
 
   function close(){
-    if (rec) { try { rec.bs.stop(); } catch (e) {} rec.node.port.postMessage('stop'); rec.mic.disconnect(); rec.node.disconnect(); rec = null; }
-    stopPlay(); stopPv(); seekLock(false); playOff = 0; raw = null; tuned = {}; renderId++;
+    if (takes.length && !confirm('Закрыть студию? Записанные дубли пропадут. Чтобы сохранить, нажми «скачать».')) return;
+    if (rec) { rec.node.port.postMessage('stop'); rec.mic.disconnect(); rec.node.disconnect(); rec = null; setRecBtn(false); }
+    stopPlay(); takes = []; byId = new Map(); undo = []; sel = null; pos = 0;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    box.hidden = true;
+    busy(''); box.hidden = true;
   }
   $s('stX').onclick = close;
-  box.addEventListener('click', e => { if (e.target === box) close(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
+  addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'Escape') { close(); return; }
+    const tag = e.target.tagName;
+    if (e.code === 'Space' && tag !== 'BUTTON' && !(tag === 'INPUT' && e.target.type !== 'range')) { e.preventDefault(); $s('stPlay').click(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && tag !== 'INPUT') { e.preventDefault(); $s('stCut').click(); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $s('stUndo').click(); }
+  });
 })();
 </script>
 </body>
