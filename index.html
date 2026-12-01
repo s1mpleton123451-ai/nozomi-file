@@ -1141,7 +1141,7 @@ $('#seek').addEventListener('change', e => {
   else if (audio.duration) audio.currentTime = e.target.value/1000*audio.duration;
   seeking = false;
 });
-addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && !/INPUT|BUTTON|A/.test(document.activeElement.tagName) && !(e.target.closest && e.target.closest('.tr,.beat'))) { e.preventDefault(); $('#pp').click(); } });
+addEventListener('keydown', e => { if (e.code === 'Space' && (cur >= 0 || scCur >= 0) && (document.getElementById('studio') || {}).hidden !== false && !/INPUT|BUTTON|A/.test(document.activeElement.tagName) && !(e.target.closest && e.target.closest('.tr,.beat'))) { e.preventDefault(); $('#pp').click(); } });
 
 /* --- SoundCloud: треки играют через официальный виджет --- */
 function initSC(){
@@ -2519,7 +2519,7 @@ registerProcessor('nf-rec',R)`;
     const fft = (R, I, inv) => { for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = R[i]; R[i] = R[j]; R[j] = t; t = I[i]; I[i] = I[j]; I[j] = t; } }
       for (let len = 2; len <= N; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
         for (let i = 0; i < N; i += len) { let c = 1, s = 0; for (let j = 0; j < h; j++) { const k = i + j + h, vr = R[k] * c - I[k] * s, vi = R[k] * s + I[k] * c; R[k] = R[i + j] - vr; I[k] = I[i + j] - vi; R[i + j] += vr; I[i + j] += vi; const t = c * wr - s * wi; s = c * wi + s * wr; c = t; } } } };
-    const lastPh = new Float32Array(B + 1), sumPh = new Float32Array(B + 1), aM = new Float32Array(B + 1), aF = new Float32Array(B + 1), sM = new Float32Array(B + 1), sF = new Float32Array(B + 1), env = new Float32Array(B + 1);
+    const anaPh = new Float32Array(B + 1), mag = new Float32Array(B + 1), src = new Int32Array(B + 1), pk = new Int32Array(B + 1), lastPh = new Float32Array(B + 1), sumPh = new Float32Array(B + 1), aM = new Float32Array(B + 1), aF = new Float32Array(B + 1), sM = new Float32Array(B + 1), sF = new Float32Array(B + 1), env = new Float32Array(B + 1);
     const y = new Float32Array(n + N), F = Math.ceil(n / H) + OS;
     for (let f = 0; f < F; f++) {
       const o = f * H - N;
@@ -2534,12 +2534,21 @@ registerProcessor('nf-rec',R)`;
       for (let k = 0; k <= B; k++) {
         const m = Math.hypot(re[k], im[k]), ph = Math.atan2(im[k], re[k]);
         let d = ph - lastPh[k]; lastPh[k] = ph; d -= k * exp; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
-        aM[k] = m / env[k]; aF[k] = k * fpb + d * OS / (2 * Math.PI) * fpb;
+        aM[k] = m / env[k]; aF[k] = k * fpb + d * OS / (2 * Math.PI) * fpb; anaPh[k] = ph; mag[k] = m;
       }
-      sM.fill(0); sF.fill(0);
-      for (let k = 0; k <= B; k++) { const j = Math.round(k * r); if (j <= B) { sM[j] += aM[k]; sF[j] = aF[k] * r; } }
+      /* пики спектра и их зоны: каждой полосе — ближайший пик */
+      { let last = -1; for (let k = 0; k <= B; k++) { const isP = k > 1 && k < B - 1 && mag[k] > mag[k - 1] && mag[k] >= mag[k + 1] && mag[k] > mag[k - 2] && mag[k] >= mag[k + 2];
+          if (isP) { if (last < 0) for (let q = 0; q < k; q++) pk[q] = k; else for (let q = last + 1; q < k; q++) pk[q] = q - last < k - q ? last : k; pk[k] = k; last = k; } }
+        if (last < 0) for (let k = 0; k <= B; k++) pk[k] = k; else for (let q = last + 1; q <= B; q++) pk[q] = last; }
+      sM.fill(0); sF.fill(0); src.fill(-1);
+      for (let k = 0; k <= B; k++) { const j = Math.round(k * r); if (j <= B) { sM[j] += aM[k]; sF[j] = aF[k] * r; src[j] = k; } }
       for (let k = 0; k <= B; k++) {
-        const m = sM[k] * env[k]; let d = (sF[k] - k * fpb) / fpb; d = 2 * Math.PI * d / OS + k * exp; sumPh[k] += d;
+        let d = (sF[k] - k * fpb) / fpb; d = 2 * Math.PI * d / OS + k * exp; sumPh[k] += d;
+      }
+      /* фиксация фаз: полосы вокруг пика держат ту же разницу фаз с пиком, что и в оригинале — без «подводного» звона */
+      for (let j = 0; j <= B; j++) { const k = src[j]; if (k < 0) continue; const p = pk[k]; if (p === k) continue; const jp = Math.round(p * r); if (jp <= B && src[jp] === p) sumPh[j] = sumPh[jp] + anaPh[k] - anaPh[p]; }
+      for (let k = 0; k <= B; k++) {
+        const m = sM[k] * env[k];
         re[k] = m * Math.cos(sumPh[k]); im[k] = m * Math.sin(sumPh[k]);
         if (k && k < B) { re[N - k] = re[k]; im[N - k] = -im[k]; }
       }
@@ -2690,8 +2699,32 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
   }
   const takeArr = tk => tk.p[key()] || tk.off || null;
   function takePk(tk){ const a = takeArr(tk); if (!a) return null; if (tk.pkOf !== a) { tk.pk = peaks(a, sr, 100); tk.pkOf = a; } return tk.pk; }
+  /* вокальный компрессор: детектор по RMS 5 мс, атака 3 мс, отпускание 90 мс, мягкое колено.
+     Порог опускается и степень растёт с ползунком; компенсация — по фактическому сжатию, так что голос становится плотнее и чуть ближе */
+  function vcomp(x, amt){
+    if (!amt) return x;
+    const a = amt / 100, T = -14 - 26 * a, R = 1.5 + 18.5 * a, K = 8, n = x.length, out = new Float32Array(n);
+    const w = Math.round(sr * .005), at = Math.exp(-1 / (sr * .003)), rl = Math.exp(-1 / (sr * .09));
+    let ss = 0, env = -100, grSum = 0, grN = 0;
+    for (let i = 0; i < n; i++) {
+      ss += x[i] * x[i]; if (i >= w) ss -= x[i - w] * x[i - w];
+      const lv = 10 * Math.log10(Math.max(ss, 1e-12) / w) + 3;   /* RMS → примерно пик */
+      env = lv > env ? at * env + (1 - at) * lv : rl * env + (1 - rl) * lv;
+      const o = env - T; let gr = 0;
+      if (o > K / 2) gr = o * (1 - 1 / R); else if (o > -K / 2) gr = (o + K / 2) * (o + K / 2) / (2 * K) * (1 - 1 / R);
+      if (env > -50) { grSum += gr; grN++; }
+      out[i] = x[i] * Math.pow(10, -gr / 20);
+    }
+    let si = 0, so = 0; for (let i = 0; i < n; i++) { si += x[i] * x[i]; so += out[i] * out[i]; }
+    const mk = Math.sqrt(si / Math.max(so, 1e-12)) * Math.pow(10, 3 * a / 20);   /* громкость как была + до 3 дБ сверху: голос плотнее и ближе */
+    for (let i = 0; i < n; i++) { const v = out[i] * mk; out[i] = v > .9 || v < -.9 ? Math.tanh(v) : v; }
+    return out;
+  }
   function voiceArr(tk){
-    const a = takeArr(tk); if (!a || !tk.cuts.length) return a;
+    let a = takeArr(tk); if (!a) return a;
+    const amt = st.amt.comp;
+    if (amt) { if (tk.cc && tk.cc.src === a && tk.cc.amt === amt) a = tk.cc.out; else { const o = vcomp(a, amt); tk.cc = { src: a, amt, out: o }; a = o; } }
+    if (!tk.cuts.length) return a;
     const y = a.slice(), F = Math.round(sr * .006);
     for (const [c0, c1] of tk.cuts) {
       const i0 = Math.max(0, Math.round(c0 * sr)), i1 = Math.min(y.length, Math.round(c1 * sr));
@@ -2733,9 +2766,8 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
   /* ручные эффекты после пресета: компрессия, биткрашер, ревер и делей — меняются на лету */
   function fxStage(c, inp){
     const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (t, f) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = .707; return b; };
-    const cp = c.createDynamicsCompressor(); cp.attack.value = .004; cp.release.value = .12; cp.knee.value = 6;
-    const mk = G(1), dry = G(1), wet = G(0), sh = c.createWaveShaper(), sum = G(1), out = G(1);
-    inp.connect(cp); cp.connect(mk); mk.connect(dry); mk.connect(sh); sh.connect(wet); dry.connect(sum); wet.connect(sum); sum.connect(out);
+    const dry = G(1), wet = G(0), sh = c.createWaveShaper(), sum = G(1), out = G(1);
+    inp.connect(dry); inp.connect(sh); sh.connect(wet); dry.connect(sum); wet.connect(sum); sum.connect(out);
     const cv = c.createConvolver(), vs = G(0); cv.buffer = irBuf(c, 2.4, .3); sum.connect(vs); vs.connect(F('highpass', 250)).connect(F('lowpass', 7000)).connect(cv).connect(out);
     const q = 60 / beat.bpm, dl = c.createDelay(2), dr = c.createDelay(2), fl = G(0), fr = G(0), ds = G(0), pl = c.createStereoPanner(), pr = c.createStereoPanner(), lp = F('lowpass', 3200);
     dl.delayTime.value = q * .75; dr.delayTime.value = q * .75; pl.pan.value = -.7; pr.pan.value = .7;
@@ -2743,7 +2775,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
     let bits = 0;
     const set = (now) => {
       const a = st.amt, T = (p, v) => now == null ? (p.value = v) : p.setTargetAtTime(v, now, .03);
-      T(cp.threshold, -36 * a.comp / 100); T(cp.ratio, 1 + 11 * a.comp / 100); { const tb = [0, 2.8, 6.8, 5.2, 2.4], u = a.comp / 25, i = Math.min(3, Math.floor(u)), dB = tb[i] + (tb[i + 1] - tb[i]) * (u - i); T(mk.gain, Math.pow(10, -dB / 20)); }   /* компрессор браузера сам поднимает громкость, причём неровно: снимаем подъём по замерам, чтобы ползунок менял плотность, а не громкость */
+      /* компрессия считается в voiceArr (свой компрессор), здесь только биткрашер, ревер и делей */
       const b = Math.round(16 - 13 * a.crush / 100);
       if (b !== bits) { bits = b; const n = 4096, k = Math.pow(2, b - 1), cur = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cur[i] = Math.round(x * k) / k; } sh.curve = cur; }
       T(wet.gain, Math.min(1, a.crush / 60)); T(dry.gain, 1 - Math.min(1, a.crush / 60) * .85);
@@ -2816,7 +2848,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
   let rt, pt; const later = () => { clearTimeout(rt); rt = setTimeout(replay, 200); };
   $s('stVol').oninput = e => { st.vol = e.target.value / 100; paint(); if (live) live.vf.gain.setTargetAtTime(st.vol, ac.currentTime, .02); };
   $s('stBvol').oninput = e => { st.bvol = e.target.value / 100; paint(); if (live) live.bg.gain.setTargetAtTime(.7 * st.bvol, ac.currentTime, .02); };
-  box.querySelectorAll('[data-fx]').forEach(r => r.oninput = () => { st.amt[r.dataset.fx] = +r.value; paint(); save(); if (live) live.fxs.set(ac.currentTime); });
+  box.querySelectorAll('[data-fx]').forEach(r => r.oninput = () => { st.amt[r.dataset.fx] = +r.value; paint(); save(); if (r.dataset.fx === 'comp') later(); else if (live) live.fxs.set(ac.currentTime); });
   $s('stOff').oninput = e => { st.off = +e.target.value; paint(); later(); };
   $s('stSemi').oninput = e => { st.semi = +e.target.value; paint(); clearTimeout(pt); pt = setTimeout(() => { need(); draw(); replay(); }, 300); };
 
