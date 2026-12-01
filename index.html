@@ -2072,16 +2072,43 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       const wa = ramp(t, 12, 30) * (1.2 + 3 * b);
       wall.style.filter = wa > .05 ? `blur(${(Math.random() * wa).toFixed(2)}px)` : '';
     }
-    { const pr = Math.min(1, ramp(t, 1, 22) + gone / 25);
+    { const pr = Math.min(1, ramp(t, .5, 10) + gone / 25);
       wall.style.opacity = (.1 + .9 * Math.min(1, pr * 1.4)).toFixed(3);
       wall.style.zIndex = pr > .25 ? '45' : ''; const bg = ramp(pr, .4, .95);
       wall.style.background = bg > 0 ? `rgba(251,245,244,${bg.toFixed(3)})` : '';
       wall.style.fontWeight = pr > .35 ? '700' : '';
       wall.style.webkitTextStroke = pr > .5 ? `${(1.6 * ramp(pr, .5, 1)).toFixed(2)}px currentColor` : '';
       /* закрыл экран — резкий обрыв: сайт снова как был */
-      if (pr >= 1 && !endOn) { endOn = true; timers.push(setTimeout(() => { try { document.getElementById('audio').pause(); } catch (e) {} setOn(false); scrollTo(0, 0); }, 450)); } }
+      if (pr >= 1 && !endOn) { endOn = true; timers.push(setTimeout(glitchOut, 250)); } }
     if (t > 3 && now > nextFall) { fallOne(); nextFall = now + Math.max(120, 600 - t * 25) * (.5 + Math.random()); }
     raf = requestAnimationFrame(loop);
+  }
+  /* глич-переход: стена рвётся полосами, кадры мигают, звук заикается как битый диск, потом обычный сайт и пара срывов */
+  function bands(){ const n = 4 + Math.floor(Math.random() * 7), pts = []; let y = 0;
+    for (let i = 0; i < n && y < 100; i++) { const h = 3 + Math.random() * 18, sh = (Math.random() - .5) * 12; const a = y, b = Math.min(100, y + h);
+      if (Math.random() < .6) pts.push(`${sh}% ${a}%, ${100 + sh}% ${a}%, ${100 + sh}% ${b}%, ${sh}% ${b}%`); y = b + Math.random() * 14; }
+    return pts.length ? `polygon(evenodd, ${pts.join(', ')})` : 'inset(0 0 100% 0)'; }
+  function glitchOut(){
+    const a = document.getElementById('audio'), R = document.documentElement; let k = 0;
+    const stutterAt = a.currentTime;
+    const A = setInterval(() => {
+      k++;
+      wall.style.clipPath = bands(); wall.style.translate = `${((Math.random() - .5) * 80).toFixed(0)}px 0`;
+      R.style.filter = Math.random() < .25 ? 'brightness(0)' : Math.random() < .35 ? 'contrast(4) saturate(0)' : '';
+      try { a.currentTime = stutterAt - Math.random() * .12; a.muted = Math.random() < .35; } catch (e) {}
+      if (k >= 10) {
+        clearInterval(A); wall.style.clipPath = '';
+        try { a.pause(); a.muted = false; } catch (e) {}
+        setOn(false); scrollTo(0, 0);
+        const els = shakeEls(); let j = 0;
+        const B = setInterval(() => {
+          j++;
+          R.style.filter = j % 3 === 1 ? 'brightness(2.6) saturate(0)' : j % 3 === 2 ? 'contrast(3) saturate(0)' : '';
+          els.forEach(el => { el.style.translate = Math.random() < .6 ? `${((Math.random() - .5) * 60).toFixed(0)}px 0` : ''; el.style.clipPath = Math.random() < .5 ? bands() : ''; });
+          if (j >= 6) { clearInterval(B); R.style.filter = ''; els.forEach(el => { el.style.translate = ''; el.style.clipPath = ''; }); }
+        }, 55);
+      }
+    }, 48);
   }
   function setOn(v){
     on = v; H.classList.toggle('blood', v); btn.setAttribute('aria-pressed', String(v)); texts(v);
