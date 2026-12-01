@@ -2210,6 +2210,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 #stCvB{display:block;touch-action:none;cursor:ew-resize}
 #stCvT{display:block;touch-action:none;cursor:grab;border-top:1px solid var(--line)}
 #stCvT.sel{cursor:text}
+#stCvT.del{cursor:not-allowed}
 .st-tool{display:flex}
 .st-tool button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 10px;font:13px var(--body);cursor:pointer}
 .st-tool button+button{border-left:0}
@@ -2243,7 +2244,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       <button class="st-play" id="stPlay" aria-label="Играть">▶</button>
       <span class="st-clock"><b id="stPos">0:00.0</b> / <span id="stDur">0:00</span></span>
       <span class="st-lvl" aria-hidden="true"><b id="stLvl"></b></span>
-      <span class="st-tool" role="group" aria-label="Инструмент"><button data-tool="move" aria-pressed="true" title="Тяни дубль, чтобы подвинуть">двигать</button><button data-tool="sel" aria-pressed="false" title="Протяни по дублю, чтобы выделить кусок">выделять</button></span>
+      <span class="st-tool" role="group" aria-label="Инструмент"><button data-tool="move" aria-pressed="true" title="Тяни дубль, чтобы подвинуть">двигать</button><button data-tool="sel" aria-pressed="false" title="Протяни по дублю, чтобы выделить кусок">выделять</button><button data-tool="del" aria-pressed="false" title="Нажми на дубль, чтобы удалить его">удалять</button></span>
       <span class="st-zoom"><button id="stZo" aria-label="Отдалить">−</button><button id="stZi" aria-label="Приблизить">+</button></span>
     </div>
     <div class="st-tl" id="stTl"><div class="st-tlin" id="stTlIn"><canvas id="stCvR"></canvas><canvas id="stCvB"></canvas><canvas id="stCvT"></canvas><div class="st-ph" id="stPh"></div></div></div>
@@ -2390,6 +2391,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     cv.addEventListener('pointerdown', e => {
       if (rec) return; const { t, y } = tAt(cv, e), tk = takes[Math.floor(y / LH)];
       if (!tk || t < tk.start || t > tk.start + tk.len) { sel = null; seek(t); edit(); drawT(); return; }
+      if (tool === 'del') { takes.splice(takes.indexOf(tk), 1); undo.push({ t: 'del', tk, i: Math.floor(y / LH) }); sel = null; changed(); return; }
       d = { tk, t0: t, x: e.clientX, s0: tk.start, moved: false }; sel = { tk, a: t, b: t }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawT(); edit();
     });
     cv.addEventListener('pointermove', e => {
@@ -2404,7 +2406,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       else if (tool === 'move' && q.tk.start !== q.s0) { undo.push({ t: 'move', tk: q.tk, from: q.s0 }); replay(); }
       drawT(); edit(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
-  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; box.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $s('stCvT').classList.toggle('sel', tool === 'sel'); edit(); });
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; box.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $s('stCvT').classList.toggle('sel', tool === 'sel'); $s('stCvT').classList.toggle('del', tool === 'del'); if (tool === 'del') sel = null; drawT(); edit(); });
   /* ---------- правка ---------- */
   function edit(){
     const has = sel && takes.includes(sel.tk), range = has && sel.b - sel.a > .05;
@@ -2413,7 +2415,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     $s('stSelT').textContent = rec ? 'Пишу. Нажми «стоп», когда закончишь.'
       : range ? `Выделено ${mmf(sel.a)}–${mmf(sel.b)} в дубле ${sel.tk.n}.`
       : has ? (tool === 'move' ? `Дубль ${sel.tk.n}. Тяни его, чтобы подвинуть. Чтобы вырезать кусок, включи «выделять».` : `Дубль ${sel.tk.n}. Протяни по нему, чтобы выделить кусок.`)
-      : takes.length ? 'Тяни дубли, чтобы двигать. Новый дубль ляжет отдельной дорожкой с белой линии.'
+      : takes.length ? (tool === 'del' ? 'Нажми на дубль, чтобы удалить его. Ошибся — «отменить».' : 'Тяни дубли, чтобы двигать. Новый дубль ляжет отдельной дорожкой с белой линии.')
       : 'Поставь белую линию: тяни по волне бита. Потом нажми «запись» и читай поверх.';
   }
   $s('stCut').onclick = () => { if (!sel || sel.b - sel.a <= .05) return; const tk = sel.tk; tk.cuts.push([sel.a - tk.start, sel.b - tk.start]); undo.push({ t: 'cut', tk }); sel = { tk, a: sel.a, b: sel.a }; changed(); };
@@ -2527,7 +2529,8 @@ registerProcessor('nf-rec',R)`;
       if (en[k] < emax * .012) continue;
       const s = k * H; let run = 0, best = -1;
       for (let L = 1; L <= maxL + 1; L++) { let sum = 0; for (let j = 0; j < W; j++) { const v = y[s + j] - y[s + j + L]; sum += v * v; } run += sum; d[L] = run ? sum * L / run : 1; }
-      for (let L = minL; L <= maxL; L++) if (d[L] < .15) { while (L < maxL && d[L + 1] < d[L]) L++; best = L; break; }
+      for (let L = minL; L <= maxL; L++) if (d[L] < .22) { while (L < maxL && d[L + 1] < d[L]) L++; best = L; break; }
+      if (best < 0) { let mv = .45; for (let L = minL; L <= maxL; L++) if (d[L] < mv) { mv = d[L]; best = L; } }   /* живой голос шумнее: берём лучший провал, если он внятный */
       if (best < 0) continue;
       const a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c;
       f0[k] = fs / (best + (den ? .5 * (a - c) / den : 0));
@@ -2565,6 +2568,29 @@ registerProcessor('nf-rec',R)`;
     return shift(out, semi, sr);
   }
   function clean(x, sr){
+    /* шумодав как NS1: профиль шума из самых тихих кадров, в каждой полосе частот давим то, что не громче шума (Винер, с полом −18 дБ) */
+    x = (function denoise(x){
+      const N = 1024, H = 256, n = x.length, F = Math.floor((n - N) / H) + 1; if (F < 16) return x;
+      const re = new Float32Array(N), im = new Float32Array(N), win = new Float32Array(N), B = N / 2 + 1;
+      for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+      const fft = inv => { for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+        for (let len = 2; len <= N; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
+          for (let i = 0; i < N; i += len) { let cr = 1, ci = 0; for (let j = 0; j < h; j++) { const k = i + j + h, vr = re[k] * cr - im[k] * ci, vi = re[k] * ci + im[k] * cr; re[k] = re[i + j] - vr; im[k] = im[i + j] - vi; re[i + j] += vr; im[i + j] += vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } };
+      const frame = f => { for (let i = 0; i < N; i++) { re[i] = (x[f * H + i] || 0) * win[i]; im[i] = 0; } fft(false); };
+      const en = new Float32Array(F); for (let f = 0; f < F; f++) { let e = 0; for (let i = 0; i < N; i += 4) e += x[f * H + i] * x[f * H + i]; en[f] = e; }
+      const quiet = Array.from(en.keys()).sort((a, b) => en[a] - en[b]).slice(0, Math.max(4, Math.floor(F * .1)));
+      const noise = new Float32Array(B); for (const f of quiet) { frame(f); for (let k = 0; k < B; k++) noise[k] += re[k] * re[k] + im[k] * im[k]; }
+      for (let k = 0; k < B; k++) noise[k] /= quiet.length;
+      const y = new Float32Array(n), gs = new Float32Array(B).fill(1);
+      for (let f = 0; f < F; f++) {
+        frame(f);
+        for (let k = 0; k < B; k++) { const P = re[k] * re[k] + im[k] * im[k] + 1e-12; let g = Math.max(.125, 1 - 2 * noise[k] / P); g = g > gs[k] ? g : gs[k] * .7 + g * .3; gs[k] = g;
+          re[k] *= g; im[k] *= g; if (k && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; } }
+        fft(true);
+        for (let i = 0; i < N; i++) y[f * H + i] += re[i] / N * win[i] / 1.5;
+      }
+      return y;
+    })(x);
     const n = x.length, fl = Math.round(sr * .02), F = Math.ceil(n / fl), e = new Float32Array(F);
     for (let k = 0; k < F; k++) { let s = 0, c = 0; for (let i = k * fl; i < Math.min(n, (k + 1) * fl); i++) { s += x[i] * x[i]; c++; } e[k] = Math.sqrt(s / Math.max(1, c)); }
     const sorted = Array.from(e).sort((a, b) => a - b), floor = sorted[Math.floor(F * .1)] || 0, top = sorted[Math.floor(F * .97)] || 0;
@@ -2627,7 +2653,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     const sat = drive => { const w = c.createWaveShaper(), cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; cv[i] = Math.tanh(x * drive) / Math.tanh(drive); } w.curve = cv; w.oversample = '2x'; return w; };
     const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
     const link = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
-    const out = gain({ clean: .26, ocean: .195 }[fx] || .25);   /* выход откалиброван под autoK */
+    const out = gain({ clean: .26, ocean: .15 }[fx] || .25);   /* выход откалиброван под autoK */
     /* общая основа: срез гула, двухступенчатая компрессия (быстрая ловит пики, медленная выравнивает), де-эссер полкой */
     const base = (hp, mud, pres, air, makeup) => link(inp, bq('highpass', hp, null, .7), bq('peaking', 320, mud, 1.1),
       comp(-18, 6, .002, .06, 3), comp(-26, 3, .02, .25, 10),
@@ -2639,22 +2665,14 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     const band = (from, f, t, r, at, rl) => { const sum = gain(1); link(from, bq('lowpass', f, null, .707), bq('lowpass', f, null, .707), sum); link(from, bq('highpass', f, null, .707), bq('highpass', f, null, .707), comp(t, r, at, rl, 4), sum); return sum; };
     const lowBand = (from, f, t, r) => { const sum = gain(1); link(from, bq('lowpass', f, null, .707), bq('lowpass', f, null, .707), comp(t, r, .01, .15, 6), sum); link(from, bq('highpass', f, null, .707), bq('highpass', f, null, .707), sum); return sum; };
     if (fx === 'ocean') {
-      /* тихий океан — цепочка Никиты из FL, без ревера.
-         Insert 4: Pro-Q 3 → Pro-C 2 → Pro-MB → Virtual Mix Rack → CLA-2A → RVox → Sibilance, EQ микшера: срез 90 Гц, 1,5 кГц −5,2.
-         Insert 5: CLA-2A → DeEsser → Pro-Q 4 → Fruity Delay 3, EQ микшера: срез 90 Гц. */
-      let v = link(inp, bq('highpass', 90, null, .707), bq('highpass', 90, null, .707),                  /* EQ микшера: 90 Гц */
-        bq('peaking', 240, -3, 1), bq('peaking', 1500, -5.2, 1.2), bq('highshelf', 8000, 2.5),            /* Pro-Q 3 */
-        comp(-24, 4, .003, .08, 6));                                                                       /* Pro-C 2 */
-      v = lowBand(v, 220, -30, 3); v = band(v, 4500, -32, 4, .003, .1);                                     /* Pro-MB: низ и резкий верх */
-      v = link(v, sat(1.25), bq('peaking', 3000, 1.5, .9), gain(1.3),                                      /* Virtual Mix Rack: лёгкая плёнка */
-        comp(-22, 3, .01, .6, 12),                                                                         /* CLA-2A */
-        comp(-30, 8, .004, .14, 10), gain(2));                                                             /* RVox: ровняет всё в одну линию */
-      v = band(v, 6500, -38, 8, .001, .05);                                                                 /* Sibilance */
-      v = link(v, comp(-20, 3, .012, .6, 12), gain(1.4));                                                  /* Insert 5: CLA-2A */
-      v = band(v, 7500, -38, 6, .001, .05);                                                                 /* DeEsser */
-      v = link(v, bq('highpass', 90, null, .707), bq('peaking', 3500, 2, .9), bq('highshelf', 11000, 2)); /* Pro-Q 4 + EQ микшера */
+      /* тихий океан: шумодав уже сделан (как NS1), дальше сильная компрессия в два слоя и лёгкий перегруз, без ревера и эха */
+      let v = link(inp, bq('highpass', 90, null, .707), bq('highpass', 90, null, .707), bq('peaking', 280, -3, 1),
+        comp(-30, 8, .002, .06, 4), gain(2.2),            /* быстрый: ловит каждый пик */
+        comp(-26, 5, .012, .25, 10), gain(1.8),           /* медленный: держит голос одной стеной */
+        sat(2.4), bq('lowpass', 14000, null, .7),         /* небольшой перегруз */
+        bq('peaking', 3200, 2.5, .9));
+      v = band(v, 6500, -36, 8, .001, .05);               /* де-эссер, перегруз делает «с» резче */
       v.connect(out);
-      echo(v, beatT * .75, .18, .05, -.35, 2600); echo(v, beatT * .75 * 1.5, .15, .035, .35, 2300);       /* Fruity Delay 3: тихо, только хвост */
     } else {
       /* чистый: ровный, плотный, разборчивый, короткий воздух вокруг */
       const v = base(90, -3, 3200, 2.5, 2); v.connect(out); verb(v, 1.1, .5, .1, 300, 8000);
