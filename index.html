@@ -1951,6 +1951,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       if (alt) { alt.dataset.o = alt.innerHTML; alt.innerHTML = nm.innerHTML; }
     } else {
       mo.disconnect(); orig.forEach((o, n) => { if (n.nodeValue === PH) n.nodeValue = o; }); orig.clear();
+      document.querySelectorAll('.name').forEach(n => { delete n.dataset.gone; delete n.dataset.fell; n.style.visibility = ''; });
       if (nmHTML) nm.innerHTML = nmHTML; if (alt && alt.dataset.o) alt.innerHTML = alt.dataset.o;
     }
     dispatchEvent(new Event('resize'));
@@ -1980,9 +1981,17 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     const el = node && node.closest && node.closest(TGT);
     if (!el || el.id === 'sos' || el.closest('#sos') || el.closest('#sosbg') || el.dataset.gone) return;
     el.getAnimations().forEach(a => a.cancel()); el.dataset.gone = '1'; el.dataset.fell = '1'; el.style.visibility = 'hidden'; gone++;
+    if (el.classList.contains('name')) document.querySelectorAll('.name').forEach(n => { n.dataset.gone = '1'; n.style.visibility = 'hidden'; });
   }
   document.addEventListener('pointerover', e => { if (on && e.pointerType !== 'touch') vanish(e.target); });
   document.addEventListener('pointerdown', e => { if (on) vanish(e.target); });
+  /* имя за запотевшим стеклом: стекло перехватывает курсор, поэтому проверяем по координатам */
+  function nameHit(e){
+    if (!on || nm.dataset.gone) return; const r = nm.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    nm.dataset.gone = '1'; gone += 3; [nm, document.querySelector('.name.alt')].forEach(el => { if (el) el.style.visibility = 'hidden'; });
+  }
+  document.addEventListener('pointermove', nameHit, { passive: true }); document.addEventListener('pointerdown', nameHit);
   /* телефон: линия-стиралка посередине экрана, всё, что проезжает через неё при прокрутке, исчезает */
   const touch = matchMedia('(hover: none)').matches;
   const eraser = document.createElement('div'); eraser.id = 'soser'; eraser.setAttribute('aria-hidden', 'true'); document.body.appendChild(eraser);
