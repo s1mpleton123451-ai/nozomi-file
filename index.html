@@ -2205,6 +2205,14 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 .st-seg button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 11px;font:14px var(--body);cursor:pointer}
 .st-seg button[aria-pressed="true"]{border-color:var(--blood);color:var(--blood)}
 .st-row input[type=range]{width:100%;accent-color:var(--blood)}
+.st-seek{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.st-seek input{flex:1;accent-color:var(--blood)}
+.st-seek input:disabled{opacity:1}
+.st-seek em{font:normal 13px var(--mono);color:var(--muted);min-width:40px;text-align:right}
+.st-seek button{flex:none;width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--body);cursor:pointer}
+.st-seek button:hover{border-color:var(--blood);color:var(--blood)}
+.st-seek button:disabled{opacity:.4;cursor:default}
+.st-hint{font-size:13px;color:var(--muted);margin:0 0 14px}
 .st-row .sv{display:flex;align-items:center;gap:8px}.st-row em{font:normal 12px var(--mono);color:var(--muted);min-width:52px;text-align:right}
 .st-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .st-acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 13px;font:14px var(--body);cursor:pointer}
@@ -2218,9 +2226,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     <div class="st-h" id="stTitle">примерить бит</div>
     <div class="st-beat" id="stBeat"></div>
     <div id="stRecPane">
+      <div class="st-seek"><button id="stPv" aria-label="Послушать бит с этого места">▶</button><input type="range" id="stFrom" min="0" max="120" step="0.5" value="0" aria-label="С какого места бита записывать"><em id="stFromV">0:00</em></div>
+      <p class="st-hint">Перемотай бит на место, откуда будешь читать.</p>
       <button class="st-big" id="stRec"><i></i><span>записать голос</span></button>
       <div class="st-meter"><b id="stLvl"></b></div>
-      <div class="st-time"><span id="stT">0:00</span><span>до 0:30</span></div>
+      <div class="st-time"><span id="stT">0:00</span><span id="stMax">до 0:30</span></div>
       <p class="st-note">Бит заиграет сразу, читай поверх. Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере.</p>
     </div>
     <div id="stMixPane" hidden>
@@ -2242,7 +2252,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   const NOTES = { c:0,'c#':1,d:2,'d#':3,e:4,f:5,'f#':6,g:7,'g#':8,a:9,'a#':10,b:11 };
   const SCALE = { major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10] };
   const scaleOf = k => { const m = String(k).toLowerCase().match(/^([a-g]#?)\s*(major|minor)/); return m ? SCALE[m[2]].map(x => (x + NOTES[m[1]]) % 12) : [0,2,4,5,7,9,11]; };
-  let ac = null, beat = null, beatBuf = null, beatRms = .2, beatP = null, stream = null, wlReady = null;
+  let ac = null, beat = null, beatBuf = null, beatRms = .2, recFrom = 0, beatFrom = 0, pv = null, beatP = null, stream = null, wlReady = null;
   let rec = null, raw = null, sr = 48000, tuned = {}, playAt = 0, playOff = 0, renderId = 0;
   const st = { tune: 'hard', fx: 'ocean', vol: 1, off: 0 };
   try { Object.assign(st, JSON.parse(localStorage.getItem('nf-studio') || '{}')); } catch (e) {}
@@ -2259,9 +2269,26 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sr = ac.sampleRate; }
     ac.resume();
     beatBuf = null; beatP = fetch(b.f).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { beatBuf = x; const d = x.getChannelData(0); let q = 0, c = 0; for (let i = 0; i < d.length; i += 7) { q += d[i] * d[i]; c++; } beatRms = Math.sqrt(q / Math.max(1, c)) || .2; return x; });
+    recFrom = 0; setSeekMax(b.dur || 120); beatP.then(x => setSeekMax(x.duration)).catch(() => {});
     showRec(); box.hidden = false; $s('stRec').focus();
   };
-  function showRec(){ renderId++; stopPlay(); $s('stRecPane').hidden = false; $s('stMixPane').hidden = true; $s('stT').textContent = '0:00'; $s('stLvl').style.width = 0; setRecBtn(false); }
+  function showRec(){ renderId++; stopPlay(); stopPv(); seekLock(false); seekPaint(recFrom); $s('stRecPane').hidden = false; $s('stMixPane').hidden = true; $s('stT').textContent = '0:00'; $s('stLvl').style.width = 0; setRecBtn(false); }
+  /* перемотка: с какого места бита писать, можно послушать заранее */
+  function seekLock(on){ $s('stFrom').disabled = on; $s('stPv').disabled = on; }
+  function setSeekMax(d){ const f = $s('stFrom'); f.max = Math.max(0, Math.floor(d - 3)); if (recFrom > +f.max) recFrom = +f.max; seekPaint(recFrom); maxPaint(); }
+  function maxPaint(){ const d = beatBuf ? beatBuf.duration : (beat && beat.dur) || 120; $s('stMax').textContent = 'до ' + mm(Math.min(MAX, d - recFrom)); }
+  function seekPaint(t){ $s('stFrom').value = t; $s('stFromV').textContent = mm(t); }
+  function stopPv(){ if (pv) { const p = pv; pv = null; try { p.s.stop(); } catch (e) {} } $s('stPv').textContent = '▶'; }
+  function startPv(){
+    stopPv(); if (!beatBuf) { $s('stPv').textContent = '…'; beatP.then(() => { if (!box.hidden && !rec) startPv(); }); return; }
+    ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = beatBuf; g.gain.value = .85; s.connect(g); g.connect(ac.destination);
+    const at = ac.currentTime + .02; s.start(at, recFrom); pv = { s, at, from: recFrom }; const me = pv;
+    s.onended = () => { if (pv === me) stopPv(); };
+    $s('stPv').textContent = '❚❚';
+    const tk = () => { if (pv !== me) return; seekPaint(Math.min(+$s('stFrom').max, me.from + ac.currentTime - me.at)); requestAnimationFrame(tk); }; requestAnimationFrame(tk);
+  }
+  $s('stPv').onclick = () => { if (pv) { recFrom = +$s('stFrom').value; stopPv(); seekPaint(recFrom); } else startPv(); };
+  $s('stFrom').oninput = e => { recFrom = +e.target.value; $s('stFromV').textContent = mm(recFrom); maxPaint(); if (pv) startPv(); };
   function setRecBtn(on){ const r = $s('stRec'); r.classList.toggle('on', on); r.querySelector('span').textContent = on ? 'стоп' : 'записать голос'; }
 
   const WL = `class R extends AudioWorkletProcessor{constructor(){super();this.on=true;this.b=new Float32Array(4096);this.p=0;this.f=-1;this.port.onmessage=()=>{this.flush();this.on=false}}
@@ -2290,15 +2317,16 @@ registerProcessor('nf-rec',R)`;
     const mic = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 'nf-rec'), an = ac.createAnalyser(), z = ac.createGain();
     an.fftSize = 512; z.gain.value = 0; mic.connect(node); mic.connect(an); node.connect(z); z.connect(ac.destination);
     const bs = ac.createBufferSource(), bg = ac.createGain(); bs.buffer = beatBuf; bg.gain.value = .85; bs.connect(bg); bg.connect(ac.destination);
-    const T0 = ac.currentTime + .12, len = Math.min(MAX, beatBuf.duration);
-    bs.start(T0);
+    stopPv(); recFrom = Math.min(recFrom, Math.max(0, beatBuf.duration - 3)); seekLock(true);
+    const T0 = ac.currentTime + .12, len = Math.min(MAX, beatBuf.duration - recFrom);
+    bs.start(T0, recFrom);
     const chunks = []; node.port.onmessage = e => chunks.push(e.data);
-    rec = { mic, node, an, z, bs, T0, len, chunks, buf: new Float32Array(an.fftSize) };
+    rec = { mic, node, an, z, bs, T0, len, from: recFrom, chunks, buf: new Float32Array(an.fftSize) };
     setRecBtn(true); window.__nf.goal('beat_try_rec');
     const tick = () => {
       if (!rec) return;
       const t = ac.currentTime - rec.T0;
-      $s('stT').textContent = mm(Math.max(0, t));
+      $s('stT').textContent = mm(Math.max(0, t)); seekPaint(Math.min(+$s('stFrom').max, rec.from + Math.max(0, t)));
       rec.an.getFloatTimeDomainData(rec.buf); let p = 0; for (const v of rec.buf) p = Math.max(p, Math.abs(v));
       $s('stLvl').style.width = Math.min(100, p * 140) + '%';
       if (t >= rec.len) return stopRec();
@@ -2313,7 +2341,7 @@ registerProcessor('nf-rec',R)`;
     r.node.port.postMessage('stop');
     setTimeout(() => {
       r.mic.disconnect(); r.node.disconnect(); r.z.disconnect();
-      setRecBtn(false);
+      setRecBtn(false); seekLock(false); beatFrom = r.from;
       if (dur < 1.5) { busy(''); window.__nf.toast('Слишком коротко. Запиши хотя бы пару строк.'); return; }
       /* голос по времени бита: кадр микрофона минус задержка вывода и ввода */
       const lat = Math.round(((ac.outputLatency || 0) + (ac.baseLatency || 0) + .01) * sr), f0 = Math.round(r.T0 * sr);
@@ -2444,7 +2472,7 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
   }
 
   /* ---------- сведение: слушаем вживую (ползунки без пересчёта), файл сводим офлайн ---------- */
-  const mixLen = () => Math.min(beatBuf.duration, raw.length / sr + 1.5);
+  const mixLen = () => Math.min(beatBuf.duration - beatFrom, raw.length / sr + 1.5);
   function graph(c, t0, from){
     const v = tuned[st.tune]; if (!v) return null;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 0;
@@ -2453,7 +2481,7 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
     const vs = c.createBufferSource(), vg = c.createGain(); vs.buffer = vb; vg.gain.value = st.vol * autoK(); vs.connect(vg);
     voiceChain(c, vg, st.fx).connect(lim); lim.connect(c.destination);
     const end = mixLen(), off = st.off / 1000, vt = from - off;
-    bsrc.start(t0, from); bsrc.stop(t0 + Math.max(0, end - from));
+    bsrc.start(t0, beatFrom + from); bsrc.stop(t0 + Math.max(0, end - from));
     if (vt >= 0) { if (vt < vb.duration) vs.start(t0, vt); } else vs.start(t0 - vt);
     return { bsrc, vs, vg, lim };
   }
@@ -2520,7 +2548,7 @@ for(const m of['hard','soft']){const d=autotune(off,m,sr,sc);postMessage({id,k:m
 
   function close(){
     if (rec) { try { rec.bs.stop(); } catch (e) {} rec.node.port.postMessage('stop'); rec.mic.disconnect(); rec.node.disconnect(); rec = null; }
-    stopPlay(); playOff = 0; raw = null; tuned = {}; renderId++;
+    stopPlay(); stopPv(); seekLock(false); playOff = 0; raw = null; tuned = {}; renderId++;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     box.hidden = true;
