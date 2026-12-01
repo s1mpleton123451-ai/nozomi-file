@@ -993,6 +993,8 @@ $('#beatList').addEventListener('click', e => {
   if (e.target.closest('.try')) { if (window.openStudio) openStudio(+row.dataset.i); return; }
   toggle(+row.dataset.i);
 });
+/* мост для «примерить бит» (его код в отдельном скрипте внизу) */
+window.__nf = { beat: i => list[i], buy, goal, toast, stopMain(){ try { audio.pause(); if (scW) scW.pause(); } catch (e) {} } };
 /* --- Яндекс Метрика: все действия посетителей --- */
 function goal(name, params){ try { ym(114755635, 'reachGoal', name, params || {}); } catch (e) {} }
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4200); }
@@ -2249,10 +2251,10 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   const busy = t => { $s('stBusy').textContent = t || ''; };
 
   window.openStudio = i => {
-    const b = list[i]; if (!b) return;
-    if (!(window.AudioContext || window.webkitAudioContext) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Этот браузер не умеет записывать звук. Открой сайт в Chrome или Safari.'); return; }
-    try { if (window.__introKill) window.__introKill(); audio.pause(); if (scW) scW.pause(); } catch (e) {}
-    beat = b; goal('beat_try', { beat: b.title + ' ' + b.bpm });
+    const N = window.__nf; if (!N) return; const b = N.beat(i); if (!b) return;
+    if (!(window.AudioContext || window.webkitAudioContext) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { N.toast('Этот браузер не умеет записывать звук. Открой сайт в Chrome или Safari.'); return; }
+    try { if (window.__introKill) window.__introKill(); } catch (e) {} N.stopMain();
+    beat = b; window.__nf.goal('beat_try', { beat: b.title + ' ' + b.bpm });
     $s('stBeat').innerHTML = `${b.title}<small>${b.bpm} bpm · автотюн подстроится под лад бита</small>`;
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sr = ac.sampleRate; }
     ac.resume();
@@ -2280,7 +2282,7 @@ registerProcessor('nf-rec',R)`;
       $s('stRec').disabled = false;
     } catch (e) {
       $s('stRec').disabled = false; setRecBtn(false);
-      toast(e && e.name === 'NotAllowedError' ? 'Нужен доступ к микрофону: разреши его в адресной строке.' : 'Не получилось включить запись в этом браузере.');
+      window.__nf.toast(e && e.name === 'NotAllowedError' ? 'Нужен доступ к микрофону: разреши его в адресной строке.' : 'Не получилось включить запись в этом браузере.');
       return;
     }
     const mic = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 'nf-rec'), an = ac.createAnalyser(), z = ac.createGain();
@@ -2290,7 +2292,7 @@ registerProcessor('nf-rec',R)`;
     bs.start(T0);
     const chunks = []; node.port.onmessage = e => chunks.push(e.data);
     rec = { mic, node, an, z, bs, T0, len, chunks, buf: new Float32Array(an.fftSize) };
-    setRecBtn(true); goal('beat_try_rec');
+    setRecBtn(true); window.__nf.goal('beat_try_rec');
     const tick = () => {
       if (!rec) return;
       const t = ac.currentTime - rec.T0;
@@ -2310,7 +2312,7 @@ registerProcessor('nf-rec',R)`;
     setTimeout(() => {
       r.mic.disconnect(); r.node.disconnect(); r.z.disconnect();
       setRecBtn(false);
-      if (dur < 1.5) { busy(''); toast('Слишком коротко. Запиши хотя бы пару строк.'); return; }
+      if (dur < 1.5) { busy(''); window.__nf.toast('Слишком коротко. Запиши хотя бы пару строк.'); return; }
       /* голос по времени бита: кадр микрофона минус задержка вывода и ввода */
       const lat = Math.round(((ac.outputLatency || 0) + (ac.baseLatency || 0) + .01) * sr), f0 = Math.round(r.T0 * sr);
       raw = new Float32Array(Math.round(dur * sr));
@@ -2456,17 +2458,17 @@ registerProcessor('nf-rec',R)`;
   }
   const fname = () => `примерка ${beat.title} ${beat.bpm} bpm (prod. nozomi file).wav`;
   $s('stSave').onclick = () => {
-    if (!mixBuf) return; goal('beat_try_save', { beat: beat.title + ' ' + beat.bpm });
+    if (!mixBuf) return; window.__nf.goal('beat_try_save', { beat: beat.title + ' ' + beat.bpm });
     const a = document.createElement('a'); a.href = URL.createObjectURL(wav(mixBuf)); a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   };
   $s('stShare').onclick = async () => {
     if (!mixBuf) return; const f = new File([wav(mixBuf)], fname(), { type: 'audio/wav' });
     if (!navigator.canShare({ files: [f] })) { $s('stSave').click(); return; }
-    goal('beat_try_share', { beat: beat.title + ' ' + beat.bpm });
+    window.__nf.goal('beat_try_share', { beat: beat.title + ' ' + beat.bpm });
     try { await navigator.share({ files: [f], title: 'примерил бит nozomi file', text: 'nozomifile.ru' }); } catch (e) {}
   };
-  $s('stBuy').onclick = () => buy(beat.i);
+  $s('stBuy').onclick = () => window.__nf.buy(beat.i);
 
   function close(){
     if (rec) { try { rec.bs.stop(); } catch (e) {} rec.node.port.postMessage('stop'); rec.mic.disconnect(); rec.node.disconnect(); rec = null; }
