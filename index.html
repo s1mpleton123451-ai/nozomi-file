@@ -2094,7 +2094,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   function loop(now){
     raf = 0; if (!on) return;
     const t = (now - t0) / 1000, b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
-    const pr = Math.min(1, ramp(t, .3, 19) + gone / 80);
+    const pr = ramp(t, .3, 19);   /* только время: одинаково на компьютере и телефоне */
     if (!reduce) { /* дрожь: одно размытие поверх сайта (видеокарта), без перерисовки страницы */
       const amp = (.25 + .8 * ramp(t, 0, 19)) * (1 + 1.5 * b);
       blurL.style.backdropFilter = blurL.style.webkitBackdropFilter = `blur(${(Math.random() * amp).toFixed(2)}px)`;
