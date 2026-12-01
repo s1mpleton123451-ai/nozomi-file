@@ -1725,7 +1725,7 @@ const SPT = 6; /* секунд песни на один оборот диска 
     }
   });
   const up = e => { if (!vDrag) return; const tap = vDrag.tot < 4 && performance.now() - vDrag.t0 < 400 && e && e.type === 'pointerup'; vDrag = null; vDragEnd = performance.now();
-    if (tap && !(src === 'tr' && scCur === txI && !audio.paused)) { if (src === 'tr' && scCur === txI) audio.play(); else playTrack(txI); setTimeout(txPlSync, 60); } d.classList.remove('drag'); try { d.releasePointerCapture(e.pointerId); } catch (x) {} };
+    if (tap) { if (src === 'tr' && scCur === txI) { audio.paused ? audio.play() : audio.pause(); } else playTrack(txI); setTimeout(txPlSync, 60); }   /* тап по диску: играет — стоп, стоит — играть */ d.classList.remove('drag'); try { d.releasePointerCapture(e.pointerId); } catch (x) {} };
   d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); d.addEventListener('lostpointercapture', up);
   addEventListener('pointerup', up, true); addEventListener('blur', () => up({}));
 })();
@@ -2206,8 +2206,14 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 .st-zoom button:hover,.st-edit button:hover,.st-acts button:hover{border-color:var(--ink)}
 .st-tl{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);overscroll-behavior-x:contain}
 .st-tlin{position:relative}
-#stCvB{display:block;touch-action:pan-x;cursor:pointer}
-#stCvT{display:block;touch-action:pan-y;cursor:text;border-top:1px solid var(--line)}
+#stCvR{display:block;touch-action:pan-x;cursor:pointer}
+#stCvB{display:block;touch-action:none;cursor:ew-resize}
+#stCvT{display:block;touch-action:none;cursor:grab;border-top:1px solid var(--line)}
+#stCvT.sel{cursor:text}
+.st-tool{display:flex}
+.st-tool button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 10px;font:13px var(--body);cursor:pointer}
+.st-tool button+button{border-left:0}
+.st-tool button[aria-pressed="true"]{color:var(--blood);border-color:var(--blood)}
 .st-ph{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none}
 .st-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:40px;margin:8px 0 6px;font-size:13px;color:var(--muted)}
 .st-edit span{margin-right:auto;flex:1 1 220px}
@@ -2237,9 +2243,10 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       <button class="st-play" id="stPlay" aria-label="Играть">▶</button>
       <span class="st-clock"><b id="stPos">0:00.0</b> / <span id="stDur">0:00</span></span>
       <span class="st-lvl" aria-hidden="true"><b id="stLvl"></b></span>
+      <span class="st-tool" role="group" aria-label="Инструмент"><button data-tool="move" aria-pressed="true" title="Тяни дубль, чтобы подвинуть">двигать</button><button data-tool="sel" aria-pressed="false" title="Протяни по дублю, чтобы выделить кусок">выделять</button></span>
       <span class="st-zoom"><button id="stZo" aria-label="Отдалить">−</button><button id="stZi" aria-label="Приблизить">+</button></span>
     </div>
-    <div class="st-tl" id="stTl"><div class="st-tlin" id="stTlIn"><canvas id="stCvB"></canvas><canvas id="stCvT"></canvas><div class="st-ph" id="stPh"></div></div></div>
+    <div class="st-tl" id="stTl"><div class="st-tlin" id="stTlIn"><canvas id="stCvR"></canvas><canvas id="stCvB"></canvas><canvas id="stCvT"></canvas><div class="st-ph" id="stPh"></div></div></div>
     <div class="st-edit">
       <span id="stSelT"></span>
       <button id="stCut" hidden>вырезать кусок</button>
@@ -2254,13 +2261,14 @@ html.blood .player.loading .pinfo .pt::after{content:none}
         <label class="st-row"><span>питч</span><div class="sv"><input type="range" id="stSemi" min="-12" max="12" step="1" value="0"><em id="stSemiV">0</em></div></label>
       </div>
       <div>
-        <label class="st-row"><span>голос</span><div class="sv"><input type="range" id="stVol" min="30" max="200" value="100"><em id="stVolV">100%</em></div></label>
+        <label class="st-row"><span>бит</span><div class="sv"><input type="range" id="stBvol" min="0" max="150" value="100"><em id="stBvolV">100%</em></div></label>
+        <label class="st-row"><span>голос</span><div class="sv"><input type="range" id="stVol" min="0" max="200" value="100"><em id="stVolV">100%</em></div></label>
         <label class="st-row"><span>сдвиг</span><div class="sv"><input type="range" id="stOff" min="-300" max="300" step="5" value="0"><em id="stOffV">0 мс</em></div></label>
       </div>
     </div>
     <div class="st-busy" id="stBusy"></div>
     <div class="st-acts"><button id="stSave">скачать</button><button id="stShare" hidden>отправить</button><button class="buy" id="stBuy">забрать бит — 1000 ₽</button></div>
-    <p class="st-note">Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере. Пробел — играть или пауза, Delete — вырезать выделенное, Ctrl+Z — отменить.</p>
+    <p class="st-note">Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере. Тяни по волне бита, чтобы перемотать. Пробел — играть или пауза, Delete — вырезать выделенное, Ctrl+Z — отменить.</p>
   </div>
 </div>
 <script>
@@ -2273,7 +2281,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   const scaleOf = k => { const m = String(k).toLowerCase().match(/^([a-g]#?)\s*(major|minor)/); return m ? SCALE[m[2]].map(x => (x + NOTES[m[1]]) % 12) : [0,2,4,5,7,9,11]; };
   let ac = null, beat = null, beatBuf = null, beatP = null, beatRms = .2, beatPk = null, stream = null, wlReady = null, worker = null, sr = 48000;
   let takes = [], byId = new Map(), tidN = 0, takeN = 0, rec = null, live = null, pos = 0, playAt = 0, playFrom = 0, sel = null, undo = [], pps = 10, zmin = 1;
-  const st = { tune: 'hard', fx: 'ocean', vol: 1, off: 0, semi: 0 };
+  const st = { tune: 'hard', fx: 'ocean', vol: 1, bvol: 1, off: 0, semi: 0 }; let tool = 'move';
   try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; } catch (e) {}
   if (st.fx !== 'clean' && st.fx !== 'ocean') st.fx = 'ocean';
   const save = () => { try { localStorage.setItem('nf-studio', JSON.stringify({ tune: st.tune, fx: st.fx })); } catch (e) {} };
@@ -2322,11 +2330,12 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   function draw(){ drawB(); drawT(); ph(); }
   function drawB(){
     const W = Math.max(1, Math.ceil(dur() * pps)); $s('stTlIn').style.width = W + 'px';
-    const x = canvas($s('stCvB'), W, RH + BH), mut = cssv('--muted');
-    x.fillStyle = mut; x.font = '10px ' + cssv('--mono');
+    const mut = cssv('--muted');
+    let x = canvas($s('stCvR'), W, RH); x.fillStyle = mut; x.font = '10px ' + cssv('--mono');
     const step = [1, 2, 5, 10, 15, 30, 60].find(s => s * pps >= 46) || 60;
     for (let t = 0; t <= dur(); t += step) { const px = Math.round(t * pps); x.fillRect(px, RH - 5, 1, 5); x.fillText(mm(t), px + 3, RH - 6); }
-    x.globalAlpha = .55; if (beatPk) wave(x, beatPk, 50, 0, dur(), RH, BH); else x.fillText('гружу бит…', 8, RH + BH / 2 + 3);
+    x = canvas($s('stCvB'), W, BH); x.fillStyle = mut; x.font = '10px ' + cssv('--mono');
+    x.globalAlpha = .55; if (beatPk) wave(x, beatPk, 50, 0, dur(), 0, BH); else x.fillText('гружу бит…', 8, BH / 2 + 3);
     x.globalAlpha = 1;
   }
   const inCut = tk => t => tk.cuts.some(([a, b]) => t >= a && t < b);
@@ -2364,25 +2373,38 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   $s('stZi').onclick = () => zoom(1.7); $s('stZo').onclick = () => zoom(1 / 1.7);
   addEventListener('resize', () => { if (box.hidden) return; const was = pps <= zmin * 1.01; const w = ($s('stTl').clientWidth || 600) - 2; zmin = w / dur(); if (was || pps < zmin) pps = zmin; draw(); });
   const tAt = (cv, e) => { const r = cv.getBoundingClientRect(); return { t: Math.max(0, Math.min(dur(), (e.clientX - r.left) / pps)), y: e.clientY - r.top }; };
-  /* бит и линейка: клик ставит линию (протяжка листает) */
-  { const cv = $s('stCvB'); let d = null;
+  /* линейка: клик ставит линию (протяжка листает таймлайн) */
+  { const cv = $s('stCvR'); let d = null;
     cv.addEventListener('pointerdown', e => { d = e.clientX; });
-    cv.addEventListener('pointerup', e => { if (d != null && Math.abs(e.clientX - d) < 6 && !rec) { sel = null; seek(tAt(cv, e).t); edit(); drawT(); } d = null; });
+    cv.addEventListener('pointerup', e => { if (d != null && Math.abs(e.clientX - d) < 6 && !rec) { seek(tAt(cv, e).t); } d = null; });
     cv.addEventListener('pointercancel', () => { d = null; }); }
-  /* дубли: клик выбирает дубль, протяжка выделяет кусок */
+  /* волна бита: тянешь — линия едет за курсором, отпустил — играет оттуда, если играло */
+  { const cv = $s('stCvB'); let d = null;
+    const to = e => { pos = tAt(cv, e).t; ph(); };
+    cv.addEventListener('pointerdown', e => { if (rec) return; d = { was: !!live }; stopPlay(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} to(e); });
+    cv.addEventListener('pointermove', e => { if (d) to(e); });
+    const up = e => { if (!d) return; const w = d.was; d = null; if (w) play(pos); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
+  /* дубли: «двигать» — тянешь дубль по времени; «выделять» — протяжка выделяет кусок. Клик выбирает дубль и ставит линию */
   { const cv = $s('stCvT'); let d = null;
     cv.addEventListener('pointerdown', e => {
       if (rec) return; const { t, y } = tAt(cv, e), tk = takes[Math.floor(y / LH)];
       if (!tk || t < tk.start || t > tk.start + tk.len) { sel = null; seek(t); edit(); drawT(); return; }
-      d = { tk, t0: t, x: e.clientX }; sel = { tk, a: t, b: t }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawT(); edit();
+      d = { tk, t0: t, x: e.clientX, s0: tk.start, moved: false }; sel = { tk, a: t, b: t }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawT(); edit();
     });
     cv.addEventListener('pointermove', e => {
-      if (!d) return; const { t } = tAt(cv, e), c = Math.max(d.tk.start, Math.min(d.tk.start + d.tk.len, t));
-      sel = { tk: d.tk, a: Math.min(d.t0, c), b: Math.max(d.t0, c) }; drawT(); edit();
+      if (!d) return; const { t } = tAt(cv, e);
+      if (Math.abs(e.clientX - d.x) >= 4) d.moved = true; if (!d.moved) return;
+      if (tool === 'move') { d.tk.start = Math.max(0, Math.min(dur() - d.tk.len, d.s0 + t - d.t0)); sel = { tk: d.tk, a: d.tk.start, b: d.tk.start }; }
+      else { const c = Math.max(d.tk.start, Math.min(d.tk.start + d.tk.len, t)); sel = { tk: d.tk, a: Math.min(d.t0, c), b: Math.max(d.t0, c) }; }
+      drawT(); edit();
     });
-    const up = e => { if (!d) return; if (Math.abs(e.clientX - d.x) < 5) { sel = { tk: d.tk, a: d.t0, b: d.t0 }; seek(d.t0); } d = null; drawT(); edit(); };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; }); }
-
+    const up = () => { if (!d) return; const q = d; d = null;
+      if (!q.moved) { sel = { tk: q.tk, a: q.t0, b: q.t0 }; seek(q.t0); }
+      else if (tool === 'move' && q.tk.start !== q.s0) { undo.push({ t: 'move', tk: q.tk, from: q.s0 }); replay(); }
+      drawT(); edit(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; box.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $s('stCvT').classList.toggle('sel', tool === 'sel'); edit(); });
   /* ---------- правка ---------- */
   function edit(){
     const has = sel && takes.includes(sel.tk), range = has && sel.b - sel.a > .05;
@@ -2390,16 +2412,16 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     if (has) $s('stMute').textContent = sel.tk.mute ? 'включить дубль' : 'заглушить дубль';
     $s('stSelT').textContent = rec ? 'Пишу. Нажми «стоп», когда закончишь.'
       : range ? `Выделено ${mmf(sel.a)}–${mmf(sel.b)} в дубле ${sel.tk.n}.`
-      : has ? `Дубль ${sel.tk.n}. Протяни по нему, чтобы выделить кусок.`
-      : takes.length ? 'Нажми на дубль, чтобы выбрать его. Новый дубль ляжет отдельной дорожкой с белой линии.'
-      : 'Поставь белую линию кликом по биту, нажми «запись» и читай поверх.';
+      : has ? (tool === 'move' ? `Дубль ${sel.tk.n}. Тяни его, чтобы подвинуть. Чтобы вырезать кусок, включи «выделять».` : `Дубль ${sel.tk.n}. Протяни по нему, чтобы выделить кусок.`)
+      : takes.length ? 'Тяни дубли, чтобы двигать. Новый дубль ляжет отдельной дорожкой с белой линии.'
+      : 'Поставь белую линию: тяни по волне бита. Потом нажми «запись» и читай поверх.';
   }
   $s('stCut').onclick = () => { if (!sel || sel.b - sel.a <= .05) return; const tk = sel.tk; tk.cuts.push([sel.a - tk.start, sel.b - tk.start]); undo.push({ t: 'cut', tk }); sel = { tk, a: sel.a, b: sel.a }; changed(); };
   $s('stMute').onclick = () => { if (!sel) return; sel.tk.mute = !sel.tk.mute; undo.push({ t: 'mute', tk: sel.tk }); changed(); };
   $s('stDel').onclick = () => { if (!sel) return; const i = takes.indexOf(sel.tk); if (i < 0) return; takes.splice(i, 1); undo.push({ t: 'del', tk: sel.tk, i }); sel = null; changed(); };
   $s('stUndo').onclick = () => {
     if (rec) return; const u = undo.pop(); if (!u) return;
-    if (u.t === 'cut') u.tk.cuts.pop(); else if (u.t === 'mute') u.tk.mute = !u.tk.mute;
+    if (u.t === 'cut') u.tk.cuts.pop(); else if (u.t === 'mute') u.tk.mute = !u.tk.mute; else if (u.t === 'move') u.tk.start = u.from;
     else if (u.t === 'del') takes.splice(Math.min(u.i, takes.length), 0, u.tk);
     else if (u.t === 'rec') { const i = takes.indexOf(u.tk); if (i >= 0) takes.splice(i, 1); }
     sel = takes.includes(u.tk) ? { tk: u.tk, a: u.tk.start, b: u.tk.start } : null; changed();
@@ -2473,7 +2495,28 @@ registerProcessor('nf-rec',R)`;
   $s('stRec').onclick = () => rec ? stopRec() : startRec();
 
   /* ---------- обработка голоса (фоновый поток) ---------- */
+  /* питч как SoundShifter: длина та же, а высота и тембр уезжают вместе (вверх — мультяшнее, вниз — темнее).
+     Сначала растягиваем во времени без смены высоты (WSOLA), потом переигрываем быстрее/медленнее. */
+  function shift(x, semi, sr){
+    if (!semi) return x;
+    const r = Math.pow(2, semi / 12), W = Math.round(sr * .032) & ~1, Hs = W / 2, Ha = Hs / r, tol = Math.round(sr * .01), N = x.length;
+    const y = new Float32Array(Math.ceil(N * r) + W * 2), win = new Float32Array(W);
+    for (let i = 0; i < W; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / W);
+    let prev = 0;
+    for (let k = 0; ; k++) {
+      const nom = Math.round(k * Ha); if (nom + W > N) break;
+      let best = nom;
+      if (k) { const nat = prev + Hs; let bc = -Infinity;
+        for (let d = -tol; d <= tol; d += 4) { const c0 = nom + d; if (c0 < 0 || c0 + W > N) continue; let c = 0; for (let j = 0; j < Hs && nat + j < N; j += 6) c += x[c0 + j] * x[nat + j]; if (c > bc) { bc = c; best = c0; } } }
+      prev = best; const o = k * Hs;
+      for (let j = 0; j < W; j++) y[o + j] += x[best + j] * win[j];
+    }
+    const out = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const p = i * r, a = Math.floor(p), f = p - a; if (a + 1 >= y.length) break; out[i] = y[a] * (1 - f) + y[a + 1] * f; }
+    return out;
+  }
   function autotune(x, mode, sr, sc, semi){
+    if (mode === 'off') return shift(x, semi, sr);
     const D = Math.max(1, Math.round(sr / 12000)), fs = sr / D, n = Math.floor(x.length / D), y = new Float32Array(n);
     for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < D; j++) s += x[i * D + j]; y[i] = s / D; }
     const W = 384, H = 96, minL = Math.floor(fs / 900), maxL = Math.ceil(fs / 75), F = Math.max(0, Math.floor((n - W - maxL) / H));
@@ -2504,7 +2547,7 @@ registerProcessor('nf-rec',R)`;
         prev = t; c = t - m;
         if (mode === 'soft') { const a = 1 - Math.exp(-hop / .05); cs += (c * .75 - cs) * a; c = cs; }
       }
-      ratio[k] = Math.pow(2, (c + sh) / 12);
+      ratio[k] = Math.pow(2, c / 12);
     }
     const fr = i => Math.min(F - 1, Math.max(0, Math.round((i / D - W / 2) / H)));
     /* PSOLA */
@@ -2519,8 +2562,9 @@ registerProcessor('nf-rec',R)`;
       ts += Ps;
     }
     for (let i = 0; i < N; i++) out[i] /= Math.max(ws[i], 1);
-    return out;
-  }  function clean(x, sr){
+    return shift(out, semi, sr);
+  }
+  function clean(x, sr){
     const n = x.length, fl = Math.round(sr * .02), F = Math.ceil(n / fl), e = new Float32Array(F);
     for (let k = 0; k < F; k++) { let s = 0, c = 0; for (let i = k * fl; i < Math.min(n, (k + 1) * fl); i++) { s += x[i] * x[i]; c++; } e[k] = Math.sqrt(s / Math.max(1, c)); }
     const sorted = Array.from(e).sort((a, b) => a - b), floor = sorted[Math.floor(F * .1)] || 0, top = sorted[Math.floor(F * .97)] || 0;
@@ -2531,7 +2575,8 @@ registerProcessor('nf-rec',R)`;
     const k = p > 1e-5 && ar > 1e-6 ? Math.min(.1 / ar, .9 / p, 16) : 1;   /* громкость голоса ≈ −20 дБ по пропетому, пики не выше −1 дБ */
     for (let i = 0; i < n; i++) y[i] *= k;
     return y;
-  }  const WK = () => `const clean=${clean};const autotune=${autotune};
+  }
+  const WK = () => `const clean=${clean};const shift=${shift};const autotune=${autotune};
 onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m.x,m.mode,m.sr,m.sc,m.semi);postMessage({tid:m.tid,kind:m.kind,k:m.k,d},[d.buffer])}`;
   function job(tk, kind, k){
     const m = { tid: tk.id, kind, k, sr, sc: scaleOf(beat.k) };
@@ -2575,13 +2620,14 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     const n = Math.round(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += (Math.random() * 2 - 1 - lp) * damp; d[i] = lp * Math.pow(1 - i / n, 3); } }
     return b;
-  }  function voiceChain(c, inp, fx){
+  }
+  function voiceChain(c, inp, fx){
     const bq = (type, f, g, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (g != null) b.gain.value = g; if (q != null) b.Q.value = q; return b; };
     const comp = (t, r, at, rl, kn) => { const k = c.createDynamicsCompressor(); k.threshold.value = t; k.ratio.value = r; k.attack.value = at; k.release.value = rl; k.knee.value = kn; return k; };
     const sat = drive => { const w = c.createWaveShaper(), cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; cv[i] = Math.tanh(x * drive) / Math.tanh(drive); } w.curve = cv; w.oversample = '2x'; return w; };
     const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
     const link = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
-    const out = gain({ clean: .375, ocean: .315 }[fx] || .35);   /* выход откалиброван: голос на ~7 дБ тише бита */
+    const out = gain({ clean: .26, ocean: .195 }[fx] || .25);   /* выход откалиброван под autoK */
     /* общая основа: срез гула, двухступенчатая компрессия (быстрая ловит пики, медленная выравнивает), де-эссер полкой */
     const base = (hp, mud, pres, air, makeup) => link(inp, bq('highpass', hp, null, .7), bq('peaking', 320, mud, 1.1),
       comp(-18, 6, .002, .06, 3), comp(-26, 3, .02, .25, 10),
@@ -2589,12 +2635,26 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     const verb = (from, sec, damp, wet, hp, lp) => { const cv = c.createConvolver(), pd = c.createDelay(.2); pd.delayTime.value = .03; cv.buffer = irBuf(c, sec, damp); link(from, gain(wet), bq('highpass', hp, null, .7), bq('lowpass', lp, null, .7), pd, cv, out); };
     const echo = (from, t, fbv, wet, pan, lp) => { const d = c.createDelay(2), fb = gain(fbv), f = bq('lowpass', lp, null, .7), h = bq('highpass', 400, null, .7), pn = c.createStereoPanner(); d.delayTime.value = t; pn.pan.value = pan; link(from, gain(wet), h, d, f, pn, out); f.connect(fb); fb.connect(d); };
     const beatT = 60 / beat.bpm;
+    /* делит полосу на низ и верх (Linkwitz-Riley: в сумме ровно), верх давит отдельный компрессор — как де-эссер / многополосник */
+    const band = (from, f, t, r, at, rl) => { const sum = gain(1); link(from, bq('lowpass', f, null, .707), bq('lowpass', f, null, .707), sum); link(from, bq('highpass', f, null, .707), bq('highpass', f, null, .707), comp(t, r, at, rl, 4), sum); return sum; };
+    const lowBand = (from, f, t, r) => { const sum = gain(1); link(from, bq('lowpass', f, null, .707), bq('lowpass', f, null, .707), comp(t, r, .01, .15, 6), sum); link(from, bq('highpass', f, null, .707), bq('highpass', f, null, .707), sum); return sum; };
     if (fx === 'ocean') {
-      /* тихий океан: тёмный, широкий, голос впереди, хвост сзади. Дабл по сторонам, длинный тёмный зал, тихое эхо на 1/4 и 3/8 */
-      const v = base(130, -4, 2600, 1.5, 2.2); const dry = link(v, bq('lowpass', 12000, null, .7)); dry.connect(out);
-      [[.017, -.7, 1], [.026, .7, -1]].forEach(([t, p]) => { const d = c.createDelay(.1), pn = c.createStereoPanner(); d.delayTime.value = t; pn.pan.value = p; link(dry, bq('lowpass', 7000, null, .7), gain(.22), d, pn, out); });
-      verb(dry, 3.2, .22, .28, 350, 5500);
-      echo(dry, beatT, .12, .045, -.45, 2200); echo(dry, beatT * 1.5, .1, .03, .45, 1900);   /* эхо еле слышно, только хвост */
+      /* тихий океан — цепочка Никиты из FL, без ревера.
+         Insert 4: Pro-Q 3 → Pro-C 2 → Pro-MB → Virtual Mix Rack → CLA-2A → RVox → Sibilance, EQ микшера: срез 90 Гц, 1,5 кГц −5,2.
+         Insert 5: CLA-2A → DeEsser → Pro-Q 4 → Fruity Delay 3, EQ микшера: срез 90 Гц. */
+      let v = link(inp, bq('highpass', 90, null, .707), bq('highpass', 90, null, .707),                  /* EQ микшера: 90 Гц */
+        bq('peaking', 240, -3, 1), bq('peaking', 1500, -5.2, 1.2), bq('highshelf', 8000, 2.5),            /* Pro-Q 3 */
+        comp(-24, 4, .003, .08, 6));                                                                       /* Pro-C 2 */
+      v = lowBand(v, 220, -30, 3); v = band(v, 4500, -32, 4, .003, .1);                                     /* Pro-MB: низ и резкий верх */
+      v = link(v, sat(1.25), bq('peaking', 3000, 1.5, .9), gain(1.3),                                      /* Virtual Mix Rack: лёгкая плёнка */
+        comp(-22, 3, .01, .6, 12),                                                                         /* CLA-2A */
+        comp(-30, 8, .004, .14, 10), gain(2));                                                             /* RVox: ровняет всё в одну линию */
+      v = band(v, 6500, -38, 8, .001, .05);                                                                 /* Sibilance */
+      v = link(v, comp(-20, 3, .012, .6, 12), gain(1.4));                                                  /* Insert 5: CLA-2A */
+      v = band(v, 7500, -38, 6, .001, .05);                                                                 /* DeEsser */
+      v = link(v, bq('highpass', 90, null, .707), bq('peaking', 3500, 2, .9), bq('highshelf', 11000, 2)); /* Pro-Q 4 + EQ микшера */
+      v.connect(out);
+      echo(v, beatT * .75, .18, .05, -.35, 2600); echo(v, beatT * .75 * 1.5, .15, .035, .35, 2300);       /* Fruity Delay 3: тихо, только хвост */
     } else {
       /* чистый: ровный, плотный, разборчивый, короткий воздух вокруг */
       const v = base(90, -3, 3200, 2.5, 2); v.connect(out); verb(v, 1.1, .5, .1, 300, 8000);
@@ -2602,12 +2662,12 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     return out;
   }
   /* ---------- сведение: слушаем вживую, файл сводим офлайн ---------- */
-  const autoK = () => Math.min(2, Math.max(.15, beatRms * .7 * .45 / .1));   /* голос ниже бита примерно на 7 дБ */
+  const autoK = () => Math.min(2, Math.max(.15, beatRms * .7 * .45 / .1));   /* уровень на входе цепочки; громкость в миксе задаёт выход пресета */
   function graph(c, t0, from, to){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 0;
-    const bsrc = c.createBufferSource(), bg = c.createGain(); bsrc.buffer = beatBuf; bg.gain.value = .7; bsrc.connect(bg); bg.connect(lim);
+    const bsrc = c.createBufferSource(), bg = c.createGain(); bsrc.buffer = beatBuf; bg.gain.value = .7 * st.bvol; bsrc.connect(bg); bg.connect(lim);
     bsrc.start(t0, from); bsrc.stop(t0 + Math.max(0, to - from));
-    const vg = c.createGain(); vg.gain.value = st.vol * autoK(); voiceChain(c, vg, st.fx).connect(lim); lim.connect(c.destination);
+    const vg = c.createGain(), vf = c.createGain(); vg.gain.value = autoK(); vf.gain.value = st.vol; voiceChain(c, vg, st.fx).connect(vf); vf.connect(lim); lim.connect(c.destination);   /* ползунок «голос» — фейдер после всей обработки, как в микшере */
     const off = st.off / 1000, srcs = [];
     takes.forEach(tk => {
       if (tk.mute) return; const a = voiceArr(tk); if (!a) return;
@@ -2618,7 +2678,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
       if (rel >= 0) s.start(t0, rel); else s.start(t0 - rel);
       srcs.push(s);
     });
-    return { bsrc, vg, lim, srcs };
+    return { bsrc, bg, vg, vf, lim, srcs };
   }
   const curPos = () => live && !rec ? Math.min(dur(), playFrom + ac.currentTime - playAt) : rec ? Math.min(dur(), rec.from + Math.max(0, ac.currentTime - rec.T0)) : pos;
   function play(from){
@@ -2652,13 +2712,15 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
   /* ---------- ручки ---------- */
   function paint(){
     box.querySelectorAll('.st-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st[g.dataset.k]))));
+    $s('stBvol').value = Math.round(st.bvol * 100); $s('stBvolV').textContent = Math.round(st.bvol * 100) + '%';
     $s('stVol').value = Math.round(st.vol * 100); $s('stVolV').textContent = Math.round(st.vol * 100) + '%';
     $s('stOff').value = st.off; $s('stOffV').textContent = (st.off > 0 ? '+' : '') + st.off + ' мс';
     $s('stSemi').value = st.semi; $s('stSemiV').textContent = (st.semi > 0 ? '+' : st.semi < 0 ? '−' : '') + Math.abs(st.semi) + (st.semi ? ' пт' : '');
   }
   box.querySelectorAll('.st-seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[g.dataset.k] = b.dataset.v; save(); paint(); need(); draw(); replay(); }));
   let rt, pt; const later = () => { clearTimeout(rt); rt = setTimeout(replay, 200); };
-  $s('stVol').oninput = e => { st.vol = e.target.value / 100; paint(); if (live) live.vg.gain.setTargetAtTime(st.vol * autoK(), ac.currentTime, .02); };
+  $s('stVol').oninput = e => { st.vol = e.target.value / 100; paint(); if (live) live.vf.gain.setTargetAtTime(st.vol, ac.currentTime, .02); };
+  $s('stBvol').oninput = e => { st.bvol = e.target.value / 100; paint(); if (live) live.bg.gain.setTargetAtTime(.7 * st.bvol, ac.currentTime, .02); };
   $s('stOff').oninput = e => { st.off = +e.target.value; paint(); later(); };
   $s('stSemi').oninput = e => { st.semi = +e.target.value; paint(); clearTimeout(pt); pt = setTimeout(() => { need(); draw(); replay(); }, 300); };
 
@@ -2670,7 +2732,8 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     const d = [...Array(ch)].map((_, i) => b.getChannelData(i)); let o = 44;
     for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, d[c][i])); v.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2; }
     return new Blob([buf], { type: 'audio/wav' });
-  }  const fname = () => `примерка ${beat.title} ${beat.bpm} bpm (prod. nozomi file).wav`;
+  }
+  const fname = () => `примерка ${beat.title} ${beat.bpm} bpm (prod. nozomi file).wav`;
   $s('stSave').onclick = async () => {
     const mixBuf = await renderFile(); if (!mixBuf) return; window.__nf.goal('beat_try_save', { beat: beat.title + ' ' + beat.bpm });
     const a = document.createElement('a'); a.href = URL.createObjectURL(wav(mixBuf)); a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
