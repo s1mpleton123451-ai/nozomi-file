@@ -2221,7 +2221,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 .st-edit button,.st-acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px;font:14px var(--body);cursor:pointer}
 .st-fx{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
 @media (max-width:720px){.st-fx{grid-template-columns:1fr}.st-box{padding:18px 14px 14px}}
-.st-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;margin:10px 0 0;font-size:14px}
+.st-row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin:10px 0 0;font-size:14px}
 .st-row>span{color:var(--muted)}
 .st-seg{display:flex;flex-wrap:wrap;gap:6px}
 .st-seg button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 11px;font:14px var(--body);cursor:pointer}
@@ -2260,11 +2260,15 @@ html.blood .player.loading .pinfo .pt::after{content:none}
         <div class="st-row"><span>автотюн</span><div class="st-seg" data-k="tune"><button data-v="off">выкл</button><button data-v="soft">мягко</button><button data-v="hard">жёстко</button></div></div>
         <div class="st-row"><span>пресет</span><div class="st-seg" data-k="fx"><button data-v="clean">чистый</button><button data-v="ocean">тихий океан</button></div></div>
         <label class="st-row"><span>питч</span><div class="sv"><input type="range" id="stSemi" min="-12" max="12" step="1" value="0"><em id="stSemiV">0</em></div></label>
+        <label class="st-row"><span>компрессия</span><div class="sv"><input type="range" data-fx="comp" min="0" max="100" value="0"><em>0%</em></div></label>
+        <label class="st-row"><span>биткрашер</span><div class="sv"><input type="range" data-fx="crush" min="0" max="100" value="0"><em>0%</em></div></label>
       </div>
       <div>
         <label class="st-row"><span>бит</span><div class="sv"><input type="range" id="stBvol" min="0" max="150" value="100"><em id="stBvolV">100%</em></div></label>
         <label class="st-row"><span>голос</span><div class="sv"><input type="range" id="stVol" min="0" max="200" value="100"><em id="stVolV">100%</em></div></label>
         <label class="st-row"><span>сдвиг</span><div class="sv"><input type="range" id="stOff" min="-300" max="300" step="5" value="0"><em id="stOffV">0 мс</em></div></label>
+        <label class="st-row"><span>ревер</span><div class="sv"><input type="range" data-fx="verb" min="0" max="100" value="0"><em>0%</em></div></label>
+        <label class="st-row"><span>делей</span><div class="sv"><input type="range" data-fx="delay" min="0" max="100" value="0"><em>0%</em></div></label>
       </div>
     </div>
     <div class="st-busy" id="stBusy"></div>
@@ -2281,11 +2285,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   const SCALE = { major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10] };
   const scaleOf = k => { const m = String(k).toLowerCase().match(/^([a-g]#?)\s*(major|minor)/); return m ? SCALE[m[2]].map(x => (x + NOTES[m[1]]) % 12) : [0,2,4,5,7,9,11]; };
   let ac = null, beat = null, beatBuf = null, beatP = null, beatRms = .2, beatPk = null, stream = null, wlReady = null, worker = null, sr = 48000;
-  let takes = [], byId = new Map(), tidN = 0, takeN = 0, rec = null, live = null, pos = 0, playAt = 0, playFrom = 0, sel = null, undo = [], pps = 10, zmin = 1;
-  const st = { tune: 'hard', fx: 'ocean', vol: 1, bvol: 1, off: 0, semi: 0 }; let tool = 'move';
-  try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; } catch (e) {}
+  let beatSh = {}, beatPend = {}, beatKey = '', takes = [], byId = new Map(), tidN = 0, takeN = 0, rec = null, live = null, pos = 0, playAt = 0, playFrom = 0, sel = null, undo = [], pps = 10, zmin = 1;
+  const st = { tune: 'hard', fx: 'ocean', vol: 1, bvol: 1, off: 0, semi: 0, amt: { comp: 0, crush: 0, verb: 0, delay: 0 } }; let tool = 'move';
+  try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; if (v.amt) Object.assign(st.amt, v.amt); } catch (e) {}
   if (st.fx !== 'clean' && st.fx !== 'ocean') st.fx = 'ocean';
-  const save = () => { try { localStorage.setItem('nf-studio', JSON.stringify({ tune: st.tune, fx: st.fx })); } catch (e) {} };
+  const save = () => { try { localStorage.setItem('nf-studio', JSON.stringify({ tune: st.tune, fx: st.fx, amt: st.amt })); } catch (e) {} };
   const mm = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
   const mmf = s => mm(s) + '.' + Math.floor((Math.max(0, s) % 1) * 10);
   const busy = t => { $s('stBusy').textContent = t || ''; };
@@ -2301,11 +2305,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     $s('stBeat').innerHTML = `${b.title}<small>${b.bpm} bpm · автотюн подстроится под лад бита</small>`;
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sr = ac.sampleRate; }
     ac.resume();
-    takes = []; byId = new Map(); takeN = 0; undo = []; sel = null; pos = 0; beatBuf = null; beatPk = null;
+    takes = []; byId = new Map(); takeN = 0; undo = []; sel = null; pos = 0; beatBuf = null; beatPk = null; beatSh = {}; beatPend = {}; beatKey = b.f;
     beatP = fetch(b.f).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => {
       if (beat !== b) return x;
       beatBuf = x; const d = x.getChannelData(0); let q = 0, c = 0; for (let i = 0; i < d.length; i += 7) { q += d[i] * d[i]; c++; } beatRms = Math.sqrt(q / Math.max(1, c)) || .2;
-      beatPk = peaks(d, x.sampleRate, 50); fit(); draw(); return x;
+      beatPk = peaks(d, x.sampleRate, 50); fit(); draw(); need(); return x;
     });
     $s('stShare').hidden = !(navigator.canShare && window.File);
     box.hidden = false; paint(); fit(); draw(); edit(); busy('гружу бит…'); beatP.then(() => busy(''), () => busy('Бит не загрузился. Закрой окно и попробуй ещё раз.'));
@@ -2501,22 +2505,24 @@ registerProcessor('nf-rec',R)`;
      Сначала растягиваем во времени без смены высоты (WSOLA), потом переигрываем быстрее/медленнее. */
   function shift(x, semi, sr){
     if (!semi) return x;
-    const r = Math.pow(2, semi / 12), W = Math.round(sr * .032) & ~1, Hs = W / 2, Ha = Hs / r, tol = Math.round(sr * .01), N = x.length;
-    const y = new Float32Array(Math.ceil(N * r) + W * 2), win = new Float32Array(W);
+    const multi = Array.isArray(x), chs = multi ? x : [x], N = chs[0].length;
+    let m = chs[0]; if (chs.length > 1) { m = new Float32Array(N); for (const c of chs) for (let i = 0; i < N; i++) m[i] += c[i]; }   /* стерео: стык ищем по сумме, каналы режем одинаково */
+    const r = Math.pow(2, semi / 12), W = Math.round(sr * .032) & ~1, Hs = W / 2, Ha = Hs / r, tol = Math.round(sr * .01);
+    const ys = chs.map(() => new Float32Array(Math.ceil(N * r) + W * 2)), win = new Float32Array(W);
     for (let i = 0; i < W; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / W);
     let prev = 0;
     for (let k = 0; ; k++) {
       const nom = Math.round(k * Ha); if (nom + W > N) break;
       let best = nom;
       if (k) { const nat = prev + Hs; let bc = -Infinity;
-        for (let d = -tol; d <= tol; d += 4) { const c0 = nom + d; if (c0 < 0 || c0 + W > N) continue; let c = 0; for (let j = 0; j < Hs && nat + j < N; j += 6) c += x[c0 + j] * x[nat + j]; if (c > bc) { bc = c; best = c0; } } }
+        for (let d = -tol; d <= tol; d += 4) { const c0 = nom + d; if (c0 < 0 || c0 + W > N) continue; let c = 0; for (let j = 0; j < Hs && nat + j < N; j += 6) c += m[c0 + j] * m[nat + j]; if (c > bc) { bc = c; best = c0; } } }
       prev = best; const o = k * Hs;
-      for (let j = 0; j < W; j++) y[o + j] += x[best + j] * win[j];
+      for (let ch = 0; ch < chs.length; ch++) { const x = chs[ch], y = ys[ch]; for (let j = 0; j < W; j++) y[o + j] += x[best + j] * win[j]; }
     }
-    const out = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const p = i * r, a = Math.floor(p), f = p - a; if (a + 1 >= y.length) break; out[i] = y[a] * (1 - f) + y[a + 1] * f; }
-    return out;
+    const outs = ys.map(y => { const out = new Float32Array(N); for (let i = 0; i < N; i++) { const p = i * r, a = Math.floor(p), f = p - a; if (a + 1 >= y.length) break; out[i] = y[a] * (1 - f) + y[a + 1] * f; } return out; });
+    return multi ? outs : outs[0];
   }
+
   function autotune(x, mode, sr, sc, semi){
     if (mode === 'off') return shift(x, semi, sr);
     const D = Math.max(1, Math.round(sr / 12000)), fs = sr / D, n = Math.floor(x.length / D), y = new Float32Array(n);
@@ -2603,16 +2609,24 @@ registerProcessor('nf-rec',R)`;
     return y;
   }
   const WK = () => `const clean=${clean};const shift=${shift};const autotune=${autotune};
-onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m.x,m.mode,m.sr,m.sc,m.semi);postMessage({tid:m.tid,kind:m.kind,k:m.k,d},[d.buffer])}`;
+onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='beat'?shift(m.x,m.semi,m.sr):autotune(m.x,m.mode,m.sr,m.sc,m.semi);postMessage({tid:m.tid,kind:m.kind,k:m.k,semi:m.semi,d},Array.isArray(d)?d.map(a=>a.buffer):[d.buffer])}`;
   function job(tk, kind, k){
-    const m = { tid: tk.id, kind, k, sr, sc: scaleOf(beat.k) };
+    const m = { tid: tk.id, kind, k, sr, sc: scaleOf(beat.k), semi: 0 };
     if (kind === 'clean') m.x = tk.raw; else { const [mode, s] = k.split('|'); m.x = tk.off; m.mode = mode; m.semi = +s; }
-    tk.pend[k] = 1;
+    if (kind !== 'clean') m.sc = m.sc.map(x => (x + ((m.semi % 12) + 12)) % 12);   /* бит тоже сдвинут — лад для автотюна сдвигаем вместе с ним */
+    tk.pend[k] = 1; post(m);
+  }
+  function post(m){
     if (worker === null) { try { worker = new Worker(URL.createObjectURL(new Blob([WK()], { type: 'text/javascript' }))); worker.onmessage = e => got(e.data); } catch (e) { worker = false; } }
     if (worker) worker.postMessage(m);
-    else setTimeout(() => got({ tid: m.tid, kind, k, d: kind === 'clean' ? clean(m.x, sr) : autotune(m.x, m.mode, sr, m.sc, m.semi) }), 20);
+    else setTimeout(() => got({ tid: m.tid, kind: m.kind, k: m.k, semi: m.semi, d: m.kind === 'clean' ? clean(m.x, m.sr) : m.kind === 'beat' ? shift(m.x, m.semi, m.sr) : autotune(m.x, m.mode, m.sr, m.sc, m.semi) }), 20);
   }
   function got(m){
+    if (m.kind === 'beat') {
+      delete beatPend[m.semi]; if (!beatBuf || m.k !== beatKey) return;
+      const b = ac.createBuffer(m.d.length, m.d[0].length, beatBuf.sampleRate); m.d.forEach((a, i) => b.copyToChannel(a, i));
+      beatSh[m.semi] = b; need(); if (m.semi === st.semi) replay(); return;
+    }
     const tk = byId.get(m.tid); if (!tk) return; delete tk.pend[m.k];
     if (m.kind === 'clean') { tk.off = m.d; tk.p['off|0'] = m.d; } else tk.p[m.k] = m.d;
     need();
@@ -2625,8 +2639,9 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
       if (!tk.off) { if (!tk.pend.clean) job(tk, 'clean', 'clean'); continue; }
       if (!tk.p[k] && !tk.pend[k]) job(tk, 'tune', k);
     }
-    const left = takes.filter(t => !t.p[k]).length;
-    busy(left ? (st.tune !== 'off' ? 'автотюн…' : st.semi ? 'меняю питч…' : 'чищу голос…') : '');
+    if (beatBuf && st.semi && !beatSh[st.semi] && !beatPend[st.semi]) { beatPend[st.semi] = 1; const chs = []; for (let c = 0; c < beatBuf.numberOfChannels; c++) chs.push(beatBuf.getChannelData(c).slice()); post({ tid: 0, kind: 'beat', k: beatKey, x: chs, semi: st.semi, sr: beatBuf.sampleRate }); }
+    const left = takes.filter(t => !t.p[k]).length, bl = st.semi && !beatSh[st.semi];
+    busy(left ? (st.tune !== 'off' ? 'автотюн…' : st.semi ? 'меняю питч…' : 'чищу голос…') : bl ? 'меняю питч бита…' : '');
   }
   const takeArr = tk => tk.p[key()] || tk.off || null;
   function takePk(tk){ const a = takeArr(tk); if (!a) return null; if (tk.pkOf !== a) { tk.pk = peaks(a, sr, 100); tk.pkOf = a; } return tk.pk; }
@@ -2681,11 +2696,33 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
   }
   /* ---------- сведение: слушаем вживую, файл сводим офлайн ---------- */
   const autoK = () => Math.min(2, Math.max(.15, beatRms * .7 * .45 / .1));   /* уровень на входе цепочки; громкость в миксе задаёт выход пресета */
+  /* ручные эффекты после пресета: компрессия, биткрашер, ревер и делей — меняются на лету */
+  function fxStage(c, inp){
+    const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (t, f) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = .707; return b; };
+    const cp = c.createDynamicsCompressor(); cp.attack.value = .004; cp.release.value = .12; cp.knee.value = 6;
+    const mk = G(1), dry = G(1), wet = G(0), sh = c.createWaveShaper(), sum = G(1), out = G(1);
+    inp.connect(cp); cp.connect(mk); mk.connect(dry); mk.connect(sh); sh.connect(wet); dry.connect(sum); wet.connect(sum); sum.connect(out);
+    const cv = c.createConvolver(), vs = G(0); cv.buffer = irBuf(c, 2.4, .3); sum.connect(vs); vs.connect(F('highpass', 250)).connect(F('lowpass', 7000)).connect(cv).connect(out);
+    const q = 60 / beat.bpm, dl = c.createDelay(2), dr = c.createDelay(2), fl = G(0), fr = G(0), ds = G(0), pl = c.createStereoPanner(), pr = c.createStereoPanner(), lp = F('lowpass', 3200);
+    dl.delayTime.value = q * .75; dr.delayTime.value = q * .75; pl.pan.value = -.7; pr.pan.value = .7;
+    sum.connect(ds); ds.connect(F('highpass', 300)).connect(lp).connect(dl); dl.connect(pl).connect(out); dl.connect(fl).connect(dr); dr.connect(pr).connect(out); dr.connect(fr).connect(dl);   /* пинг-понг на 3/16 */
+    let bits = 0;
+    const set = (now) => {
+      const a = st.amt, T = (p, v) => now == null ? (p.value = v) : p.setTargetAtTime(v, now, .03);
+      T(cp.threshold, -36 * a.comp / 100); T(cp.ratio, 1 + 11 * a.comp / 100); { const tb = [0, 2.8, 6.8, 5.2, 2.4], u = a.comp / 25, i = Math.min(3, Math.floor(u)), dB = tb[i] + (tb[i + 1] - tb[i]) * (u - i); T(mk.gain, Math.pow(10, -dB / 20)); }   /* компрессор браузера сам поднимает громкость, причём неровно: снимаем подъём по замерам, чтобы ползунок менял плотность, а не громкость */
+      const b = Math.round(16 - 13 * a.crush / 100);
+      if (b !== bits) { bits = b; const n = 4096, k = Math.pow(2, b - 1), cur = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cur[i] = Math.round(x * k) / k; } sh.curve = cur; }
+      T(wet.gain, Math.min(1, a.crush / 60)); T(dry.gain, 1 - Math.min(1, a.crush / 60) * .85);
+      T(vs.gain, .6 * a.verb / 100);
+      T(ds.gain, .5 * a.delay / 100); T(fl.gain, .15 + .4 * a.delay / 100); T(fr.gain, .15 + .4 * a.delay / 100);
+    };
+    set(); return { out, set };
+  }
   function graph(c, t0, from, to){
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; lim.knee.value = 0;
-    const bsrc = c.createBufferSource(), bg = c.createGain(); bsrc.buffer = beatBuf; bg.gain.value = .7 * st.bvol; bsrc.connect(bg); bg.connect(lim);
+    const bsrc = c.createBufferSource(), bg = c.createGain(); bsrc.buffer = (st.semi && beatSh[st.semi]) || beatBuf; bg.gain.value = .7 * st.bvol; bsrc.connect(bg); bg.connect(lim);
     bsrc.start(t0, from); bsrc.stop(t0 + Math.max(0, to - from));
-    const vg = c.createGain(), vf = c.createGain(); vg.gain.value = autoK(); vf.gain.value = st.vol; voiceChain(c, vg, st.fx).connect(vf); vf.connect(lim); lim.connect(c.destination);   /* ползунок «голос» — фейдер после всей обработки, как в микшере */
+    const vg = c.createGain(), vf = c.createGain(); vg.gain.value = autoK(); vf.gain.value = st.vol; const fxs = fxStage(c, voiceChain(c, vg, st.fx)); fxs.out.connect(vf); vf.connect(lim); lim.connect(c.destination);   /* ползунок «голос» — фейдер после всей обработки, как в микшере */
     const off = st.off / 1000, srcs = [];
     takes.forEach(tk => {
       if (tk.mute) return; const a = voiceArr(tk); if (!a) return;
@@ -2696,7 +2733,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
       if (rel >= 0) s.start(t0, rel); else s.start(t0 - rel);
       srcs.push(s);
     });
-    return { bsrc, bg, vg, vf, lim, srcs };
+    return { bsrc, bg, vg, vf, lim, srcs, fxs };
   }
   const curPos = () => live && !rec ? Math.min(dur(), playFrom + ac.currentTime - playAt) : rec ? Math.min(dur(), rec.from + Math.max(0, ac.currentTime - rec.T0)) : pos;
   function play(from){
@@ -2717,6 +2754,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
   async function renderFile(){
     const on = takes.filter(t => !t.mute && takeArr(t));
     if (!beatBuf || !on.length) { window.__nf.toast('Сначала запиши хотя бы один дубль.'); return null; }
+    if (st.semi && !beatSh[st.semi]) { window.__nf.toast('Бит ещё перестраивается под питч. Подожди пару секунд.'); return null; }
     const off = st.off / 1000, a = Math.max(0, Math.min(...on.map(t => t.start + off))), b = Math.min(dur(), Math.max(...on.map(t => t.start + off + t.len)) + 1.5);
     busy('свожу файл…'); await new Promise(r => setTimeout(r, 30));
     const oc = new OfflineAudioContext(2, Math.max(1, Math.round((b - a) * beatBuf.sampleRate)), beatBuf.sampleRate);
@@ -2733,12 +2771,14 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):autotune(m
     $s('stBvol').value = Math.round(st.bvol * 100); $s('stBvolV').textContent = Math.round(st.bvol * 100) + '%';
     $s('stVol').value = Math.round(st.vol * 100); $s('stVolV').textContent = Math.round(st.vol * 100) + '%';
     $s('stOff').value = st.off; $s('stOffV').textContent = (st.off > 0 ? '+' : '') + st.off + ' мс';
+    box.querySelectorAll('[data-fx]').forEach(r => { r.value = st.amt[r.dataset.fx]; r.nextElementSibling.textContent = st.amt[r.dataset.fx] + '%'; });
     $s('stSemi').value = st.semi; $s('stSemiV').textContent = (st.semi > 0 ? '+' : st.semi < 0 ? '−' : '') + Math.abs(st.semi) + (st.semi ? ' пт' : '');
   }
   box.querySelectorAll('.st-seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[g.dataset.k] = b.dataset.v; save(); paint(); need(); draw(); replay(); }));
   let rt, pt; const later = () => { clearTimeout(rt); rt = setTimeout(replay, 200); };
   $s('stVol').oninput = e => { st.vol = e.target.value / 100; paint(); if (live) live.vf.gain.setTargetAtTime(st.vol, ac.currentTime, .02); };
   $s('stBvol').oninput = e => { st.bvol = e.target.value / 100; paint(); if (live) live.bg.gain.setTargetAtTime(.7 * st.bvol, ac.currentTime, .02); };
+  box.querySelectorAll('[data-fx]').forEach(r => r.oninput = () => { st.amt[r.dataset.fx] = +r.value; paint(); save(); if (live) live.fxs.set(ac.currentTime); });
   $s('stOff').oninput = e => { st.off = +e.target.value; paint(); later(); };
   $s('stSemi').oninput = e => { st.semi = +e.target.value; paint(); clearTimeout(pt); pt = setTimeout(() => { need(); draw(); replay(); }, 300); };
 
