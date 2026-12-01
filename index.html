@@ -2222,6 +2222,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
 .st-rack{max-width:620px;margin-top:6px}
 @media (max-width:720px){.st-box{padding:18px 14px 14px}}
 .st-grp{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
+.st-row[hidden]{display:none}
 .st-row{display:grid;grid-template-columns:100px 1fr 58px;align-items:center;gap:14px;min-height:40px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px}
 .st-row>span{color:var(--ink)}
 .st-row em{font:normal 12px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
@@ -2264,22 +2265,22 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       <button id="stUndo" hidden>отменить</button>
     </div>
     <div class="st-rack">
-      <div class="st-grp">громкость</div>
-        <label class="st-row"><span>бит</span><input type="range" id="stBvol" min="0" max="150" value="100" data-def="100"><em id="stBvolV"></em></label>
-        <label class="st-row"><span>голос</span><input type="range" id="stVol" min="0" max="200" value="100" data-def="100"><em id="stVolV"></em></label>
-      <div class="st-grp">голос</div>
+      <div class="st-grp" hidden>громкость</div>
+        <label class="st-row" hidden><span>бит</span><input type="range" id="stBvol" min="0" max="150" value="100" data-def="100"><em id="stBvolV"></em></label>
+        <label class="st-row" hidden><span>голос</span><input type="range" id="stVol" min="0" max="200" value="100" data-def="100"><em id="stVolV"></em></label>
+      <div class="st-grp" hidden>голос</div>
         <div class="st-row"><span>автотюн</span><div class="st-seg" data-k="tune"><button data-v="off">выкл</button><button data-v="soft">мягко</button><button data-v="hard">жёстко</button></div><em></em></div>
-        <label class="st-row"><span>питч</span><input type="range" id="stSemi" min="-12" max="12" step="1" value="0" data-def="0"><em id="stSemiV"></em></label>
-        <label class="st-row"><span>компрессия</span><input type="range" data-fx="comp" min="0" max="100" value="0" data-def="0"><em></em></label>
-        <label class="st-row"><span>ревер</span><input type="range" data-fx="verb" min="0" max="100" value="0" data-def="0"><em></em></label>
-        <label class="st-row"><span>делей</span><input type="range" data-fx="delay" min="0" max="100" value="0" data-def="0"><em></em></label>
-        <label class="st-row"><span>биткрашер</span><input type="range" data-fx="crush" min="0" max="100" value="0" data-def="0"><em></em></label>
-        <label class="st-row"><span>сдвиг</span><input type="range" id="stOff" min="-300" max="300" step="5" value="0" data-def="0"><em id="stOffV"></em></label>
-      <p class="st-tip">Двойной клик по ползунку — вернуть как было.</p>
+        <label class="st-row" hidden><span>питч</span><input type="range" id="stSemi" min="-12" max="12" step="1" value="0" data-def="0"><em id="stSemiV"></em></label>
+        <label class="st-row" hidden><span>компрессия</span><input type="range" data-fx="comp" min="0" max="100" value="0" data-def="0"><em></em></label>
+        <label class="st-row" hidden><span>ревер</span><input type="range" data-fx="verb" min="0" max="100" value="0" data-def="0"><em></em></label>
+        <label class="st-row" hidden><span>делей</span><input type="range" data-fx="delay" min="0" max="100" value="0" data-def="0"><em></em></label>
+        <label class="st-row" hidden><span>биткрашер</span><input type="range" data-fx="crush" min="0" max="100" value="0" data-def="0"><em></em></label>
+        <label class="st-row" hidden><span>сдвиг</span><input type="range" id="stOff" min="-300" max="300" step="5" value="0" data-def="0"><em id="stOffV"></em></label>
+      <p class="st-tip" hidden>Двойной клик по ползунку — вернуть как было.</p>
     </div>
     <div class="st-busy" id="stBusy"></div>
     <div class="st-acts"><button id="stSave">скачать</button><button id="stShare" hidden>отправить</button><button class="buy" id="stBuy">забрать бит — 1000 ₽</button></div>
-    <p class="st-note">Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере. Тяни по волне бита, чтобы перемотать. Пробел — играть или пауза, Delete — вырезать выделенное, Ctrl+Z — отменить.</p>
+    <p class="st-note">Лучше в наушниках, тогда бит не попадёт в микрофон. Запись остаётся только у тебя в браузере. Тяни по волне бита, чтобы перемотать. Пробел — играть или пауза, Ctrl+Z — отменить.</p>
   </div>
 </div>
 <script>
@@ -2293,7 +2294,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   let ac = null, beat = null, beatBuf = null, beatP = null, beatRms = .2, beatPk = null, stream = null, wlReady = null, worker = null, sr = 48000;
   let beatSh = {}, beatPend = {}, beatKey = '', takes = [], byId = new Map(), tidN = 0, takeN = 0, rec = null, live = null, pos = 0, playAt = 0, playFrom = 0, sel = null, undo = [], pps = 10, zmin = 1;
   const st = { tune: 'hard', fx: 'ocean', vol: 1, bvol: 1, off: 0, semi: 0, amt: { comp: 0, crush: 0, verb: 0, delay: 0 } }; let tool = 'move';
-  try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; if (v.amt) Object.assign(st.amt, v.amt); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem('nf-studio') || '{}'); if (v.tune) st.tune = v.tune; if (v.fx) st.fx = v.fx; } catch (e) {}   /* ручек эффектов больше нет: всё по нулям, только автотюн */
   st.fx = 'clean';   /* пресетов больше нет: база чистая, характер задают ползунки */
   const save = () => { try { localStorage.setItem('nf-studio', JSON.stringify({ tune: st.tune, fx: st.fx, amt: st.amt })); } catch (e) {} };
   const mm = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
