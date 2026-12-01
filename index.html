@@ -1949,6 +1949,10 @@ html.blood #sosbg{display:block}
 #sosend .wake button:hover,#sosend .wake button:focus-visible{background:#c3001b;color:#fff}
 @media (hover:none){html.blood #soser{display:block;position:fixed;left:0;right:0;top:45vh;height:1px;z-index:46;pointer-events:none;background:var(--blood);box-shadow:0 0 8px 1px color-mix(in srgb,var(--blood) 70%,transparent),0 0 24px 4px color-mix(in srgb,var(--blood) 25%,transparent)}}
 html.blood .bgmark .drip,html.blood .top b .mk img:last-child{filter:none!important}
+/* лого поверх «тихого океана»: проступает вместе со стеной и вибрирует на басе */
+html.blood .bgmark{z-index:46}
+html.blood .bgmark .ink{opacity:calc(var(--mark-op) + var(--sosk,0) * .8)!important;filter:brightness(.3) sepia(1) saturate(6) hue-rotate(-50deg)!important;transition:none}
+html.blood .bgmark .drip{opacity:calc(.55 + var(--sosk,0) * .45)!important}
 html.blood .name{font-size:clamp(34px,7.2vw,96px);letter-spacing:-.03em}
 html.blood .player.loading .pinfo .pt::after{content:none}
 </style>
@@ -2081,7 +2085,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       const wa = ramp(t, 12, 30) * (1.2 + 3 * b);
       wall.style.filter = wa > .05 ? `blur(${(Math.random() * wa).toFixed(2)}px)` : '';
     }
-    { const pr = Math.min(1, ramp(t, .5, 10) + gone / 25);
+    { const pr = Math.min(1, ramp(t, .5, 10) + gone / 25); H.style.setProperty('--sosk', pr.toFixed(3));
       wall.style.opacity = (.1 + .9 * Math.min(1, pr * 1.4)).toFixed(3);
       wall.style.zIndex = pr > .25 ? '45' : ''; const bg = ramp(pr, .4, .95);
       wall.style.background = bg > 0 ? `rgba(251,245,244,${bg.toFixed(3)})` : '';
@@ -2127,7 +2131,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       wall.textContent = 'тихий океан '.repeat(Math.ceil(n * 21 / 12));
       t0 = performance.now(); nextFall = 0; if (!raf) raf = requestAnimationFrame(loop);
     } else {
-      wall.style.translate = wall.style.filter = wall.style.opacity = wall.style.zIndex = wall.style.background = wall.style.fontWeight = wall.style.webkitTextStroke = '';
+      H.style.removeProperty('--sosk'); wall.style.translate = wall.style.filter = wall.style.opacity = wall.style.zIndex = wall.style.background = wall.style.fontWeight = wall.style.webkitTextStroke = '';
       shakeEls().forEach(el => { el.style.translate = ''; el.style.filter = ''; });
       unfall(); stopEnd();
     }
