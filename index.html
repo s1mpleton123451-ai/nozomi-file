@@ -2272,7 +2272,7 @@ registerProcessor('nf-rec',R)`;
   async function startRec(){
     try {
       try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
       await ac.resume();
       if (!ac.audioWorklet) throw new Error('worklet');
       if (!wlReady) wlReady = ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WL], { type: 'text/javascript' })));
@@ -2318,6 +2318,7 @@ registerProcessor('nf-rec',R)`;
       raw = new Float32Array(Math.round(dur * sr));
       for (const c of r.chunks) { const o = c.f - f0 - lat; for (let j = 0; j < c.d.length; j++) { const k = o + j; if (k >= 0 && k < raw.length) raw[k] = c.d[j]; } }
       tuned = {};
+      { let p = 0; for (const v of raw) p = Math.max(p, Math.abs(v)); if (p < .02) window.__nf.toast('Голос почти не слышно. Проверь микрофон: Системные настройки → Конфиденциальность → Микрофон → Chrome.'); }
       $s('stRecPane').hidden = true; $s('stMixPane').hidden = false; $s('stShare').hidden = !(navigator.canShare && window.File);
       paint(); render(true);
     }, 120);
@@ -2372,8 +2373,20 @@ registerProcessor('nf-rec',R)`;
     for (let i = 0; i < N; i++) out[i] /= Math.max(ws[i], 1);
     return out;
   }
+  /* громкость голоса + шумодав между фразами: паузы (ниже шумового пола ×2,5) тише в 8 раз, усиление не больше +24 дБ */
+  function clean(x){
+    const n = x.length, fl = Math.round(sr * .02), F = Math.ceil(n / fl), e = new Float32Array(F);
+    for (let k = 0; k < F; k++) { let s = 0, c = 0; for (let i = k * fl; i < Math.min(n, (k + 1) * fl); i++) { s += x[i] * x[i]; c++; } e[k] = Math.sqrt(s / Math.max(1, c)); }
+    const sorted = Array.from(e).sort((a, b) => a - b), floor = sorted[Math.floor(F * .1)] || 0, top = sorted[Math.floor(F * .97)] || 0;
+    let gate = Math.max(floor * 2.5, top * .03); if (e.filter(v => v <= gate).length > F * .5) gate = 0;   /* глушит больше половины — значит, это голос, а не пауза: шумодав выключен */
+    const y = new Float32Array(n); let g = 1, p = 0;
+    for (let k = 0; k < F; k++) { const want = e[k] > gate ? 1 : .12; for (let i = k * fl; i < Math.min(n, (k + 1) * fl); i++) { g += (want - g) * (want > g ? .02 : .0006); y[i] = x[i] * g; if (Math.abs(y[i]) > p) p = Math.abs(y[i]); } }
+    const k = p > 1e-5 ? Math.min(.5 / p, 16) : 1;
+    for (let i = 0; i < n; i++) y[i] *= k;
+    return y;
+  }
   function getTuned(){
-    if (!tuned.off) { let p = 0; for (const v of raw) p = Math.max(p, Math.abs(v)); const k = p > 1e-4 ? .5 / p : 1; tuned.off = raw.map(v => v * k); }
+    if (!tuned.off) tuned.off = clean(raw);
     if (!tuned[st.tune]) tuned[st.tune] = autotune(tuned.off, st.tune);
     return tuned[st.tune];
   }
