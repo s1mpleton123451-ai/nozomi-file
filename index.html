@@ -1480,6 +1480,10 @@ function fillDisc(i){
   crackReset();
   $('#txrd').hidden = !t;
 }
+addEventListener('nf-stop', () => { /* выход из «нет сил»: плеер исчезает, как будто ничего не играло */
+  try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (x) {}
+  src = 'beat'; cur = -1; scCur = -1; $('#player').classList.remove('show', 'loading'); $('#ptitle').textContent = ''; sync();
+});
 addEventListener('nf-play', e => {
   const i = tracks.findIndex(t => t.f === e.detail.f); if (i < 0) return;
   playTrack(i);
@@ -2099,7 +2103,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       if (k >= 10) {
         clearInterval(A); wall.style.clipPath = '';
         try { a.pause(); a.muted = false; } catch (e) {}
-        setOn(false); scrollTo(0, 0);
+        setOn(false); dispatchEvent(new Event('nf-stop')); scrollTo(0, 0);
         const els = shakeEls(); let j = 0;
         const B = setInterval(() => {
           j++;
