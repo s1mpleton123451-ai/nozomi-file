@@ -1932,6 +1932,11 @@ html.blood .tr:hover .cv img,html.blood .tr.on .cv img{filter:grayscale(.3) sepi
 /* помехи: полосы-сбои, строки развёртки, зерно */
 #sosbg{will-change:filter,opacity;position:fixed;inset:-20px;z-index:-1;pointer-events:none;font:9px/1.18 var(--mono);letter-spacing:.02em;word-spacing:.15em;color:var(--blood);opacity:0;text-align:justify;overflow:hidden;user-select:none;display:none}
 html.blood #sosbg{display:block}
+#sosbg>div{position:absolute;inset:0;overflow:hidden;text-align:justify;will-change:opacity}
+#sosbg .sf{background:#fbf5f4;opacity:0}
+#sosbg .s2{font-weight:700;-webkit-text-stroke:1.6px currentColor;opacity:0}
+#sosblur{position:fixed;inset:0;z-index:44;pointer-events:none;display:none;will-change:backdrop-filter}
+html.blood #sosblur{display:block}
 #soser{display:none}
 #sosend{position:fixed;inset:0;z-index:50;display:none;background:#000;overflow:hidden;touch-action:none}
 #sosend.on{display:block}
@@ -1951,17 +1956,19 @@ html.blood #sosbg{display:block}
 html.blood .bgmark .drip,html.blood .top b .mk img:last-child{filter:none!important}
 /* лого поверх «тихого океана»: проступает вместе со стеной и вибрирует на басе */
 html.blood .bgmark{z-index:46}
-html.blood .bgmark .ink{opacity:calc(var(--mark-op) + var(--sosk,0) * .8)!important;filter:brightness(.3) sepia(1) saturate(6) hue-rotate(-50deg)!important;transition:none}
-html.blood .bgmark .drip{opacity:calc(.55 + var(--sosk,0) * .45)!important}
+html.blood .bgmark .ink{filter:brightness(.3) sepia(1) saturate(6) hue-rotate(-50deg)!important;transition:none;will-change:opacity}
+html.blood .bgmark .drip{will-change:opacity}
 html.blood .name{font-size:clamp(34px,7.2vw,96px);letter-spacing:-.03em}
 html.blood .player.loading .pinfo .pt::after{content:none}
 </style>
-<div id="sosbg" aria-hidden="true"></div>
+<div id="sosblur" aria-hidden="true"></div>
+<div id="sosbg" aria-hidden="true"><div class="sf"></div><div class="s1"></div><div class="s2"></div></div>
 <div id="sosend" aria-live="polite"><div class="water"></div><div class="lyr"><span>Может, кто-нибудь вернётся?</span><span>Может, кто-нибудь заметит</span><span>Как дрожит под мокрой шерстью самый маленький на свете?</span></div><canvas id="soswipe" aria-label="Протри стекло"></canvas><div class="wake"><p>может, кто-нибудь заметит</p><button type="button" id="soswake">проснуться</button></div></div>
 <script>
 (() => {
   const PH = 'у меня больше нет сил';
-  const btn = document.getElementById('sos'), H = document.documentElement, wall = document.getElementById('sosbg');
+  const btn = document.getElementById('sos'), H = document.documentElement, wall = document.getElementById('sosbg'), blurL = document.getElementById('sosblur');
+  const wF = wall.querySelector('.sf'), w1 = wall.querySelector('.s1'), w2 = wall.querySelector('.s2'), mkInk = document.querySelector('.bgmark .ink'), mkDrip = document.querySelector('.bgmark .drip');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let on = false, raf = 0, t0 = 0, nextFall = 0, timers = [], fr = 0;
   /* ── все надписи → «у меня больше нет сил» ── */
@@ -2079,21 +2086,21 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   function loop(now){
     raf = 0; if (!on) return;
     const t = (now - t0) / 1000, b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
-    if (!reduce && (++fr & 1)) {
-      const amp = (.25 + .8 * ramp(t, 0, 25)) * (1 + 1.5 * b);
-      shakeEls().forEach(el => { el.style.filter = `blur(${(Math.random() * amp).toFixed(2)}px)`; });
-      const wa = ramp(t, 12, 30) * (1.2 + 3 * b);
+    const pr = Math.min(1, ramp(t, .3, 14) + gone / 25);
+    if (!reduce) { /* дрожь: одно размытие поверх сайта (видеокарта), без перерисовки страницы */
+      const amp = (.25 + .8 * ramp(t, 0, 14)) * (1 + 1.5 * b);
+      blurL.style.backdropFilter = blurL.style.webkitBackdropFilter = `blur(${(Math.random() * amp).toFixed(2)}px)`;
+      const wa = pr > .25 ? ramp(t, 6, 14) * (1 + 2.5 * b) : 0;
       wall.style.filter = wa > .05 ? `blur(${(Math.random() * wa).toFixed(2)}px)` : '';
     }
-    { const pr = Math.min(1, ramp(t, .3, 6) + gone / 25); H.style.setProperty('--sosk', pr.toFixed(3));
+    { /* только прозрачность слоёв — плавно, без перерисовки текста */
       wall.style.opacity = (.1 + .9 * Math.min(1, pr * 1.4)).toFixed(3);
-      wall.style.zIndex = pr > .25 ? '45' : ''; const bg = ramp(pr, .4, .95);
-      wall.style.background = bg > 0 ? `rgba(251,245,244,${bg.toFixed(3)})` : '';
-      wall.style.fontWeight = pr > .35 ? '700' : '';
-      wall.style.webkitTextStroke = pr > .5 ? `${(1.6 * ramp(pr, .5, 1)).toFixed(2)}px currentColor` : '';
-      /* закрыл экран — резкий обрыв: сайт снова как был */
+      wall.style.zIndex = pr > .25 ? '45' : '';
+      wF.style.opacity = ramp(pr, .4, .95).toFixed(3);
+      w2.style.opacity = ramp(pr, .3, 1).toFixed(3); w1.style.opacity = (1 - .6 * ramp(pr, .3, 1)).toFixed(3);
+      if (mkInk) mkInk.style.opacity = (.07 + .8 * pr).toFixed(3); if (mkDrip) mkDrip.style.opacity = (.55 + .45 * pr).toFixed(3);
       if (pr >= 1 && !endOn) { endOn = true; timers.push(setTimeout(glitchOut, 250)); } }
-    if (t > 3 && now > nextFall) { fallOne(); nextFall = now + Math.max(120, 600 - t * 25) * (.5 + Math.random()); }
+    if (t > 4 && now > nextFall) { fallOne(); nextFall = now + Math.max(200, 1100 - t * 60) * (.5 + Math.random()); }
     raf = requestAnimationFrame(loop);
   }
   /* глич-переход: стена рвётся полосами, кадры мигают, звук заикается как битый диск, потом обычный сайт и пара срывов */
@@ -2128,10 +2135,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     timers.forEach(clearTimeout); timers = [];
     if (v) {
       const n = Math.ceil((innerWidth + 40) * (innerHeight + 40) / 1150 * 1.35);
-      wall.textContent = 'тихий океан '.repeat(Math.ceil(n * 21 / 12));
+      w1.textContent = w2.textContent = 'тихий океан '.repeat(Math.ceil(n * 21 / 12));
       t0 = performance.now(); nextFall = 0; if (!raf) raf = requestAnimationFrame(loop);
     } else {
-      H.style.removeProperty('--sosk'); wall.style.translate = wall.style.filter = wall.style.opacity = wall.style.zIndex = wall.style.background = wall.style.fontWeight = wall.style.webkitTextStroke = '';
+      wall.style.translate = wall.style.filter = wall.style.opacity = wall.style.zIndex = '';
+      [wF, w1, w2, mkInk, mkDrip].forEach(el => { if (el) el.style.opacity = ''; }); blurL.style.backdropFilter = blurL.style.webkitBackdropFilter = '';
       shakeEls().forEach(el => { el.style.translate = ''; el.style.filter = ''; });
       unfall(); stopEnd();
     }
