@@ -2009,7 +2009,10 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     el.style.willChange = 'transform, filter, opacity'; el.style.position = 'relative'; el.style.zIndex = '6';
     const dur = 1900 + Math.random() * 600;
     /* сначала дрожит на месте (размытием), потом проваливается вниз и тает */
-    el.animate([
+    el.animate(touch ? [
+      { transform: 'none', opacity: 1 }, { transform: 'translateX(2px)', offset: .1 }, { transform: 'translateX(-2px)', offset: .2 }, { transform: 'none', opacity: 1, offset: .36, easing: 'cubic-bezier(.5,0,.9,.45)' },
+      { transform: 'translateY(140px) scale(.94)', opacity: 0 }
+    ] : [
       { transform: 'none', filter: 'blur(0px)', opacity: 1 },
       { filter: 'blur(1.6px)', offset: .06 }, { filter: 'blur(.2px)', offset: .12 }, { filter: 'blur(2px)', offset: .18 },
       { filter: 'blur(.3px)', offset: .24 }, { filter: 'blur(2.4px)', offset: .3 }, { transform: 'none', filter: 'blur(.6px)', opacity: 1, offset: .36, easing: 'cubic-bezier(.5,0,.9,.45)' },
@@ -2038,9 +2041,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   /* телефон: линия-стиралка посередине экрана, всё, что проезжает через неё при прокрутке, исчезает */
   const touch = matchMedia('(hover: none)').matches;
   const eraser = document.createElement('div'); eraser.id = 'soser'; eraser.setAttribute('aria-hidden', 'true'); document.body.appendChild(eraser);
+  let erRaf = 0;
   addEventListener('scroll', () => {
-    if (!on || !touch) return; const y = innerHeight * .45;
-    for (let x = 6; x < innerWidth; x += 28) document.elementsFromPoint(x, y).forEach(vanish);
+    if (!on || !touch || erRaf) return;
+    erRaf = requestAnimationFrame(() => { erRaf = 0; const y = innerHeight * .45;
+      for (let x = 10; x < innerWidth; x += 40) { const el = document.elementFromPoint(x, y); if (el) vanish(el); } });
   }, { passive: true });
   /* ── финал: протереть стекло → под ним вода и строчки → музыка тонет, слова стекают → «проснуться» ── */
   const end = document.getElementById('sosend'), wc = document.getElementById('soswipe'), wg = wc.getContext('2d', { willReadFrequently: true });
@@ -2094,8 +2099,11 @@ html.blood .player.loading .pinfo .pt::after{content:none}
   function loop(now){
     raf = 0; if (!on) return;
     const t = (now - t0) / 1000, b = Math.min(1, window.__bassE || 0), j = () => (Math.random() - .5) * 2;
-    const pr = ramp(t, .3, 19);   /* только время: одинаково на компьютере и телефоне */
-    if (!reduce) { /* дрожь: одно размытие поверх сайта (видеокарта), без перерисовки страницы */
+    const au = document.getElementById('audio'), at = (!au.paused && /t03\.m4a/.test(au.src)) ? au.currentTime : 0;
+    /* часы — сам трек: заливка с «Ты не знаешь» до «там, где он», глич ровно на «ни разу не был» (одинаково на компьютере и телефоне) */
+    const pr = at ? ramp(at, 35.4, 49.6) : ramp(t, .3, 15);
+    const glitchNow = at ? at >= 49.88 : t >= 15.3;
+    if (!reduce && !touch) { /* дрожь: одно размытие поверх сайта (видеокарта), без перерисовки страницы */
       const amp = (.25 + .8 * ramp(t, 0, 19)) * (1 + 1.5 * b);
       blurL.style.backdropFilter = blurL.style.webkitBackdropFilter = `blur(${(Math.random() * amp).toFixed(2)}px)`;
       const wa = pr > .25 ? ramp(t, 8, 19) * (1 + 2.5 * b) : 0;
@@ -2107,7 +2115,7 @@ html.blood .player.loading .pinfo .pt::after{content:none}
       wF.style.opacity = ramp(pr, .4, .95).toFixed(3);
       w2.style.opacity = ramp(pr, .3, 1).toFixed(3); w1.style.opacity = (1 - .6 * ramp(pr, .3, 1)).toFixed(3);
       if (mkInk) mkInk.style.opacity = (.07 + .8 * pr).toFixed(3); if (mkDrip) mkDrip.style.opacity = (.55 + .45 * pr).toFixed(3);
-      if (pr >= 1 && !endOn) { endOn = true; timers.push(setTimeout(glitchOut, 250)); } }
+      if (glitchNow && !endOn) { endOn = true; glitchOut(); } }
     if (t > 4 && now > nextFall) { fallOne(); nextFall = now + Math.max(200, 1100 - t * 60) * (.5 + Math.random()); }
     raf = requestAnimationFrame(loop);
   }
@@ -2118,13 +2126,13 @@ html.blood .player.loading .pinfo .pt::after{content:none}
     return pts.length ? `polygon(evenodd, ${pts.join(', ')})` : 'inset(0 0 100% 0)'; }
   function glitchOut(){
     const a = document.getElementById('audio'), R = document.documentElement; let k = 0;
-    const stutterAt = a.currentTime;
+    const stutterAt = /t03\.m4a/.test(a.src) ? 49.9 : a.currentTime;
     const A = setInterval(() => {
       k++;
       wall.style.clipPath = bands(); wall.style.translate = `${((Math.random() - .5) * 80).toFixed(0)}px 0`;
       R.style.filter = Math.random() < .25 ? 'brightness(0)' : Math.random() < .35 ? 'contrast(4) saturate(0)' : '';
-      try { a.currentTime = stutterAt - Math.random() * .12; a.muted = Math.random() < .35; } catch (e) {}
-      if (k >= 10) {
+      try { a.currentTime = stutterAt + (k % 3) * .09 + Math.random() * .05; a.muted = Math.random() < .3; } catch (e) {}
+      if (k >= 16) {
         clearInterval(A); wall.style.clipPath = '';
         try { a.pause(); a.muted = false; } catch (e) {}
         setOn(false); dispatchEvent(new Event('nf-stop')); scrollTo(0, 0);
