@@ -982,7 +982,7 @@ function render(){
   $('#beatList').innerHTML = view.map(b => `
     <div class="beat${b.i===cur?' on':''}" data-i="${b.i}">
       <button class="play" aria-label="${b.i===cur&&!audio.paused?'Пауза':'Играть'}: ${b.title}"><svg viewBox="0 0 16 16">${b.i===cur&&!audio.paused?PAUSE:PLAY}</svg></button>
-      <div class="bt"><div class="k">${b.title}</div><div class="s">тихий океан type${b.w?' · совместно с '+b.w:''}</div></div>
+      <div class="bt"><div class="k">${b.title}</div><div class="s">тихий океан type${b.w?' · совместно с '+b.w:''}${b.t?' · '+b.t:''}</div></div>
       <div class="bpm"><b>${b.bpm}</b> bpm</div>
       <div class="dur">${b.dur?mmss(b.dur):''}</div>
       <div class="acts"><button class="try" aria-label="Примерить свой голос на бит ${b.title}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a2.3 2.3 0 0 0-2.3 2.3v4a2.3 2.3 0 0 0 4.6 0v-4A2.3 2.3 0 0 0 8 1.5zM3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>примерить</span></button><a class="dl" href="${b.f}" download="${b.k.replace(/\s+/g,' ')} ${b.bpm} bpm (prod. тихий океан).mp3" aria-label="Скачать бесплатно: ${b.title}">скачать free</a><button class="buy" aria-label="Купить бит ${b.title} за 1000 рублей">1000 ₽</button></div>
