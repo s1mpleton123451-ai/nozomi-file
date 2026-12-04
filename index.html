@@ -654,6 +654,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
 </script>
 <div class="bgmark" aria-hidden="true"><img class="ink" src="img/logo-ink.png" alt=""><img class="drip" src="img/logo-drip.png" alt=""></div>
 <canvas id="splash" aria-hidden="true"></canvas>
+<button class="theme theme-float lang-float" id="lang" type="button" aria-label="switch language">en</button>
 <button class="theme theme-float" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg></button>
 
 <div class="hero">
@@ -701,6 +702,7 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
         <button class="chip" data-sort="bpm" aria-pressed="false">по темпу</button>
       </div>
     </div>
+    <p class="lic" data-noi18n>free for non-profit use only. credit "prod. тихий океан" in the title</p>
     <div class="beats" id="beatList"></div>
   </div>
 </section>
@@ -983,12 +985,13 @@ function render(){
       <div class="bt"><div class="k">${b.title}</div><div class="s">тихий океан type${b.w?' · совместно с '+b.w:''}</div></div>
       <div class="bpm"><b>${b.bpm}</b> bpm</div>
       <div class="dur">${b.dur?mmss(b.dur):''}</div>
-      <div class="acts"><button class="try" aria-label="Примерить свой голос на бит ${b.title}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a2.3 2.3 0 0 0-2.3 2.3v4a2.3 2.3 0 0 0 4.6 0v-4A2.3 2.3 0 0 0 8 1.5zM3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>примерить</span></button><button class="buy" aria-label="Купить бит ${b.title} за 1000 рублей">1000 ₽</button></div>
+      <div class="acts"><button class="try" aria-label="Примерить свой голос на бит ${b.title}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a2.3 2.3 0 0 0-2.3 2.3v4a2.3 2.3 0 0 0 4.6 0v-4A2.3 2.3 0 0 0 8 1.5zM3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>примерить</span></button><a class="dl" href="${b.f}" download="${b.k.replace(/\s+/g,' ')} ${b.bpm} bpm (prod. тихий океан).mp3" aria-label="Скачать бесплатно: ${b.title}">скачать free</a><button class="buy" aria-label="Купить бит ${b.title} за 1000 рублей">1000 ₽</button></div>
       <div class="bar"></div>
     </div>`).join('') || '<div class="empty">Таких битов нет.</div>';
 }
 $('#beatList').addEventListener('click', e => {
   const row = e.target.closest('.beat'); if (!row) return;
+  if (e.target.closest('.dl')) { const b = list[+row.dataset.i]; goal('free_download', { beat: b.title + ' ' + b.bpm }); return; }
   if (e.target.closest('.buy')) { buy(+row.dataset.i); return; }
   if (e.target.closest('.try')) { if (window.openStudio) openStudio(+row.dataset.i); return; }
   toggle(+row.dataset.i);
@@ -1000,8 +1003,9 @@ function goal(name, params){ try { ym(114755635, 'reachGoal', name, params || {}
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4200); }
 function buy(i){
   const b = list[i]; goal('buy_beat', { beat: b.title + ' ' + b.bpm });
-  const msg = `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за 1000 ₽.`;
-  const done = ok => toast(ok ? 'Текст заявки скопирован. Вставь его в Telegram и отправь.' : 'Напиши в Telegram: ' + msg);
+  const en = window.nfLang === 'en';
+  const msg = en ? `hi! i want to buy the beat "${window.nfTr(b.title)}, ${b.bpm} bpm" for $10.` : `Привет! Хочу купить бит «${b.title}, ${b.bpm} bpm» за 1000 ₽.`;
+  const done = ok => toast(ok ? (en ? 'message copied. paste it in telegram and send.' : 'Текст заявки скопирован. Вставь его в Telegram и отправь.') : (en ? 'write on telegram: ' : 'Напиши в Telegram: ') + msg);
   try { navigator.clipboard.writeText(msg).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   window.open('https://t.me/nozomifile', '_blank', 'noopener');
 }
@@ -2939,7 +2943,7 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
   $s('stBuy').onclick = () => window.__nf.buy(beat.i);
 
   function close(){
-    if (takes.length && !confirm('Закрыть студию? Записанные дубли пропадут. Чтобы сохранить, нажми «скачать».')) return;
+    if (takes.length && !confirm(window.nfLang === 'en' ? 'close the studio? your takes will be lost. press “download” to keep them.' : 'Закрыть студию? Записанные дубли пропадут. Чтобы сохранить, нажми «скачать».')) return;
     if (rec) { rec.node.port.postMessage('stop'); rec.mic.disconnect(); rec.node.disconnect(); rec = null; setRecBtn(false); }
     stopPlay(); takes = []; byId = new Map(); undo = []; sel = null; pos = 0;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -2954,6 +2958,111 @@ onmessage=e=>{const m=e.data;const d=m.kind==='clean'?clean(m.x,m.sr):m.kind==='
     if (e.code === 'Space' && tag !== 'BUTTON' && !(tag === 'INPUT' && e.target.type !== 'range')) { e.preventDefault(); $s('stPlay').click(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && tag !== 'INPUT') { e.preventDefault(); $s('stCut').click(); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $s('stUndo').click(); }
+  });
+})();
+</script>
+
+<style>
+.lang-float{right:calc(60px + env(safe-area-inset-right,0px));font:500 13px var(--body);text-transform:lowercase}
+.lic{font:13px var(--mono);color:var(--muted);margin:0 0 18px;text-transform:none}
+.dl{font:500 14px var(--body);color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--blood);white-space:nowrap}
+html .dl:hover{color:var(--blood)}
+@media (max-width:640px){
+  .beat{grid-template-columns:40px minmax(0,1fr) auto auto}
+  .beat .acts{grid-column:2/-1;grid-row:2;justify-content:flex-start;gap:14px}
+  .beat .acts .buy{margin-left:auto}
+}
+html[lang="en"] h2,html[lang="en"] .label{text-transform:lowercase}
+</style>
+<script>
+/* ===== язык ru / en: переводится только интерфейс, названия и тексты песен остаются как есть ===== */
+(() => {
+  const D = {
+    'композиции':'tracks','биты':'beats','Композиции':'tracks','Биты':'beats','радио тихий океан':'тихий океан radio',
+    'у меня больше нет сил':"i can't take it anymore",'у меня больше':"i can't take",'нет сил':'it anymore',
+    'популярные':'popular','новые':'new','фиты':'features','все':'all','мажор':'major','минор':'minor','по темпу':'by tempo',
+    'Таких битов нет.':'no beats here.','примерить':'try your voice','скачать free':'free download','1000 ₽':'$10','забрать бит — 1000 ₽':'get the beat — $10',
+    'рисовать на стене':'draw on the wall','отменить':'undo','стереть':'clear','оставить тег':'leave a tag','оставляю тег…':'leaving your tag…',
+    'краска кончилась — оставь тег':'out of paint — leave your tag','готово':'done','рисуй одним пальцем · двигай и приближай двумя':'one finger draws · two fingers move and zoom',
+    'тег не отправлен — нажми «рисовать на стене», чтобы вернуться':'tag not sent — press “draw on the wall” to go back','тег на стене':'your tag is on the wall',
+    'нажми «рисовать на стене»':'press “draw on the wall”','стена чистая — оставь первый тег':'the wall is clean — leave the first tag','стена сейчас недоступна':'the wall is unavailable right now',
+    'сначала нарисуй что-нибудь':'draw something first','стена не отвечает — рисунок не пропал, нажми «оставить тег» ещё раз':'the wall is not responding — your drawing is safe, press “leave a tag” again',
+    'прослушиваний':'plays','связь и букинг':'contact & booking','Связь':'contact','Telegram-канал':'telegram channel',
+    'текст':'lyrics','весь текст':'full lyrics','свернуть текст':'hide lyrics','пауза':'pause','слушать':'listen',
+    'плеер загружается…':'player is loading…','SoundCloud не отвечает — нажми ↗ у трека':'soundcloud is not responding — press ↗ on the track',
+    'открыть трек ↗':'open track ↗','проснуться в 2020':'wake up in 2020','нажми на экран':'tap the screen','загрузка':'loading',
+    'двигать':'move','выделять':'select','удалять':'delete','вырезать кусок':'cut selection','заглушить дубль':'mute take','включить дубль':'unmute take','удалить дубль':'delete take',
+    'без автотюна':'no autotune','мягко':'soft','жёстко':'hard','голос':'voice','скачать':'download','отправить':'share','стоп':'stop','запись':'record','гружу бит…':'loading beat…',
+    'Этот браузер не умеет записывать звук. Открой сайт в Chrome или Safari.':'this browser cannot record audio. open the site in chrome or safari.',
+    'Нужен доступ к микрофону: разреши его в адресной строке.':'microphone access needed: allow it in the address bar.',
+    'Не получилось включить запись в этом браузере.':'could not start recording in this browser.',
+    'Слишком коротко. Запиши хотя бы пару строк.':'too short. record at least a couple of lines.',
+    'Голос почти не слышно. Проверь микрофон: Системные настройки → Конфиденциальность → Микрофон → Chrome.':'your voice is barely audible. check the microphone: system settings → privacy → microphone → chrome.',
+    'Сначала запиши хотя бы один дубль.':'record at least one take first.','Бит ещё перестраивается под питч. Подожди пару секунд.':'the beat is still re-pitching. wait a few seconds.',
+    'Сменить тему':'switch theme','Порядок треков':'track order','Фильтр битов':'beat filter','Бетонная стена с тегами посетителей':'concrete wall with visitors’ tags',
+    'nozomi file на SoundCloud':'nozomi file on soundcloud','Плеер':'player','Предыдущий бит':'previous','Следующий бит':'next','Пауза':'pause','Играть':'play',
+    'Перемотка':'seek','Назад на 10 секунд':'back 10 seconds','Вперёд на 10 секунд':'forward 10 seconds','Громкость':'volume','Включить звук':'unmute','Выключить звук':'mute',
+    'Закрыть':'close','Инструмент':'tool','Тяни дубль, чтобы подвинуть':'drag a take to move it','Протяни по дублю, чтобы выделить кусок':'drag over a take to select',
+    'Нажми на дубль, чтобы удалить его':'click a take to delete it','Отдалить':'zoom out','Приблизить':'zoom in','Автотюн':'autotune','Громкость голоса':'voice volume',
+    'Громкость голоса: тяни вверх-вниз, двойной клик — сброс':'voice volume: drag up or down, double click to reset'
+  };
+  const key = t => D[t] ?? D[t.charAt(0).toLowerCase() + t.slice(1)];
+  const R = [
+    [/^([A-G]♯?) мажор(?=$| ·)/, '$1 major'], [/^([A-G]♯?) минор(?=$| ·)/, '$1 minor'],
+    [/ · с (?=\S+$)/, ' · with '], [/^тихий океан type · совместно с /, 'тихий океан type · with '],
+    [/^(Играть|Пауза): /, (m, a) => (a === 'Играть' ? 'play: ' : 'pause: ')],
+    [/^Скачать бесплатно: /, 'free download: '], [/^Купить бит (.*) за 1000 рублей$/, 'buy beat $1 for $$10'],
+    [/^Примерить свой голос на бит /, 'try your voice on '], [/^Слушать: /, 'listen: '],
+    [/^SoundCloud не загрузился \(часто без VPN\) —\s*/, 'soundcloud did not load (try a vpn) — '],
+    [/^Больше (\d+) дублей не влезет\. Удали лишний\.$/, 'no more than $1 takes. delete one.'],
+    [/^не получилось (.*) — рисунок не пропал$/, 'failed $1 — your drawing is safe'],
+    [/^([+−-]?\d+) мс$/, '$1 ms'], [/^([+−-]?\d+) пт$/, '$1 st']
+  ];
+  const tr = s => {
+    if (!/[А-Яа-яЁё₽]/.test(s)) return s;
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/); let t = m[2].replace(/\s+/g, ' ');
+    const hit = key(t); if (hit !== undefined) return m[1] + hit + m[3];
+    for (const [a, b] of R) t = t.replace(a, b);
+    t = t.replace(/^(.*? (?:major|minor))/, x => x);
+    return t === m[2].replace(/\s+/g, ' ') ? s : m[1] + t + m[3];
+  };
+  const SKIP = 'script,style,textarea,#grid,#txh,[data-noi18n]', ATTR = ['aria-label', 'title', 'placeholder'];
+  const texts = new WeakMap(), attrs = new WeakMap();
+  let lang;
+  function text(n){
+    const p = n.parentElement; if (!p || p.closest(SKIP)) return;
+    let r = texts.get(n); if (!r || (n.nodeValue !== r.ru && n.nodeValue !== r.en)) { r = { ru: n.nodeValue }; r.en = tr(r.ru); texts.set(n, r); }
+    const v = lang === 'en' ? r.en : r.ru; if (n.nodeValue !== v) n.nodeValue = v;
+  }
+  function attr(el, a){
+    if (el.id === 'lang' || !el.hasAttribute(a)) return;
+    let all = attrs.get(el); if (!all) attrs.set(el, all = {});
+    const cur = el.getAttribute(a); let r = all[a];
+    if (!r || (cur !== r.ru && cur !== r.en)) { r = all[a] = { ru: cur, en: tr(cur) }; }
+    const v = lang === 'en' ? r.en : r.ru; if (cur !== v) el.setAttribute(a, v);
+  }
+  function walk(root){
+    if (root.nodeType === 3) return text(root);
+    if (root.nodeType !== 1 || root.matches('script,style')) return;
+    ATTR.forEach(a => attr(root, a));
+    for (const c of root.childNodes) walk(c);
+  }
+  function set(l){
+    lang = window.nfLang = l; document.documentElement.lang = l;
+    document.getElementById('lang').textContent = l === 'en' ? 'ru' : 'en';
+    walk(document.body);
+  }
+  window.nfTr = tr;
+  const q = new URLSearchParams(location.search).get('lang');
+  let saved; try { saved = localStorage.getItem('nf-lang'); } catch (e) {}
+  const auto = /^(ru|uk|be|kk)/i.test(navigator.language || 'ru') ? 'ru' : 'en';
+  if (q === 'ru' || q === 'en') { try { localStorage.setItem('nf-lang', q); } catch (e) {} saved = q; }
+  set(saved === 'ru' || saved === 'en' ? saved : auto);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') text(m.target); else if (m.type === 'attributes') attr(m.target, m.attributeName); else m.addedNodes.forEach(walk); } })
+    .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
+  document.getElementById('lang').addEventListener('click', () => {
+    const l = lang === 'en' ? 'ru' : 'en'; try { localStorage.setItem('nf-lang', l); } catch (e) {}
+    set(l); try { ym(114755635, 'reachGoal', 'lang_switch', { lang: l }); } catch (e) {}
   });
 })();
 </script>
