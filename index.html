@@ -3066,5 +3066,70 @@ html[lang="en"] h2,html[lang="en"] .label{text-transform:lowercase}
   });
 })();
 </script>
+<!-- анимации появления (12.12): буквы имени из размытия, каскад кнопок, обложки и строки при прокрутке; интро не трогает -->
+<style>
+:root{--rv-ease:cubic-bezier(.23,1,.32,1)}
+@keyframes nfRise{from{opacity:0;translate:0 .32em;filter:blur(12px)}}
+@keyframes nfUp{from{opacity:0;translate:0 18px}}
+@keyframes nfFade{from{opacity:0}}
+html.enter .name span{animation:nfRise 1.15s var(--rv-ease) backwards;animation-delay:calc(var(--d,0) * 1ms)}
+html.enter .hero .cta>*{animation:nfUp .8s var(--rv-ease) backwards;animation-delay:calc(var(--d,0) * 1ms)}
+html.enter .theme-float{animation:nfFade .9s ease backwards .7s}
+html.rvjs .rv:not(.in){opacity:0}
+.rv.in{animation:nfUp .75s var(--rv-ease) backwards;animation-delay:var(--rd,0ms)}
+.rv.in0{animation:none}
+html.rvjs .cv img{opacity:0;scale:1.06;transition:filter .35s,opacity .6s ease,scale .9s var(--rv-ease)}
+html.rvjs .cv img.ld{opacity:1;scale:1}
+@media (prefers-reduced-motion:reduce){
+  html.enter .name span,html.enter .hero .cta>*,.rv.in{animation-name:nfFade;animation-duration:.4s}
+  html.rvjs .cv img{scale:1}
+}
+</style>
+<script>
+(() => {
+  const H = document.documentElement;
+  H.classList.add('rvjs');
+  const seen = new Set();
+  const key = el => el.classList.contains('tr') ? 't' + el.dataset.i : el.classList.contains('beat') ? 'b' + el.dataset.i : null;
+  let io = null, queue = [];
+  /* каскад: элементы, попавшие в экран одной пачкой, идут с неравным шагом */
+  const show = els => {
+    els.sort((a, b) => a.compareDocumentPosition(b) & 2 ? 1 : -1);
+    els.forEach((el, k) => { el.style.setProperty('--rd', Math.min(520, Math.round(48 * Math.pow(k, .82))) + 'ms'); el.classList.add('in'); const s = key(el); if (s) seen.add(s); });
+  };
+  const watch = el => { el.classList.add('rv'); io ? io.observe(el) : queue.push(el); };
+  const start = () => {
+    if (io) return;
+    io = new IntersectionObserver(es => { const v = es.filter(e => e.isIntersecting).map(e => e.target); v.forEach(el => io.unobserve(el)); if (v.length) show(v); }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    queue.forEach(el => io.observe(el)); queue = [];
+  };
+  /* статичные блоки секций */
+  document.querySelectorAll('main section .head, main .lic, .contact .row, .nums .cell, .nums .sc, footer .wrap').forEach(watch);
+  /* перерисовки списков: уже показанные карточки встают сразу, новые — с анимацией */
+  const adopt = box => {
+    const go = () => [...box.children].forEach(el => { if (el.classList.contains('rv')) return; const s = key(el); if (s && seen.has(s)) el.classList.add('rv', 'in', 'in0'); else watch(el); });
+    go(); new MutationObserver(go).observe(box, { childList: true });
+  };
+  ['grid', 'beatList'].forEach(id => { const b = document.getElementById(id); if (b) adopt(b); });
+  /* обложки проявляются по загрузке */
+  const ld = img => img.classList.add('ld');
+  document.addEventListener('load', e => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.cv')) ld(t); }, true);
+  document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.closest('.cv')) ld(t); }, true);
+  new MutationObserver(() => document.querySelectorAll('.cv img:not(.ld)').forEach(i => { if (i.complete && i.naturalWidth) ld(i); })).observe(document.getElementById('grid') || document.body, { childList: true, subtree: true });
+  document.querySelectorAll('.cv img').forEach(i => { if (i.complete && i.naturalWidth) ld(i); });
+  /* вход: когда сайт проявляется после интро (снимается класс pour) */
+  const enter = () => {
+    const n = document.getElementById('name');
+    if (n) n.querySelectorAll('.w').forEach((w, wi) => w.querySelectorAll(':scope > span').forEach((s, i) => s.style.setProperty('--d', 120 + wi * 170 + Math.round(42 * Math.pow(i, .9)))));
+    document.querySelectorAll('.hero .cta > *').forEach((b, i) => b.style.setProperty('--d', 520 + Math.round(70 * Math.pow(i, .85))));
+    H.classList.add('enter');
+    setTimeout(start, 380);
+    setTimeout(() => H.classList.remove('enter'), 2600);
+  };
+  if (!H.classList.contains('pour')) { enter(); return; }
+  const mo = new MutationObserver(() => { if (!H.classList.contains('pour')) { mo.disconnect(); enter(); } });
+  mo.observe(H, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>
