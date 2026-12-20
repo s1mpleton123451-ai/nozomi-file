@@ -683,11 +683,9 @@ html.intro .bgmark .drip{animation-play-state:paused!important;opacity:0!importa
           <button class="chip" data-tsort="date" aria-pressed="true">новые</button>
           <button class="chip" data-tsort="plays" aria-pressed="false">популярные</button>
           <button class="chip" data-tsort="feat" aria-pressed="false">фиты</button>
-          <button class="chip" data-tsort="dj" aria-pressed="false">dj pacific ocean</button>
         </div>
       </div>
     </div>
-    <p class="lic" id="djNote" hidden>сайд-проект: качевое и несерьёзное · <a href="https://soundcloud.com/yowaiserenada" target="_blank" rel="noopener">dj pacific ocean на SoundCloud ↗</a></p>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -1216,7 +1214,7 @@ let tracks = [], tsort = 'date', q = '';
 let radio = false; const aired = [];
 function radioNext(){
   const pool = [];
-  tracks.forEach((x, i) => { if (x.f && (!x.dj || x.dj === 2)) pool.push(['t', i]); });
+  tracks.forEach((x, i) => { if (x.f) pool.push(['t', i]); });
   list.forEach(b => pool.push(['b', b.i]));
   if (!pool.length) return;
   const key = it => it[0] + it[1];
@@ -1802,8 +1800,7 @@ $('#ptx').onclick = () => { if (scCur >= 0) openText(scCur); };
 function initTracks(t){ tracks = t; t.forEach((x,i)=>x.i=i); drawTracks(); ptxSync(); }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function drawTracks(){
-  const note = $('#djNote'); if (note) note.hidden = tsort !== 'dj';
-  let t = tracks.filter(x => (!q || x.t.toLowerCase().includes(q)) && (tsort === 'dj' ? x.dj : (!x.dj || x.dj === 2) && (tsort !== 'feat' || x.ft)));
+  let t = tracks.filter(x => (!q || x.t.toLowerCase().includes(q)) && (tsort !== 'feat' || x.ft));
   t = [...t].sort(tsort === 'plays' ? (a,b)=>b.p-a.p : (a,b)=>b.d.localeCompare(a.d));
   tview = t.map(x => x.i);
   $('#grid').innerHTML = t.map(x => {
