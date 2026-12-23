@@ -3402,6 +3402,98 @@ body.mplay .tr.on .cv .meq i{animation-play-state:running}
   if (pcov) pcov.addEventListener('click', e => { if (title.dataset.mdir) e.stopImmediatePropagation(); }, true);
 })();
 </script>
+<!-- ДВИЖЕНИЕ-4: подтёк краски по обложке при старте трека (мотив лого), сетка тянется от скорости прокрутки,
+     вкладка браузера показывает играющий трек (название, бегущая строка в фоне, обложка вместо значка). -->
+<style id="motion4-css">
+.cv .mdrip{position:absolute;left:0;right:0;top:0;height:62%;z-index:2;pointer-events:none;color:var(--blood);opacity:0}
+.cv .mdrip svg{display:block;width:100%;height:100%}
+.cv .mdrip.go{animation:mdrip 2.6s cubic-bezier(.35,.1,.3,1) forwards}
+@keyframes mdrip{
+  0%{opacity:.92;clip-path:inset(0 0 100% 0)}
+  45%{opacity:.92;clip-path:inset(0 0 0 0)}
+  70%{opacity:.85;clip-path:inset(0 0 0 0)}
+  100%{opacity:0;clip-path:inset(0 0 0 0)}
+}
+#grid.mskew{will-change:transform}
+@media (prefers-reduced-motion:reduce){ .cv .mdrip{display:none} #grid{transform:none!important} }
+</style>
+<script id="motion4-js">
+(function(){
+  const grid = document.getElementById('grid'), player = document.getElementById('player'), title = document.getElementById('ptitle');
+  if (!grid || !player || !title) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* 1. подтёк: неровная кромка и капли разной длины */
+  const DRIP = '<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 0H100V6C96 7 94 5 91 7S88 22 86 22 84 8 80 7 73 9 70 8 67 31 64 31 62 9 58 8 52 6 48 8 45 44 41 44 39 10 35 8 28 7 25 8 22 16 20 16 18 9 14 8 5 6 0 7Z"/><circle cx="64" cy="35" r="2.6" fill="currentColor"/><circle cx="43" cy="49" r="3" fill="currentColor"/></svg>';
+  function drip(tr){
+    if (rm.matches) return;
+    const cv = tr.querySelector('.cv'); if (!cv) return;
+    let d = cv.querySelector('.mdrip');
+    if (!d) { d = document.createElement('span'); d.className = 'mdrip'; d.innerHTML = DRIP; cv.appendChild(d); }
+    const flip = Math.random() < .5;                         /* каждый раз немного по-разному */
+    d.style.transform = flip ? 'scaleX(-1)' : ''; d.style.height = (52 + Math.random() * 18) + '%';
+    d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
+  }
+  new MutationObserver(recs => {
+    recs.forEach(r => {
+      const t = r.target;
+      if (t.classList && t.classList.contains('tr') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(r.oldValue || '')) drip(t);
+    });
+  }).observe(grid, { attributes: true, subtree: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  /* 2. сетка тянется от скорости прокрутки и пружинит обратно */
+  let lastY = scrollY, lastT = performance.now(), skew = 0, target = 0, running = false;
+  function tick(){
+    skew += (target - skew) * .18; target *= .85;
+    if (Math.abs(skew) < .02 && Math.abs(target) < .02) { skew = 0; grid.style.transform = ''; grid.classList.remove('mskew'); running = false; return; }
+    grid.style.transform = `skewY(${skew.toFixed(3)}deg)`;
+    requestAnimationFrame(tick);
+  }
+  addEventListener('scroll', () => {
+    if (rm.matches) return;
+    const now = performance.now(), dt = Math.max(16, now - lastT), v = (scrollY - lastY) / dt;  /* пикселей за мс */
+    lastY = scrollY; lastT = now;
+    const r = grid.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    target = Math.max(-3, Math.min(3, v * 1.1));
+    if (!running) { running = true; grid.classList.add('mskew'); requestAnimationFrame(tick); }
+  }, { passive: true });
+
+  /* 3. вкладка: что играет */
+  const base = document.title, icon = document.querySelector('link[rel="icon"]'), baseIcon = icon && icon.href;
+  const cnv = document.createElement('canvas'); cnv.width = cnv.height = 64; const ctx = cnv.getContext('2d');
+  let marq = 0, off = 0, state = '';
+  function favicon(on){
+    if (!icon) return;
+    const img = document.querySelector('.pcov img');
+    if (!on || !img || !img.complete || !img.naturalWidth || !player.classList.contains('hascov')) { if (icon.href !== baseIcon) icon.href = baseIcon; return; }
+    try {
+      ctx.clearRect(0, 0, 64, 64);
+      ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(0, 0, 64, 64, 10) : ctx.rect(0, 0, 64, 64); ctx.clip();
+      ctx.drawImage(img, 0, 0, 64, 64); ctx.restore();
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--blood').trim() || '#a8061a';
+      ctx.beginPath(); ctx.arc(50, 50, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(46, 43); ctx.lineTo(46, 57); ctx.lineTo(57, 50); ctx.closePath(); ctx.fill();
+      icon.href = cnv.toDataURL('image/png');
+    } catch (e) {}
+  }
+  function update(){
+    const on = document.body.classList.contains('mplay'), t = title.textContent.trim();
+    const key = (on ? 1 : 0) + '|' + t + '|' + (document.hidden ? 1 : 0);
+    if (key === state) return; state = key;
+    clearInterval(marq); marq = 0;
+    if (!on || !t || t === '—') { document.title = base; favicon(false); return; }
+    favicon(true);
+    if (!document.hidden) { document.title = '▶ ' + t + ' · nozomi file'; return; }
+    const s = '♪ ' + t + ' · nozomi file   ';                  /* в фоне — бегущая строка */
+    off = 0; document.title = s;
+    marq = setInterval(() => { off = (off + 1) % s.length; document.title = s.slice(off) + s.slice(0, off); }, 380);
+  }
+  new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(update).observe(title, { childList: true, characterData: true, subtree: true });
+  document.addEventListener('visibilitychange', update);
+  const pimg = document.querySelector('.pcov img'); if (pimg) pimg.addEventListener('load', () => { state = ''; update(); });
+})();
+</script>
 <!-- КОНЕЦ ДВИЖЕНИЯ -->
 </body>
 </html>
