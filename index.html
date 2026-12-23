@@ -3035,5 +3035,113 @@ html.rvjs .cv img.ld{opacity:1;scale:1}
   mo.observe(H, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+<!-- ДВИЖЕНИЕ (Open UI): обложка улетает в плеер, название сменяется сдвигом, плитка проседает под пальцем.
+     Приёмы: MD Vinyl 1435196038 (обложка сжимается и закрепляется сбоку), Apple Music 1397339491 (тактильное нажатие).
+     Откат: удалить этот блок целиком (до «КОНЕЦ ДВИЖЕНИЯ»). -->
+<style id="motion-css">
+.player .pinfo{position:relative;transition:padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.player.hascov .pinfo{padding-left:54px}
+.pcov{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;overflow:hidden;border-radius:3px;background:var(--paper-2);box-shadow:0 0 0 1px var(--line),0 6px 14px -6px rgba(0,0,0,.45);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+.pcov img{width:100%;height:100%;object-fit:cover;display:block}
+.player.hascov .pcov{opacity:1;transform:none}
+.pcov.wait{opacity:0!important}
+.pcov.land{animation:pcovLand .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pcovLand{0%{transform:scale(1.18)}100%{transform:none}}
+.mflyer{position:fixed;left:0;top:0;z-index:30;pointer-events:none;overflow:hidden;border-radius:2px;will-change:transform;box-shadow:0 24px 40px -16px rgba(0,0,0,.6)}
+.mflyer img{width:100%;height:100%;object-fit:cover;display:block}
+#ptitle{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tr .cv{transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.3,1.5,.5,1)}
+.tr.press .cv{transform:scale(.955);transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .12s ease-out}
+@media (prefers-reduced-motion:reduce){
+  .player .pinfo,.pcov{transition:none}
+  .pcov.land{animation:none}
+  .tr .cv,.tr.press .cv{transform:none;transition:none}
+}
+</style>
+<script id="motion-js">
+(function(){
+  const player = document.getElementById('player'), pinfo = player && player.querySelector('.pinfo'), title = document.getElementById('ptitle'), grid = document.getElementById('grid');
+  if (!player || !pinfo || !title || !grid) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+
+  /* мини-обложка в плеере */
+  const pcov = document.createElement('div'); pcov.className = 'pcov'; pcov.setAttribute('aria-hidden', 'true');
+  const pimg = document.createElement('img'); pimg.alt = ''; pimg.decoding = 'async'; pcov.appendChild(pimg);
+  pinfo.prepend(pcov);
+
+  /* обложку ищем по названию трека: так она верна и при «дальше/назад» и в радио */
+  let covers = null;
+  fetch('tracks.json').then(r => r.json()).then(j => { const a = Array.isArray(j) ? j : (j.tracks || []); covers = new Map(a.filter(x => x && x.t).map(x => [x.t, x.c || ''])); fromTitle(); }).catch(() => {});
+  function setCover(src){
+    if (!src) { player.classList.remove('hascov'); return; }
+    if (pimg.getAttribute('src') !== src) pimg.src = src;
+    player.classList.add('hascov');
+  }
+  function fromTitle(){
+    const t = title.textContent.trim();
+    if (!t || / bpm/.test(t)) { setCover(''); return; }            /* биты без обложки */
+    if (covers && covers.has(t)) setCover(covers.get(t));          /* иначе (служебный текст) оставляем как было */
+  }
+
+  /* смена названия: старое уходит вверх, новое выезжает снизу */
+  let lastT = title.textContent;
+  new MutationObserver(() => {
+    const t = title.textContent; if (t === lastT) return;
+    const changedTrack = lastT && lastT !== '—' && player.classList.contains('show');
+    lastT = t; fromTitle();
+    if (!changedTrack || rm.matches) return;
+    title.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: ease });
+  }).observe(title, { childList: true, characterData: true, subtree: true });
+
+  /* перелёт обложки из сетки в плеер */
+  let flyer = null;
+  function fly(card){
+    const img = card.querySelector('.cv img'); if (!img) return;
+    const t = (card.querySelector('.t') || {}).textContent;
+    if (t && t === title.textContent && player.classList.contains('show')) return;   /* тот же трек = пауза, не летим */
+    if (rm.matches) return;                                                           /* меньше движения: обложка просто появится */
+    const a = card.querySelector('.cv').getBoundingClientRect();
+    if (a.bottom < 0 || a.top > innerHeight) return;
+    if (flyer) { flyer.remove(); flyer = null; }
+    pcov.classList.add('wait'); pcov.classList.remove('land');
+    let started = false;
+    const go = () => { if (started) return; started = true;
+      if (document.hidden) { pcov.classList.remove('wait'); return; }
+      /* плеер мог ещё выезжать: берём его конечное место (без сдвига вниз) */
+      const m = new DOMMatrixReadOnly(getComputedStyle(player).transform);
+      const r = pinfo.getBoundingClientRect(), dy = m.m42 || 0, bs = 44;   /* место мини-обложки: левый край строки, по центру */
+      const bx = r.left, by = r.top + r.height / 2 - bs / 2 - dy;
+      const f = document.createElement('div'); f.className = 'mflyer';
+      f.style.width = a.width + 'px'; f.style.height = a.height + 'px';
+      const fi = document.createElement('img'); fi.alt = ''; fi.src = img.currentSrc || img.src; f.appendChild(fi);
+      document.body.appendChild(f); flyer = f;
+      /* подъём: обложку «берут» со стены (чуть вверх и наклон), потом она планирует в плеер и садится */
+      const s = bs / a.width, mx = a.left + (bx - a.left) * .22, my = a.top - Math.min(70, innerHeight * .08);
+      const anim = f.animate([
+        { transform: `translate(${a.left}px,${a.top}px) scale(1) rotate(0deg)`, easing: 'cubic-bezier(.25,.6,.4,1)' },
+        { transform: `translate(${mx}px,${my}px) scale(${.55 + s * .45}) rotate(-5deg)`, offset: .32, easing: 'cubic-bezier(.55,0,.25,1)' },
+        { transform: `translate(${bx}px,${by}px) scale(${s}) rotate(0deg)` }
+      ], { duration: 760, fill: 'forwards' });
+      f.style.transformOrigin = '0 0';
+      const done = () => { if (flyer === f) flyer = null; f.remove(); pcov.classList.remove('wait'); void pcov.offsetWidth; pcov.classList.add('land'); };
+      anim.onfinish = done; anim.oncancel = done;
+    };
+    requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 80);   /* страховка: в фоне кадры не идут */
+  }
+  grid.addEventListener('click', e => { if (e.target.closest('.txb,.ext')) return; const c = e.target.closest('.tr'); if (c) fly(c); }, true);
+  grid.addEventListener('keydown', e => { if (e.target.closest('.txb')) return; const c = e.target.closest('.tr'); if (c && (e.key === 'Enter' || e.key === ' ')) fly(c); }, true);
+
+  /* плитка проседает под пальцем и пружинит обратно */
+  let pressed = null;
+  const up = () => { if (pressed) pressed.classList.remove('press'); pressed = null; };
+  grid.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.txb')) return; const c = e.target.closest('.tr'); if (c && !rm.matches) { pressed = c; c.classList.add('press'); } });
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); grid.addEventListener('pointerleave', up);
+  grid.addEventListener('scroll', up, { passive: true }); addEventListener('scroll', up, { passive: true });
+
+  fromTitle();
+})();
+</script>
+<!-- КОНЕЦ ДВИЖЕНИЯ -->
 </body>
 </html>
