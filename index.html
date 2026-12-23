@@ -3050,12 +3050,12 @@ html.rvjs .cv img.ld{opacity:1;scale:1}
 .mflyer{position:fixed;left:0;top:0;z-index:30;pointer-events:none;overflow:hidden;border-radius:2px;will-change:transform;box-shadow:0 24px 40px -16px rgba(0,0,0,.6)}
 .mflyer img{width:100%;height:100%;object-fit:cover;display:block}
 #ptitle{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-.tr .cv{transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.3,1.5,.5,1)}
-.tr.press .cv{transform:scale(.955);transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .12s ease-out}
+.tr .cv{transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.3,1.5,.5,1),scale .45s cubic-bezier(.3,1.5,.5,1)}
+.tr.press .cv{scale:.955;transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .12s ease-out,scale .12s ease-out}
 @media (prefers-reduced-motion:reduce){
   .player .pinfo,.pcov{transition:none}
   .pcov.land{animation:none}
-  .tr .cv,.tr.press .cv{transform:none;transition:none}
+  .tr .cv,.tr.press .cv{scale:none;transition:none}
 }
 </style>
 <script id="motion-js">
@@ -3074,9 +3074,9 @@ html.rvjs .cv img.ld{opacity:1;scale:1}
   let covers = null;
   fetch('tracks.json').then(r => r.json()).then(j => { const a = Array.isArray(j) ? j : (j.tracks || []); covers = new Map(a.filter(x => x && x.t).map(x => [x.t, x.c || ''])); fromTitle(); }).catch(() => {});
   function setCover(src){
-    if (!src) { player.classList.remove('hascov'); return; }
+    if (!src) { if (player.classList.contains('hascov')) player.classList.remove('hascov'); return; }
     if (pimg.getAttribute('src') !== src) pimg.src = src;
-    player.classList.add('hascov');
+    if (!player.classList.contains('hascov')) player.classList.add('hascov');
   }
   function fromTitle(){
     const t = title.textContent.trim();
@@ -3091,7 +3091,8 @@ html.rvjs .cv img.ld{opacity:1;scale:1}
     const changedTrack = lastT && lastT !== '—' && player.classList.contains('show');
     lastT = t; fromTitle();
     if (!changedTrack || rm.matches) return;
-    title.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: ease });
+    const dir = +title.dataset.mdir || 0;   /* после свайпа новое название въезжает сбоку, иначе снизу */
+    title.animate([{ transform: dir ? `translateX(${dir * 45}%)` : 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: dir ? 380 : 320, easing: ease });
   }).observe(title, { childList: true, characterData: true, subtree: true });
 
   /* перелёт обложки из сетки в плеер */
@@ -3269,6 +3270,136 @@ body.mplay .tr.on .cv .meq i{animation-play-state:running}
     pcov.addEventListener('click', go);
     pcov.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   }
+})();
+</script>
+<!-- ДВИЖЕНИЕ-3 (Open UI): наклон обложки за мышкой с бликом (Binge 1961148014), свечение плеера в цвет обложки (Apple TV 1712892259),
+     пружинная смена значка play/pause (Mini Player 1532562713), свайп по плееру на телефоне = следующий/предыдущий (Portal 1163484050). -->
+<style id="motion3-css">
+/* наклон и блик: только мышь */
+@media (hover:hover) and (pointer:fine){
+  .tr.mtilt .cv{transform:perspective(700px) rotateX(var(--mrx,0deg)) rotateY(var(--mry,0deg));transition:box-shadow .5s cubic-bezier(.2,.8,.2,1),transform .08s linear,scale .12s ease-out}
+  .cv .mgl{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;mix-blend-mode:soft-light;
+    background:radial-gradient(circle at var(--mgx,50%) var(--mgy,50%),rgba(255,255,255,.75),rgba(255,255,255,0) 55%)}
+  .tr.mtilt .cv .mgl{opacity:1}
+}
+/* свечение плеера в цвет обложки */
+.player{--mamb:transparent}
+.player::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s,background .8s;
+  background:radial-gradient(120% 220% at 0% 50%,var(--mamb),transparent 55%)}
+.player.mamb::before{opacity:1}
+.player > .wrap{position:relative}
+.player.mamb .pcov{box-shadow:0 0 0 1px var(--line),0 6px 22px -4px var(--mamb)}
+/* play/pause: кнопка пружинит */
+#pp{transition:transform .14s ease-out}
+#pp:active{transform:scale(.88)}
+/* свайп по названию на телефоне */
+@media (pointer:coarse){ .player .pt,.pcov{touch-action:pan-y} }
+@media (prefers-reduced-motion:reduce){
+  .tr .cv{transform:none!important}
+  .cv .mgl{display:none}
+  .player::before{transition:none}
+  #pp,#pp:active{transition:none;transform:none}
+}
+</style>
+<script id="motion3-js">
+(function(){
+  const grid = document.getElementById('grid'), player = document.getElementById('player'), title = document.getElementById('ptitle');
+  if (!grid || !player || !title) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover:hover) and (pointer:fine)');
+
+  /* 1. наклон обложки за мышкой + блик */
+  function addGlare(){ grid.querySelectorAll('.cv').forEach(cv => { if (!cv.querySelector('.mgl')) cv.insertAdjacentHTML('beforeend', '<span class="mgl" aria-hidden="true"></span>'); }); }
+  addGlare(); new MutationObserver(addGlare).observe(grid, { childList: true });
+  let tl = null, raf = 0, last = null;
+  function reset(c){ c.classList.remove('mtilt'); c.style.removeProperty('--mrx'); c.style.removeProperty('--mry'); }
+  grid.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !fine.matches || rm.matches) return;
+    const c = e.target.closest('.tr'); if (!c) return;
+    if (tl && tl !== c) reset(tl);
+    tl = c; last = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0; if (!tl || !last) return;
+      const cv = tl.querySelector('.cv'); if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (last.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (last.clientY - r.top) / r.height));
+      tl.classList.add('mtilt');
+      tl.style.setProperty('--mry', ((x - .5) * 12).toFixed(2) + 'deg');
+      tl.style.setProperty('--mrx', ((.5 - y) * 12).toFixed(2) + 'deg');
+      cv.style.setProperty('--mgx', (x * 100).toFixed(1) + '%'); cv.style.setProperty('--mgy', (y * 100).toFixed(1) + '%');
+    });
+  });
+  grid.addEventListener('pointerleave', () => { if (tl) reset(tl); tl = null; });
+  grid.addEventListener('pointerout', e => { const c = e.target.closest('.tr'); if (c && !c.contains(e.relatedTarget)) { reset(c); if (tl === c) tl = null; } });
+
+  /* 2. свечение плеера: средний цвет мини-обложки */
+  const pimg = document.querySelector('.pcov img');
+  const cnv = document.createElement('canvas'); cnv.width = cnv.height = 12;
+  const ctx = cnv.getContext('2d', { willReadFrequently: true });
+  function ambient(){
+    if (!pimg || !pimg.complete || !pimg.naturalWidth || !player.classList.contains('hascov')) { setAmb(false); return; }
+    try {
+      ctx.drawImage(pimg, 0, 0, 12, 12);
+      const d = ctx.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, w = 0;
+      for (let i = 0; i < d.length; i += 4) {             /* яркие и насыщенные пиксели весят больше: цвет не уходит в серое */
+        const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]), k = 1 + (mx - mn) / 32;
+        r += d[i] * k; g += d[i+1] * k; b += d[i+2] * k; w += k;
+      }
+      r /= w; g /= w; b /= w;
+      player.style.setProperty('--mamb', `rgba(${r|0},${g|0},${b|0},.45)`);
+      setAmb(true);
+    } catch (e) { setAmb(false); }
+  }
+  /* класс меняем только при реальной смене: иначе наблюдатель за классами плеера зациклится */
+  function setAmb(on){ if (player.classList.contains('mamb') !== on) player.classList.toggle('mamb', on); }
+  let lastHas = null;
+  if (pimg) { pimg.addEventListener('load', ambient); new MutationObserver(() => { const h = player.classList.contains('hascov'); if (h !== lastHas) { lastHas = h; ambient(); } }).observe(player, { attributes: true, attributeFilter: ['class'] }); }
+
+  /* 3. значок play/pause перекручивается с пружинкой */
+  const ppIcon = document.getElementById('ppIcon');
+  let lastIcon = ppIcon && ppIcon.innerHTML;
+  if (ppIcon) new MutationObserver(() => {
+    if (ppIcon.innerHTML === lastIcon) return; lastIcon = ppIcon.innerHTML;
+    if (rm.matches) return;
+    ppIcon.animate([{ transform: 'scale(.4) rotate(-90deg)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  }).observe(ppIcon, { childList: true, subtree: true });
+
+  /* 4. свайп по названию/мини-обложке: влево — следующий, вправо — предыдущий */
+  const pt = player.querySelector('.pt'), pcov = document.querySelector('.pcov'), nextB = document.getElementById('next'), prevB = document.getElementById('prev');
+  let sw = null;
+  function start(e){
+    if (e.pointerType === 'mouse' || !player.classList.contains('show') || e.target.closest('button:not(.pcov),a')) return;
+    sw = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, lock: 0 };
+  }
+  function move(e){
+    if (!sw) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sw.lock = Math.abs(dx) > Math.abs(dy) ? 1 : -1; }
+    if (sw.lock < 0) { sw = null; return; }
+    sw.dx = dx;
+    const v = rm.matches ? 0 : dx * .55;
+    title.style.transform = `translateX(${v}px)`; title.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / 220));
+    if (pcov) pcov.style.translate = `${v * .5}px 0`;
+  }
+  function end(){
+    if (!sw) return;
+    const s = sw; sw = null;
+    const vel = Math.abs(s.dx) / Math.max(1, performance.now() - s.t), go = Math.abs(s.dx) > 70 || (vel > .5 && Math.abs(s.dx) > 30);
+    const back = () => { title.style.transform = ''; title.style.opacity = ''; if (pcov) pcov.style.translate = ''; };
+    if (!go) {                                             /* короткий сдвиг — отмена, пружиним назад */
+      if (!rm.matches) title.animate([{ transform: title.style.transform, opacity: title.style.opacity || 1 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+      back(); return;
+    }
+    title.dataset.mdir = s.dx < 0 ? '1' : '-1';
+    back();
+    (s.dx < 0 ? nextB : prevB) && (s.dx < 0 ? nextB : prevB).click();
+    setTimeout(() => { delete title.dataset.mdir; }, 600);
+  }
+  [pt, pcov].forEach(el => { if (el) el.addEventListener('pointerdown', start); });
+  addEventListener('pointermove', move, { passive: true });
+  addEventListener('pointerup', end); addEventListener('pointercancel', () => { if (sw) { sw.dx = 0; end(); } });
+  /* после свайпа клик по мини-обложке не должен уводить к списку */
+  if (pcov) pcov.addEventListener('click', e => { if (title.dataset.mdir) e.stopImmediatePropagation(); }, true);
 })();
 </script>
 <!-- КОНЕЦ ДВИЖЕНИЯ -->
