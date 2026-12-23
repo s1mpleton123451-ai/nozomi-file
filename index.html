@@ -3142,6 +3142,135 @@ html.rvjs .cv img.ld{opacity:1;scale:1}
   fromTitle();
 })();
 </script>
+<!-- ДВИЖЕНИЕ-2 (Open UI): переезжающая подсветка сортировки + перестройка сетки (Airbnb 1382587954),
+     эквалайзер на играющей обложке (Spotify 1178424159), время над ползунком перемотки (SoundCloud 1365151233),
+     мини-обложка в плеере ведёт к треку в списке. -->
+<style id="motion2-css">
+/* сортировка: одна плашка переезжает между кнопками */
+.chips.mpill{position:relative;isolation:isolate}
+.chips.mpill .mpl{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:var(--ink);pointer-events:none;transition:transform .45s cubic-bezier(.3,1.25,.5,1),width .45s cubic-bezier(.3,1.25,.5,1)}
+.chips.mpill .chip[aria-pressed="true"]{background:transparent;border-color:transparent}
+.chips.mpill .chip{transition:color .3s,transform .15s ease-out}
+.chips.mpill .chip:active{transform:scale(.94)}
+/* эквалайзер на играющей обложке */
+.cv .meq{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:flex-end;gap:2px;height:16px;padding:4px 5px;border-radius:3px;background:rgba(10,8,9,.62);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;pointer-events:none}
+.cv .meq i{display:block;width:3px;height:100%;background:#f4f1ec;border-radius:1px;transform-origin:50% 100%;transform:scaleY(.3);animation:meq .9s ease-in-out infinite alternate;animation-play-state:paused}
+.cv .meq i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}
+.cv .meq i:nth-child(3){animation-duration:1.1s;animation-delay:-.6s}
+.cv .meq i:nth-child(4){animation-duration:.8s;animation-delay:-.15s}
+@keyframes meq{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.45)}}
+.tr.on .cv .meq{opacity:1;transform:none}
+body.mplay .tr.on .cv .meq i{animation-play-state:running}
+/* время над ползунком перемотки */
+.seekrow{position:relative}
+.msb{position:absolute;bottom:calc(100% + 6px);left:0;padding:3px 7px;border-radius:4px;background:var(--ink);color:var(--paper);font:500 12px/1.2 var(--body,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,4px) scale(.9);transition:opacity .15s,transform .2s cubic-bezier(.3,1.4,.5,1)}
+.msb.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.msb::after{content:'';position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--ink)}
+/* мини-обложка — кнопка «где этот трек» */
+.pcov{cursor:pointer}
+.pcov:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+.tr.mping .cv{animation:mping 1.1s ease-out}
+@keyframes mping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blood) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media (prefers-reduced-motion:reduce){
+  .chips.mpill .mpl,.chips.mpill .chip{transition:none}
+  .cv .meq i{animation:none;transform:scaleY(.6)}
+  .msb{transition:none}
+  .tr.mping .cv{animation:none;outline:2px solid var(--blood);outline-offset:3px}
+}
+</style>
+<script id="motion2-js">
+(function(){
+  const grid = document.getElementById('grid'), player = document.getElementById('player'), title = document.getElementById('ptitle');
+  if (!grid || !player || !title) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const chips = document.querySelector('.chips [data-tsort]') && document.querySelector('.chips [data-tsort]').parentElement;
+
+  /* 1. плашка сортировки */
+  let pill = null;
+  function placePill(){
+    if (!pill) return;
+    const on = chips.querySelector('[aria-pressed="true"]'); if (!on) return;
+    pill.style.width = on.offsetWidth + 'px'; pill.style.height = on.offsetHeight + 'px';
+    pill.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  }
+  if (chips) {
+    chips.classList.add('mpill');
+    pill = document.createElement('span'); pill.className = 'mpl'; pill.setAttribute('aria-hidden', 'true'); chips.prepend(pill);
+    pill.style.transition = 'none'; placePill(); requestAnimationFrame(() => { pill.style.transition = ''; });
+    new MutationObserver(placePill).observe(chips, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
+    addEventListener('resize', placePill); if (document.fonts) document.fonts.ready.then(placePill);
+  }
+
+  /* 1б. сетка перестраивается плавно: обложки разъезжаются на новые места */
+  let first = null;
+  if (chips) chips.addEventListener('click', e => {
+    if (!e.target.closest('[data-tsort]') || rm.matches) return;
+    first = new Map();
+    grid.querySelectorAll('.tr').forEach(c => { const r = c.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) first.set(c.dataset.i, r); });
+  }, true);
+  function flip(){
+    const f = first; first = null; if (!f) return;
+    let k = 0;
+    grid.querySelectorAll('.tr').forEach(c => {
+      const r = c.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
+      const a = f.get(c.dataset.i), d = Math.min(k++ * 18, 260);
+      if (a) {
+        const dx = a.left - r.left, dy = a.top - r.top; if (!dx && !dy) return;
+        c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { duration: 560, delay: d, easing: 'cubic-bezier(.2,.8,.2,1)', composite: 'add', fill: 'backwards' });
+      } else {
+        c.animate([{ opacity: 0, transform: 'translateY(18px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: d + 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      }
+    });
+  }
+
+  /* 2. эквалайзер: столбики в каждой обложке, видны только у играющей */
+  const EQ = '<span class="meq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  function addEq(){ grid.querySelectorAll('.cv').forEach(cv => { if (!cv.querySelector('.meq')) cv.insertAdjacentHTML('beforeend', EQ); }); }
+  new MutationObserver(() => { addEq(); flip(); }).observe(grid, { childList: true });
+  addEq();
+  const pp = document.getElementById('pp');
+  const playState = () => document.body.classList.toggle('mplay', !!pp && pp.getAttribute('aria-label') === 'Пауза' && player.classList.contains('show'));
+  if (pp) new MutationObserver(playState).observe(pp, { attributes: true, attributeFilter: ['aria-label'] });
+  new MutationObserver(playState).observe(player, { attributes: true, attributeFilter: ['class'] });
+  playState();
+
+  /* 3. время над ползунком перемотки */
+  const seek = document.getElementById('seek'), ptime = document.getElementById('ptime'), row = seek && seek.closest('.seekrow');
+  if (seek && ptime && row) {
+    const b = document.createElement('div'); b.className = 'msb'; b.setAttribute('aria-hidden', 'true'); row.appendChild(b);
+    let hideT = 0, down = false;
+    const show = () => {
+      const t = (ptime.textContent.split('/')[0] || '').trim(); if (!t) return;
+      b.textContent = t;
+      const v = (+seek.value - +seek.min) / ((+seek.max - +seek.min) || 1);
+      b.style.left = (seek.offsetLeft + 7 + v * (seek.offsetWidth - 14)) + 'px';
+      b.classList.add('on'); clearTimeout(hideT);
+      if (!down) hideT = setTimeout(() => b.classList.remove('on'), 900);
+    };
+    seek.addEventListener('pointerdown', () => { down = true; });
+    seek.addEventListener('input', show);
+    const up = () => { if (!down) return; down = false; clearTimeout(hideT); hideT = setTimeout(() => b.classList.remove('on'), 500); };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+
+  /* 4. мини-обложка ведёт к треку в списке */
+  const pcov = document.querySelector('.pcov');
+  if (pcov) {
+    pcov.removeAttribute('aria-hidden'); pcov.setAttribute('role', 'button'); pcov.tabIndex = 0;
+    pcov.setAttribute('aria-label', 'Показать трек в списке'); pcov.title = 'Показать трек в списке';
+    const go = () => {
+      const t = title.textContent.trim();
+      const c = [...grid.querySelectorAll('.tr')].find(x => (x.querySelector('.t') || {}).textContent === t); if (!c) return;
+      c.scrollIntoView({ block: 'center', behavior: rm.matches ? 'auto' : 'smooth' });
+      c.classList.remove('mping'); void c.offsetWidth; c.classList.add('mping');
+      setTimeout(() => c.classList.remove('mping'), 1200);
+      c.focus({ preventScroll: true });
+    };
+    pcov.addEventListener('click', go);
+    pcov.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  }
+})();
+</script>
 <!-- КОНЕЦ ДВИЖЕНИЯ -->
 </body>
 </html>
