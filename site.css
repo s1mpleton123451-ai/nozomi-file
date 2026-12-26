@@ -56,6 +56,10 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #tx,#vw{position:fixed;z-index:6;inset:0 0 var(--pl,0px) 0;background:#000}
 #tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #txi{width:100%;height:100%;object-fit:contain;padding:56px 24px;min-height:0}
+#txv{width:100%;height:100%;object-fit:contain;padding:56px 24px;min-height:0;max-width:1010px;margin:auto;cursor:pointer;outline-offset:-2px;background:#000}
+#txi[hidden],#txv[hidden]{display:none}
+#tx.film{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.r.v{grid-template-columns:minmax(0,1fr) auto auto 48px}
 #txs{overflow-y:auto;overscroll-behavior:contain;padding:0 40px 80px;outline:0}
 #txb{position:sticky;top:0;display:flex;gap:26px;background:#000;padding:8px 0}
 #txb button{padding:10px 0;color:#9a9a9a}
@@ -113,7 +117,8 @@ html.intro{overflow:hidden}
   .g{grid-template-columns:82px minmax(0,1fr);gap:10px}
   #b .r{grid-template-columns:minmax(0,1fr) 36px auto}
   #pl{gap:14px}#pp{min-width:62px}
-  #tx{display:block}#txi{display:none}#txs{height:100%;padding:0 16px 60px}
+  #tx{display:block}#txi{display:none}#tx.film{display:flex;flex-direction:column}#txv{height:auto;aspect-ratio:4/3;padding:0;margin:0;flex:none}#tx.film #txs{flex:1;height:auto;min-height:0}
+  .r.v{grid-template-columns:minmax(0,1fr) auto auto 36px}#txs{height:100%;padding:0 16px 60px}
   h2{font-size:24px;padding:32px 0 24px}
   #arhiv .n3{grid-column:span 3}
   #arhiv .n3.p{grid-column:span 6}
