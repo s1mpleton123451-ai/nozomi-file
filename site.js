@@ -30,7 +30,7 @@ T.forEach((t, i) => {
 B.forEach((b, j) => {
   const i = T.length + j;
   $('#b').append(rows[i] = el('div', { className: 'r' }, el('button', { className: 'g', onclick: () => play(i, null, 'биты') }, el('i', { textContent: b.bpm + ' bpm' }), el('span', { textContent: key(b) })), el('i', { textContent: mmss(b.dur) }),
-    el('a', { textContent: 'купить, 1000 ₽', onclick: () => goal('beat_buy', { бит: `${b.bpm} bpm, ${key(b)}` }), target: '_blank', rel: 'noopener', href: 'https://t.me/nozomifile?text=' + encodeURIComponent(`Привет! Хочу купить бит «${key(b)}, ${b.bpm} bpm» за 1000 ₽.`) })));
+    el('a', { textContent: 'купить, 1000 ₽', onclick: () => goal('buy_beat', { бит: `${b.bpm} bpm, ${key(b)}` }), target: '_blank', rel: 'noopener', href: 'https://t.me/nozomifile?text=' + encodeURIComponent(`Привет! Хочу купить бит «${key(b)}, ${b.bpm} bpm» за 1000 ₽.`) })));
 });
 const cover = i => { if (Q[i].k) $('#cv').src = Q[i].k; };
 $('#t').onmouseleave = () => cover(cur >= 0 && Q[cur].k ? cur : 0); cover(0);
@@ -42,7 +42,7 @@ function play(i, at, from) {
   window.__introKill?.(); document.body.classList.add('on'); F.pause();
   if (i !== cur) {
     cur = i; au.src = Q[i].f; heard = 0; last = null;
-    if (from) goal(i < T.length ? 'play' : 'beat_play', { [from]: Q[i].n });
+    if (from) goal(i < T.length ? 'play_track' : 'play_beat', { [from]: Q[i].n });
     rows.forEach((r, k) => r.classList.toggle('c', k === i)); cover(i); say('');
     $('#pp').hidden = $('#sk').hidden = false; $('#pt').hidden = !Q[i].x;
     if ('mediaSession' in navigator) {
@@ -89,7 +89,7 @@ function beat() {
 const say = t => { const v = t || (cur < 0 ? '' : Q[cur].n); if ($('#w').textContent !== v) { $('#w').textContent = v; $('#str').textContent = cur < 0 ? '' : v; } };
 au.addEventListener('timeupdate', () => {
   const t = au.currentTime, d = au.duration || 1, x = cur >= 0 && Q[cur].x;
-  if (last != null && t > last && t - last < 1.5) { const was = heard; heard += t - last; if (was < 30 && heard >= 30 && cur < T.length) goal('play_30s', { трек: Q[cur].n }); }
+  if (last != null && t > last && t - last < 1.5) { const was = heard; heard += t - last; if (was < 30 && heard >= 30 && cur < T.length) goal('listen_30s', { трек: Q[cur].n }); }
   last = t;
   $('#tm').textContent = mmss(t); $('#sk').value = t / d * 1000; $('#sk').style.setProperty('--p', t / d * 100 + '%');
   let line = '';
