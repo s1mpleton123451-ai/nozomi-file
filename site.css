@@ -73,7 +73,12 @@ h2{font-size:28px;line-height:1.25;font-weight:400;padding:64px 0 32px;overflow-
 body.op{overflow:hidden}
 #pt{padding:10px 0;color:#9a9a9a}#pt:hover{color:#fff}
 #str{display:none}
-#konec p{display:flex;gap:26px;min-height:46svh;align-items:end}
+/* последний кадр: снимок, под ним как подпись две ссылки по его краям; всё вместе влезает в один экран */
+#konec{position:relative;background:#000;padding:64px 0 calc(var(--pl,0px) + 8px)}
+#konec img,#konec p{display:block;width:min(100%,(100svh - 150px - var(--pl,0px))*.958);margin:auto}
+#konec img{height:auto}
+#konec p{display:flex;justify-content:space-between;font-size:clamp(22px,2vw,30px);line-height:1}
+#konec p a{padding:22px 0}
 
 /* нижняя полоса появляется вместе с музыкой */
 body.on{--pl:calc(56px + env(safe-area-inset-bottom))}
@@ -114,6 +119,7 @@ html.intro{overflow:hidden}
   #arhiv .n3{grid-column:span 3}
   #arhiv .n3.p{grid-column:span 6}
   #arhiv .n1{aspect-ratio:4/3}
+  #konec p{padding:0 var(--g)}
 }
 /* логотип под списками */
 /* логотип один на весь сайт: стоит в центре экрана, списки только открывают его в своих границах, фото его закрывают */
