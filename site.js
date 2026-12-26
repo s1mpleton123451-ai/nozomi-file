@@ -17,7 +17,7 @@ let cur = -1, start = Math.max(0, T.findIndex(t => /^вены уходят/i.tes
 T.forEach((t, i) => {
   const g = el('button', { className: 'g', onclick: () => play(i) }, el('i', { textContent: t.d.split('-').reverse().join('.') }), el('span', { textContent: t.t }));
   const r = rows[i] = el('div', { className: 'r' }, g, X[i] ? el('button', { className: 'tb', textContent: 'текст', onclick: () => text(i) }) : el('span'), el('i', { textContent: mmss(t.s) }));
-  if (vid(i)) r.children[1].before(el('button', { className: 'tb vb', textContent: 'видео', onclick: () => text(i, undefined, true) })), r.classList.add('v');
+  if (vid(i)) r.children[1].before(el('button', { className: 'tb vb', textContent: 'видео', onclick: () => film(i) })), r.classList.add('v');
   r.onmouseenter = g.onfocus = () => cover(i);
   $('#t').append(r);
 });
@@ -33,7 +33,7 @@ $('#t').onmouseleave = () => cover(cur >= 0 && Q[cur].k ? cur : 0); cover(0);
 function play(i, at) {
   i = (i + Q.length) % Q.length;
   if (i === cur && at == null) return void (au.paused ? au.play() : au.pause());
-  window.__introKill?.(); document.body.classList.add('on'); $('#txv').pause();
+  window.__introKill?.(); document.body.classList.add('on'); F.pause();
   if (i !== cur) {
     cur = i; au.src = Q[i].f;
     rows.forEach((r, k) => r.classList.toggle('c', k === i)); cover(i); say('');
@@ -85,38 +85,52 @@ au.addEventListener('timeupdate', () => {
   say(line);
 });
 au.addEventListener('ended', () => play(cur + 1));
-function state() { $('#pp').textContent = au.paused ? 'играть' : 'пауза'; $('#txp').textContent = cur === tx && !au.paused ? 'пауза' : $('#txv').hidden ? 'включить' : 'слушать целиком'; }
-['play', 'pause'].forEach(e => au.addEventListener(e, state)); au.addEventListener('play', () => $('#txv').pause());
+function state() { $('#pp').textContent = au.paused ? 'играть' : 'пауза'; $('#txp').textContent = cur === tx && !au.paused ? 'пауза' : 'включить'; }
+['play', 'pause'].forEach(e => au.addEventListener(e, state)); au.addEventListener('play', () => F.pause());
 $('#go').onclick = () => play(cur < 0 ? start : cur); $('#pp').onclick = () => play(cur);
 $('#w').onclick = () => { if (cur < 0) return play(start); shut(); rows[cur].scrollIntoView({ block: 'center' }); };
 $('#pt').onclick = () => text(cur);
 $('#sk').oninput = e => { if (au.duration) { au.currentTime = e.target.value / 1000 * au.duration; } };
 
 /* окна поверх сайта: «назад» и Esc закрывают, музыка не прерывается */
+const WIN = ['#tx', '#vw', '#fi'];
 let tx = -1, back = null, pushed = false;
 function open(w, hash) {
-  const was = !$('#tx').hidden || !$('#vw').hidden;
+  const was = WIN.some(q => !$(q).hidden);
   if (!was) back = document.activeElement;
-  $('#tx').hidden = w !== '#tx'; $('#vw').hidden = w !== '#vw'; document.body.classList.add('op');
+  WIN.forEach(q => { $(q).hidden = q !== w; }); document.body.classList.add('op');
   if (!was && hash !== false) { history.pushState({ o: 1 }, '', hash || undefined); pushed = true; } else if (hash) history.replaceState(history.state, '', hash);
 }
-function hide() { if ($('#tx').hidden && $('#vw').hidden) return; $('#tx').hidden = $('#vw').hidden = true; tx = -1; film(); pushed = false; document.body.classList.remove('op'); back?.focus?.({ preventScroll: true }); }
-function shut() { if ($('#tx').hidden && $('#vw').hidden) return; const p = pushed; hide(); p ? history.back() : history.replaceState(null, '', location.pathname); }
+function hide() { if (WIN.every(q => $(q).hidden)) return; WIN.forEach(q => { $(q).hidden = true; }); tx = -1; if (F.src) { F.pause(); F.removeAttribute('src'); F.load(); } pushed = false; document.body.classList.remove('op'); back?.focus?.({ preventScroll: true }); }
+function shut() { if (WIN.every(q => $(q).hidden)) return; const p = pushed; hide(); p ? history.back() : history.replaceState(null, '', location.pathname); }
 addEventListener('popstate', hide);
 document.querySelectorAll('.x').forEach(b => b.onclick = shut);
 
-/* видео стоит на месте обложки; грузится только по нажатию, музыка сайта на это время на паузе */
-function film(src) {
-  const f = $('#txv'); f.pause(); f.hidden = !src; $('#txi').hidden = !!src; $('#tx').classList.toggle('film', !!src);
-  if (!src) { if (f.src) { f.removeAttribute('src'); f.load(); } return; }
-  window.__introKill?.(); au.pause(); f.src = src; f.play().catch(() => {});
+/* видео: своё окно и своя полоса (пауза, перемотка, громкость). Грузится только по нажатию, музыка сайта на это время на паузе */
+const F = $('#fiv'); let fi = -1;
+function film(i) {
+  window.__introKill?.(); au.pause(); open('#fi'); fi = i;
+  $('#fin').textContent = Q[i].n; F.src = vid(i); F.play().catch(() => {}); tick(); $('#fip').focus({ preventScroll: true });
 }
-$('#txv').onclick = e => { const f = e.target; if (f.paused) { au.pause(); f.play(); } else f.pause(); };
+const tick = () => {
+  const d = F.duration || 0, t = F.currentTime, p = d ? t / d : 0;
+  $('#fit').replaceChildren(mmss(t), el('i', { textContent: ' / ' + mmss(d) })); $('#fis').value = p * 1000; $('#fis').style.setProperty('--p', p * 100 + '%');
+  $('#fip').textContent = F.ended ? 'ещё раз' : F.paused ? 'играть' : 'пауза';
+}, flip = () => { if (F.paused) { au.pause(); F.play().catch(() => {}); } else F.pause(); },
+  loud = v => { F.volume = v = Math.min(1, Math.max(0, v)); $('#fil').value = v * 100; $('#fil').style.setProperty('--p', v * 100 + '%'); },
+  seek = t => { if (F.duration) F.currentTime = Math.min(F.duration, Math.max(0, t)); };
+['timeupdate', 'seeking', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(e => F.addEventListener(e, tick));
+F.onclick = $('#fip').onclick = flip;
+$('#fis').oninput = e => seek(e.target.value / 1000 * F.duration);
+$('#fil').oninput = e => loud(e.target.value / 100); loud(.5);
+if (F.volume !== .5) $('#fio').hidden = true; /* айфон не даёт сайтам менять громкость, там её меняют кнопками */
+loud(1);
+$('#fia').onclick = () => { const i = fi; shut(); i === cur ? au.play() : play(i); };
 
-function text(i, hash, film1) {
+function text(i, hash) {
   if (!Q[i].x) return;
   open('#tx', hash === false ? false : '#' + id(i)); tx = i;
-  film(film1 && vid(i)); $('#txt').textContent = Q[i].n; $('#txi').src = Q[i].k;
+  $('#txt').textContent = Q[i].n; $('#txi').src = Q[i].k;
   const L = Q[i].x.l;
   $('#txw').replaceChildren(...L.map((l, k) => { const p = el('p', { className: k && l[0] - L[k - 1][1] > 4 ? 'gap' : '', textContent: l[2] }); return p; }));
   $('#txs').scrollTop = 0; $('#txs').focus({ preventScroll: true }); state();
@@ -139,7 +153,11 @@ $('#vw').addEventListener('touchend', e => { const d = e.changedTouches[0].clien
 addEventListener('keydown', e => {
   if (e.key === 'Escape') shut();
   if (!$('#vw').hidden && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); view(v + (e.key === 'ArrowRight' ? 1 : -1)); }
-  if (e.key === ' ' && !e.target.closest('button,a,input')) { e.preventDefault(); $('#txv').hidden ? play(cur < 0 ? start : cur) : $('#txv').click(); }
+  if (!$('#fi').hidden) { /* видео: пробел, стрелки влево-вправо по 5 с, вверх-вниз громкость */
+    const k = { ' ': () => e.target.closest('.x,#fia') ? 0 : (flip(), 1), ArrowLeft: () => (seek(F.currentTime - 5), 1), ArrowRight: () => (seek(F.currentTime + 5), 1), ArrowUp: () => (loud(F.volume + .1), 1), ArrowDown: () => (loud(F.volume - .1), 1) }[e.key];
+    if (k && k()) e.preventDefault(); return;
+  }
+  if (e.key === ' ' && !e.target.closest('button,a,input')) { e.preventDefault(); play(cur < 0 ? start : cur); }
 });
 
 /* верхняя полоса чёрная над списками, прозрачная над снимками */

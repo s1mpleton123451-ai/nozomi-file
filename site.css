@@ -56,9 +56,6 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #tx,#vw{position:fixed;z-index:6;inset:0 0 var(--pl,0px) 0;background:#000}
 #tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #txi{width:100%;height:100%;object-fit:contain;padding:56px 24px;min-height:0}
-#txv{width:100%;height:100%;object-fit:contain;padding:56px 24px;min-height:0;max-width:1010px;margin:auto;cursor:pointer;outline-offset:-2px;background:#000}
-#txi[hidden],#txv[hidden]{display:none}
-#tx.film{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .r.v{grid-template-columns:minmax(0,1fr) auto auto 48px}
 #txs{overflow-y:auto;overscroll-behavior:contain;padding:0 40px 80px;outline:0}
 #txb{position:sticky;top:0;display:flex;gap:26px;background:#000;padding:8px 0}
@@ -107,7 +104,30 @@ html.intro{overflow:hidden}
 #loader.mute .snd{opacity:.8}
 @keyframes ld{0%,100%{opacity:.15}50%{opacity:1}}
 
+/* окно видео */
+#fi{position:fixed;z-index:7;inset:0;background:#000;display:flex;flex-direction:column}
+#fi[hidden],#fio[hidden]{display:none}
+#fih,#fic{display:flex;align-items:center;gap:26px;height:56px;padding:0 var(--g);flex:none}
+#fih .x{margin-left:auto;padding:10px 0}
+#fiv{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;cursor:pointer}
+#fic{position:relative;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);margin-top:20px}
+#fic button,#fit{white-space:nowrap}#fit i{font-style:normal}
+#fic button{padding:10px 0;color:#9a9a9a}#fic button:hover{color:#fff}
+#fic #fip{color:#fff;min-width:62px;text-align:left}
+#fit{font-variant-numeric:tabular-nums;color:var(--d)}
+#fio{display:flex;align-items:center;gap:12px;color:#9a9a9a}
+#fia{margin-left:auto}
+#fic input{-webkit-appearance:none;appearance:none;height:28px;margin:0;background:none;cursor:pointer}
+#fis{position:absolute;left:var(--g);right:var(--g);top:-14px;width:calc(100% - 2*var(--g))}
+#fil{width:110px}
+#fic input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--c,#fff) var(--p,0%),#ffffff40 var(--p,0%))}
+#fic input::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--c,#fff) var(--p,0%),#ffffff40 var(--p,0%))}
+#fic #fis{--c:var(--d)}
+#fic input::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;margin-top:-6px;background:var(--c,#fff)}
+#fic input::-moz-range-thumb{width:3px;height:14px;border:0;border-radius:0;background:var(--c,#fff)}
+
 @media (max-width:760px){
+  #fic{gap:12px}#fil{width:54px}#fio{gap:8px}#fit i{display:none}#fic #fip{min-width:56px}
   :root{--g:16px}
   #top nav{gap:15px}
   #treki{display:block;padding-top:80px}
@@ -117,7 +137,7 @@ html.intro{overflow:hidden}
   .g{grid-template-columns:82px minmax(0,1fr);gap:10px}
   #b .r{grid-template-columns:minmax(0,1fr) 36px auto}
   #pl{gap:14px}#pp{min-width:62px}
-  #tx{display:block}#txi{display:none}#tx.film{display:flex;flex-direction:column}#txv{height:auto;aspect-ratio:4/3;padding:0;margin:0;flex:none}#tx.film #txs{flex:1;height:auto;min-height:0}
+  #tx{display:block}#txi{display:none}
   .r.v{grid-template-columns:minmax(0,1fr) auto auto 36px}#txs{height:100%;padding:0 16px 60px}
   h2{font-size:24px;padding:32px 0 24px}
   #arhiv .n3{grid-column:span 3}
