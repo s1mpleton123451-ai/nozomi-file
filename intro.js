@@ -5,7 +5,7 @@
   'use strict';
   const L = document.getElementById('loader'), H = document.documentElement;
   const phone = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  if ((phone && !/[?&]intro\b/.test(location.search)) || /^#t\d/.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) return L.remove();
+  if ((phone && !/[?&]intro\b/.test(location.search)) || /^#(t\d|zapiski)$/.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) return L.remove();
   H.classList.add('intro');
   const $ = s => L.querySelector(s), spam = $('.spam'), disc = $('.disc'), ink = $('.ink'), bar = $('.bar i'), hint = $('.hint');
   spam.textContent = 'у меня больше нет сил '.repeat(Math.ceil(innerWidth * innerHeight / 1150 * 1.35));

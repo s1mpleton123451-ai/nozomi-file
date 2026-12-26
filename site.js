@@ -97,7 +97,7 @@ $('#pt').onclick = () => text(cur);
 $('#sk').oninput = e => { if (au.duration) { au.currentTime = e.target.value / 1000 * au.duration; } };
 
 /* окна поверх сайта: «назад» и Esc закрывают, музыка не прерывается */
-const WIN = ['#tx', '#vw', '#fi'];
+const WIN = ['#tx', '#vw', '#fi', '#kn'];
 let tx = -1, back = null, pushed = false;
 function open(w, hash) {
   const was = WIN.some(q => !$(q).hidden);
@@ -177,9 +177,53 @@ function tone() { $('#top').style.background = lists.some(s => { const r = s.get
 $('#top a').onclick = e => { e.preventDefault(); scrollTo(0, 0); };
 addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
+/* книга записок */
+const WALL = '/wall', p2 = n => String(n).padStart(2, '0');
+const fmtAt = s => { const d = new Date(s * 1000); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+let notesList = null, notesBusy = false;
+function drawNotes(arr) {
+  if (!arr.length) return void $('#knl').replaceChildren(el('p', { className: 'nre', textContent: 'пока пусто' }));
+  $('#knl').replaceChildren(...[...arr].reverse().map(x => el('div', { className: 'nr' }, el('i', { textContent: fmtAt(x.at) }), el('span', { textContent: x.t }))));
+}
+async function loadNotes() {
+  if (notesList === null) $('#knl').replaceChildren(el('p', { className: 'nre', textContent: 'загрузка...' }));
+  try {
+    const r = await fetch(WALL, { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    notesList = await r.json(); drawNotes(notesList);
+  } catch { $('#kne').textContent = 'не удалось загрузить'; if (notesList === null) $('#knl').replaceChildren(); }
+}
+function notes(hash) {
+  open('#kn', hash === false ? false : '#zapiski');
+  $('#kne').textContent = ''; $('#kns').scrollTop = 0; $('#kns').focus({ preventScroll: true });
+  loadNotes();
+}
+function updKnc() {
+  const v = $('#kni').value, left = 80 - v.length;
+  $('#knc').textContent = left; $('#knc').classList.toggle('lo', left <= 10);
+  $('#knf').classList.toggle('ok', v.trim().length > 0); $('#kne').textContent = '';
+}
+$('#nb').onclick = () => notes();
+$('#kni').oninput = updKnc;
+$('#knf').onsubmit = async e => {
+  e.preventDefault();
+  const t = $('#kni').value.trim();
+  if (!t || notesBusy) return;
+  notesBusy = true; $('#kno').disabled = true; $('#kne').textContent = '';
+  try {
+    const r = await fetch(WALL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return void ($('#kne').textContent = d.msg || 'не получилось отправить');
+    $('#kni').value = ''; updKnc();
+    notesList = [...(notesList || []), d]; drawNotes(notesList);
+  } catch { $('#kne').textContent = 'не получилось отправить'; }
+  finally { notesBusy = false; $('#kno').disabled = false; }
+};
+
 /* ссылка на трек: site/#t85 */
 const h = T.findIndex((_, i) => '#' + id(i) === location.hash);
 if (h >= 0) { start = h; text(h, false); }
+else if (location.hash === '#zapiski') notes(false);
 if (window.__introE != null) run();
-window.__s = { au, play, text, view, get cur() { return cur; } };
+window.__s = { au, play, text, view, notes, get cur() { return cur; } };
 })();

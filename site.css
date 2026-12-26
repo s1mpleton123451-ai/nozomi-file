@@ -6,7 +6,7 @@ a{color:inherit;text-decoration:none}
 button{all:unset;cursor:pointer;box-sizing:border-box}
 img{display:block}
 [hidden]{display:none!important}
-a:hover,#w:hover,#pp:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover,#w:hover,#pp:hover,#nb:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 :focus-visible{outline:1px solid var(--d);outline-offset:4px}
 h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
@@ -14,7 +14,7 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #top{text-shadow:0 0 6px #000,0 0 2px #000}
 #top{top:0;background:linear-gradient(#000c,#0000);justify-content:space-between}
 #top nav{display:flex;gap:26px}
-#top a{padding:10px 0}
+#top a,#top button{padding:10px 0}
 #pl{bottom:0;background:#000;gap:22px;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 #w{flex:1;min-width:0;padding:10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tm{font-variant-numeric:tabular-nums;color:var(--d)}
@@ -56,7 +56,7 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #arhiv img{width:100%;height:100%;object-fit:cover}
 #arhiv button:focus-visible{outline-offset:-4px}
 
-#tx,#vw{position:fixed;z-index:6;inset:0 0 var(--pl,0px) 0;background:#000}
+#tx,#vw,#kn{position:fixed;z-index:6;inset:0 0 var(--pl,0px) 0;background:#000}
 #tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #txi{width:100%;height:100%;object-fit:contain;padding:56px 24px;min-height:0}
 #txs{overflow-y:auto;overscroll-behavior:contain;padding:0 40px 80px;outline:0}
@@ -128,10 +128,32 @@ html.intro{overflow:hidden}
 .zv input::-webkit-slider-thumb,#fis::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;margin-top:-6px;background:var(--c,#fff)}
 .zv input::-moz-range-thumb,#fis::-moz-range-thumb{width:3px;height:14px;border:0;border-radius:0;background:var(--c,#fff)}
 
+/* книга записок */
+#kns{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--g) 80px;outline:0}
+#knb,#knf,#kne,#knl{max-width:760px;margin:0 auto}
+#knb{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;height:56px;background:#000}
+#knb span{color:#9a9a9a}
+#knb .x{padding:10px 0;color:#fff}
+#knf{display:flex;align-items:center;gap:14px;border-bottom:1px solid #333;margin-top:32px;padding:6px 0}
+#knf:focus-within{border-bottom-color:var(--d)}
+#kni{flex:1;min-width:0;border:0;background:none;color:#fff;font:16px/1.4 Arial,Helvetica,sans-serif;padding:8px 0;outline:0}
+#kni::placeholder{color:#6f6f6f}
+#knc{font-variant-numeric:tabular-nums;color:#6f6f6f;min-width:22px;text-align:right;font-size:14px}
+#knc.lo{color:var(--d)}
+#kno{padding:8px 0;color:#9a9a9a;white-space:nowrap}
+#kno:hover,#knf.ok #kno{color:#fff}
+#kno:disabled{opacity:.4;cursor:default}
+#kne{min-height:22px;padding-top:10px;color:var(--d);font-size:14px}
+#knl{margin-top:20px}
+.nr{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;padding:9px 0;font-variant-numeric:tabular-nums}
+.nr i{font-style:normal;color:var(--d)}
+.nr span{color:#fff;overflow-wrap:anywhere}
+.nre{color:#6f6f6f;padding:12px 0}
+
 @media (max-width:760px){
   #fic{gap:12px}#fil,#vl{width:54px}.zv{gap:8px}#vo{font-size:0;gap:0}#fit i{display:none}#fic #fip{min-width:56px}
   :root{--g:16px}
-  #top nav{gap:15px}
+  #top nav{gap:12px}
   #treki{display:block;padding-top:80px}
   #ob{display:none}
   .r{grid-template-columns:minmax(0,1fr) auto 36px;gap:0 14px}
@@ -145,6 +167,9 @@ html.intro{overflow:hidden}
   h2{font-size:24px;padding:32px 0 24px}
   #arhiv .n3{grid-column:span 3}
   #arhiv .n3.p{grid-column:span 6}
+  #knf{margin-top:16px;gap:10px}
+  .nr{display:block;padding:10px 0}
+  .nr i{display:block;font-size:13px;margin-bottom:2px}
 }
 /* логотип под списками */
 /* логотип один на весь сайт: стоит в центре экрана, списки только открывают его в своих границах, фото его закрывают */
