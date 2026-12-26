@@ -109,7 +109,7 @@ document.querySelectorAll('.x').forEach(b => b.onclick = shut);
 /* видео: своё окно и своя полоса (пауза, перемотка, громкость). Грузится только по нажатию, музыка сайта на это время на паузе */
 const F = $('#fiv'); let fi = -1;
 function film(i) {
-  window.__introKill?.(); au.pause(); open('#fi'); fi = i;
+  window.__introKill?.(); au.pause(); open('#fi'); fi = i; want = 0;
   $('#fin').textContent = Q[i].n; F.src = vid(i); F.play().catch(() => {}); tick(); $('#fip').focus({ preventScroll: true });
 }
 const tick = () => {
@@ -121,7 +121,9 @@ const tick = () => {
   seek = t => { if (F.duration) F.currentTime = Math.min(F.duration, Math.max(0, t)); };
 ['timeupdate', 'seeking', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(e => F.addEventListener(e, tick));
 F.onclick = $('#fip').onclick = flip;
-$('#fis').oninput = e => seek(e.target.value / 1000 * F.duration);
+let want = 0; /* перемотали раньше, чем ролик загрузился: перейдём туда, как только сможем */
+$('#fis').oninput = e => { const p = e.target.value / 1000; F.duration ? seek(p * F.duration) : want = p; };
+F.addEventListener('loadedmetadata', () => { if (want) seek(want * F.duration); want = 0; });
 $('#fil').oninput = e => loud(e.target.value / 100); loud(.5);
 if (F.volume !== .5) $('#fio').hidden = true; /* айфон не даёт сайтам менять громкость, там её меняют кнопками */
 loud(1);
