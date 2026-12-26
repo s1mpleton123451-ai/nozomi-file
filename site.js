@@ -4,6 +4,8 @@ const $ = s => document.querySelector(s), T = window.TRACKS, B = window.BEATS, X
 const mmss = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0');
 const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const key = b => b.k.replace(/([a-g]#?)\s*(m)/, '$1 $2'), big = n => `foto/b/${n}.webp`;
+/* цели Метрики (счётчик есть только на nozomifile.ru) */
+const goal = (n, p) => { try { window.ym?.(114755635, 'reachGoal', n, p); } catch {} };
 const A = window.RYADY.flat(), id = i => T[i].f.replace(/.*\/|\..*/g, '');
 const fname = n => ('nozomi file - ' + n).replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim() + '.wav';
 /* одна очередь: треки, потом биты */
@@ -16,30 +18,31 @@ let cur = -1, start = Math.max(0, T.findIndex(t => /^вены уходят/i.tes
 
 /* списки */
 T.forEach((t, i) => {
-  const g = el('button', { className: 'g', onclick: () => play(i) }, el('i', { textContent: t.d.split('-').reverse().join('.') }), el('span', { textContent: t.t }));
+  const g = el('button', { className: 'g', onclick: () => play(i, null, 'список') }, el('i', { textContent: t.d.split('-').reverse().join('.') }), el('span', { textContent: t.t }));
   const act = el('span', { className: 'act' });
   if (vid(i)) act.append(el('button', { className: 'tb vb', textContent: 'видео', onclick: () => film(i) }));
   if (X[i]) act.append(el('button', { className: 'tb', textContent: 'текст', onclick: () => text(i) }));
-  if (t.w) act.append(el('a', { className: 'tb wb', textContent: 'wav', href: t.w, download: fname(t.t), ariaLabel: 'скачать wav: ' + t.t }));
+  if (t.w) act.append(el('a', { className: 'tb wb' + (X[i] ? ' wt' : ''), textContent: 'wav', href: t.w, download: fname(t.t), ariaLabel: 'скачать wav: ' + t.t }));
   const r = rows[i] = el('div', { className: 'r' }, g, act, el('i', { textContent: mmss(t.s) }));
   r.onmouseenter = g.onfocus = () => cover(i);
   $('#t').append(r);
 });
 B.forEach((b, j) => {
   const i = T.length + j;
-  $('#b').append(rows[i] = el('div', { className: 'r' }, el('button', { className: 'g', onclick: () => play(i) }, el('i', { textContent: b.bpm + ' bpm' }), el('span', { textContent: key(b) })), el('i', { textContent: mmss(b.dur) }),
-    el('a', { textContent: 'купить, 1000 ₽', target: '_blank', rel: 'noopener', href: 'https://t.me/nozomifile?text=' + encodeURIComponent(`Привет! Хочу купить бит «${key(b)}, ${b.bpm} bpm» за 1000 ₽.`) })));
+  $('#b').append(rows[i] = el('div', { className: 'r' }, el('button', { className: 'g', onclick: () => play(i, null, 'биты') }, el('i', { textContent: b.bpm + ' bpm' }), el('span', { textContent: key(b) })), el('i', { textContent: mmss(b.dur) }),
+    el('a', { textContent: 'купить, 1000 ₽', onclick: () => goal('beat_buy', { бит: `${b.bpm} bpm, ${key(b)}` }), target: '_blank', rel: 'noopener', href: 'https://t.me/nozomifile?text=' + encodeURIComponent(`Привет! Хочу купить бит «${key(b)}, ${b.bpm} bpm» за 1000 ₽.`) })));
 });
 const cover = i => { if (Q[i].k) $('#cv').src = Q[i].k; };
 $('#t').onmouseleave = () => cover(cur >= 0 && Q[cur].k ? cur : 0); cover(0);
 
 /* плеер */
-function play(i, at) {
+function play(i, at, from) {
   i = (i + Q.length) % Q.length;
-  if (i === cur && at == null) return void (au.paused ? au.play() : au.pause());
+  if (i === cur && at == null) return void (au.paused ? (wake(), au.play()) : au.pause());
   window.__introKill?.(); document.body.classList.add('on'); F.pause();
   if (i !== cur) {
-    cur = i; au.src = Q[i].f;
+    cur = i; au.src = Q[i].f; heard = 0; last = null;
+    if (from) goal(i < T.length ? 'play' : 'beat_play', { [from]: Q[i].n });
     rows.forEach((r, k) => r.classList.toggle('c', k === i)); cover(i); say('');
     $('#pp').hidden = $('#sk').hidden = false; $('#pt').hidden = !Q[i].x;
     if ('mediaSession' in navigator) {
@@ -66,6 +69,9 @@ function bass() {
   if (an) peak = 1e-4;
   run();
 }
+/* айфон усыпляет звук после звонка или блокировки: будим при каждом «играть» */
+function wake() { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); }
+let heard = 0, last = null; /* сколько секунд трека реально прослушано, перемотка не считается */
 const run = window.__introBeat = () => { if (!on && !calm) { on = true; requestAnimationFrame(beat); } };
 function beat() {
   let e = 0;
@@ -83,6 +89,8 @@ function beat() {
 const say = t => { const v = t || (cur < 0 ? '' : Q[cur].n); if ($('#w').textContent !== v) { $('#w').textContent = v; $('#str').textContent = cur < 0 ? '' : v; } };
 au.addEventListener('timeupdate', () => {
   const t = au.currentTime, d = au.duration || 1, x = cur >= 0 && Q[cur].x;
+  if (last != null && t > last && t - last < 1.5) { const was = heard; heard += t - last; if (was < 30 && heard >= 30 && cur < T.length) goal('play_30s', { трек: Q[cur].n }); }
+  last = t;
   $('#tm').textContent = mmss(t); $('#sk').value = t / d * 1000; $('#sk').style.setProperty('--p', t / d * 100 + '%');
   let line = '';
   if (x && !x.b) { const k = x.l.findLastIndex(l => l[0] <= t + .1), L = x.l[k]; if (L && t < L[1] + 1) line = L[2]; }
@@ -90,8 +98,8 @@ au.addEventListener('timeupdate', () => {
 });
 au.addEventListener('ended', () => play(cur + 1));
 function state() { $('#pp').textContent = au.paused ? 'играть' : 'пауза'; $('#txp').textContent = cur === tx && !au.paused ? 'пауза' : 'включить'; }
-['play', 'pause'].forEach(e => au.addEventListener(e, state)); au.addEventListener('play', () => F.pause());
-$('#go').onclick = () => play(cur < 0 ? start : cur); $('#pp').onclick = () => play(cur);
+['play', 'pause'].forEach(e => au.addEventListener(e, state)); au.addEventListener('play', () => { F.pause(); wake(); });
+$('#go').onclick = () => play(cur < 0 ? start : cur, null, 'фото'); $('#pp').onclick = () => play(cur);
 $('#w').onclick = () => { if (cur < 0) return play(start); shut(); rows[cur].scrollIntoView({ block: 'center' }); };
 $('#pt').onclick = () => text(cur);
 $('#sk').oninput = e => { if (au.duration) { au.currentTime = e.target.value / 1000 * au.duration; } };
@@ -146,7 +154,7 @@ function text(i, hash) {
   $('#txw').replaceChildren(...L.map((l, k) => { const p = el('p', { className: k && l[0] - L[k - 1][1] > 4 ? 'gap' : '', textContent: l[2] }); return p; }));
   $('#txs').scrollTop = 0; $('#txs').focus({ preventScroll: true }); state();
 }
-$('#txp').onclick = () => play(tx);
+$('#txp').onclick = () => play(tx, null, 'текст');
 /* архив */
 let v = 0;
 window.RYADY.forEach(R => R.forEach((n, j) => {
@@ -224,6 +232,9 @@ $('#knf').onsubmit = async e => {
 const h = T.findIndex((_, i) => '#' + id(i) === location.hash);
 if (h >= 0) { start = h; text(h, false); }
 else if (location.hash === '#zapiski') notes(false);
+/* телефон: под заглавным фото строка трека, нажатие включает его; дальше на её месте идёт текст песни */
+$('#str').append(el('button', { className: 'st', onclick: () => play(start, null, 'строка') }, el('span', { textContent: Q[start].n }), el('i', { textContent: mmss(T[start].s) })));
+document.querySelectorAll('a[href="https://t.me/nozomifilediary"]').forEach(a => a.addEventListener('click', () => goal('channel')));
 if (window.__introE != null) run();
 window.__s = { au, play, text, view, notes, get cur() { return cur; } };
 })();
