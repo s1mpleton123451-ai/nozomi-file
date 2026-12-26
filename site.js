@@ -5,8 +5,9 @@ const mmss = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0');
 const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const key = b => b.k.replace(/([a-g]#?)\s*(m)/, '$1 $2'), big = n => `foto/b/${n}.webp`;
 const A = window.RYADY.flat(), id = i => T[i].f.replace(/.*\/|\..*/g, '');
+const fname = n => ('nozomi file - ' + n).replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim() + '.wav';
 /* одна очередь: треки, потом биты */
-const Q = [...T.map((t, i) => ({ f: t.f, n: t.t, k: t.k, x: X[i] })),
+const Q = [...T.map((t, i) => ({ f: t.f, n: t.t, k: t.k, x: X[i], w: t.w })),
            ...B.map((b, j) => ({ f: b.f, n: `${b.bpm} bpm, ${key(b)}` }))];
 const rows = [];
 /* видео к треку: начало названия → файл в video/ */
@@ -16,8 +17,11 @@ let cur = -1, start = Math.max(0, T.findIndex(t => /^вены уходят/i.tes
 /* списки */
 T.forEach((t, i) => {
   const g = el('button', { className: 'g', onclick: () => play(i) }, el('i', { textContent: t.d.split('-').reverse().join('.') }), el('span', { textContent: t.t }));
-  const r = rows[i] = el('div', { className: 'r' }, g, X[i] ? el('button', { className: 'tb', textContent: 'текст', onclick: () => text(i) }) : el('span'), el('i', { textContent: mmss(t.s) }));
-  if (vid(i)) r.children[1].before(el('button', { className: 'tb vb', textContent: 'видео', onclick: () => film(i) })), r.classList.add('v');
+  const act = el('span', { className: 'act' });
+  if (vid(i)) act.append(el('button', { className: 'tb vb', textContent: 'видео', onclick: () => film(i) }));
+  if (X[i]) act.append(el('button', { className: 'tb', textContent: 'текст', onclick: () => text(i) }));
+  if (t.w) act.append(el('a', { className: 'tb wb', textContent: 'wav', href: t.w, download: fname(t.t), ariaLabel: 'скачать wav: ' + t.t }));
+  const r = rows[i] = el('div', { className: 'r' }, g, act, el('i', { textContent: mmss(t.s) }));
   r.onmouseenter = g.onfocus = () => cover(i);
   $('#t').append(r);
 });
@@ -135,6 +139,9 @@ function text(i, hash) {
   if (!Q[i].x) return;
   open('#tx', hash === false ? false : '#' + id(i)); tx = i;
   $('#txt').textContent = Q[i].n; $('#txi').src = Q[i].k;
+  const dl = $('#txd');
+  if (Q[i].w) { dl.hidden = false; dl.href = Q[i].w; dl.download = fname(Q[i].n); }
+  else { dl.hidden = true; dl.removeAttribute('href'); }
   const L = Q[i].x.l;
   $('#txw').replaceChildren(...L.map((l, k) => { const p = el('p', { className: k && l[0] - L[k - 1][1] > 4 ? 'gap' : '', textContent: l[2] }); return p; }));
   $('#txs').scrollTop = 0; $('#txs').focus({ preventScroll: true }); state();
