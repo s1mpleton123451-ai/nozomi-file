@@ -67,7 +67,7 @@ function beat() {
   let e = 0;
   if (!au.paused && an || window.__introE != null) {
     let r = window.__introE;
-    if (!au.paused && an) { an.getFloatTimeDomainData(buf); let q = 0; for (const x of buf) q += x * x; r = Math.sqrt(q / buf.length); }
+    if (!au.paused && an) { an.getFloatTimeDomainData(buf); let q = 0; for (const x of buf) q += x * x; r = Math.sqrt(q / buf.length) / Math.max(.02, au.volume); }
     peak = Math.max(peak * .9993, r, 1e-4); e = Math.max(0, (r / peak - .35) / .65); }
   env = e > env ? e : env * .86;
   const c = env * env, z = c > .08 ? c : 0, j = n => ((Math.random() - .5) * n * z).toFixed(2), tr = `translate(${j(10)}px,${j(10)}px) scale(${(1 + c * .06).toFixed(4)})`;
@@ -117,16 +117,18 @@ const tick = () => {
   $('#fit').replaceChildren(mmss(t), el('i', { textContent: ' / ' + mmss(d) })); $('#fis').value = p * 1000; $('#fis').style.setProperty('--p', p * 100 + '%');
   $('#fip').textContent = F.ended ? 'ещё раз' : F.paused ? 'играть' : 'пауза';
 }, flip = () => { if (F.paused) { au.pause(); F.play().catch(() => {}); } else F.pause(); },
-  loud = v => { F.volume = v = Math.min(1, Math.max(0, v)); $('#fil').value = v * 100; $('#fil').style.setProperty('--p', v * 100 + '%'); },
+  /* одна громкость на треки и видео, сайт её помнит */
+  loud = v => { au.volume = F.volume = v = Math.min(1, Math.max(0, v)); ['#vl', '#fil'].forEach(q => { $(q).value = v * 100; $(q).style.setProperty('--p', v * 100 + '%'); }); try { localStorage.setItem('gromkost', v); } catch (e) {} },
   seek = t => { if (F.duration) F.currentTime = Math.min(F.duration, Math.max(0, t)); };
 ['timeupdate', 'seeking', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(e => F.addEventListener(e, tick));
 F.onclick = $('#fip').onclick = flip;
 let want = 0; /* перемотали раньше, чем ролик загрузился: перейдём туда, как только сможем */
 $('#fis').oninput = e => { const p = e.target.value / 1000; F.duration ? seek(p * F.duration) : want = p; };
 F.addEventListener('loadedmetadata', () => { if (want) seek(want * F.duration); want = 0; });
-$('#fil').oninput = e => loud(e.target.value / 100); loud(.5);
-if (F.volume !== .5) $('#fio').hidden = true; /* айфон не даёт сайтам менять громкость, там её меняют кнопками */
-loud(1);
+$('#vl').oninput = $('#fil').oninput = e => loud(e.target.value / 100);
+let mem = 1; try { mem = parseFloat(localStorage.getItem('gromkost') ?? 1); } catch (e) {}
+F.volume = .5; if (F.volume !== .5) $('#vo').hidden = $('#fio').hidden = true; /* айфон не даёт сайтам менять громкость, там её меняют кнопками */
+loud(mem >= 0 ? mem || .5 : 1);
 $('#fia').onclick = () => { const i = fi; shut(); i === cur ? au.play() : play(i); };
 
 function text(i, hash) {
