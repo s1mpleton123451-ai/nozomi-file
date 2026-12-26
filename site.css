@@ -45,9 +45,10 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #b a{padding:6px 0}
 #b a:hover{color:#fff}
 
-#arhiv{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:3px 0;background:#000;position:relative}
+#arhiv{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:0;background:#000;position:relative}
 #arhiv button{position:relative;overflow:hidden;aspect-ratio:4/3;grid-column:span 6;background:#0b0b0b}
-#arhiv .n1{aspect-ratio:16/10}
+#arhiv .n1{aspect-ratio:auto;height:100svh}
+#arhiv .n1 img{object-position:50% 100%}
 #arhiv .n2{grid-column:span 3}
 #arhiv .n3{grid-column:span 2}
 #arhiv img{width:100%;height:100%;object-fit:cover}
@@ -142,7 +143,6 @@ html.intro{overflow:hidden}
   h2{font-size:24px;padding:32px 0 24px}
   #arhiv .n3{grid-column:span 3}
   #arhiv .n3.p{grid-column:span 6}
-  #arhiv .n1{aspect-ratio:4/3}
 }
 /* логотип под списками */
 /* логотип один на весь сайт: стоит в центре экрана, списки только открывают его в своих границах, фото его закрывают */
@@ -155,8 +155,10 @@ html.intro{overflow:hidden}
 @media (min-aspect-ratio:3/2){#nachalo img{object-position:50% -15.6vw}}
 /* на телефоне снимок целиком по высоте не растягиваем: под ним крупно идёт строка песни */
 @media (orientation:portrait){
-  .f:not(#nachalo){position:relative;height:auto}
-  .f:not(#nachalo) img{height:auto}
+  .f:not(#nachalo){position:relative;height:68svh}
+  .f:not(#nachalo) img{object-position:52% 50%}
+  #arhiv .n1{height:68svh}
+  #arhiv .n1 img{object-position:48% 50%}
   #go{height:68%}
   #nachalo img{object-position:47% 50%}
   #str{display:block;padding:18px var(--g) 0;font-size:24px;line-height:1.25}
