@@ -43,7 +43,7 @@ function play(i, at, from) {
   if (i !== cur) {
     cur = i; au.src = Q[i].f; heard = 0; last = null;
     if (from) goal(i < T.length ? 'play_track' : 'play_beat', { [from]: Q[i].n });
-    rows.forEach((r, k) => r.classList.toggle('c', k === i)); cover(i); say('');
+    rows.forEach((r, k) => r.classList.toggle('c', k === i)); cover(i); $('#w').textContent = Q[i].n;
     $('#pp').hidden = $('#sk').hidden = false; $('#pt').hidden = !Q[i].x;
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: Q[i].n, artist: 'nozomi file', artwork: Q[i].k ? [{ src: Q[i].k, sizes: '500x500' }] : [] });
@@ -86,15 +86,11 @@ function beat() {
   if (au.paused && window.__introE == null && c < .001) { on = false; return; }
   requestAnimationFrame(beat);
 }
-const say = t => { const v = t || (cur < 0 ? '' : Q[cur].n); if ($('#w').textContent !== v) { $('#w').textContent = v; $('#str').textContent = cur < 0 ? '' : v; } };
 au.addEventListener('timeupdate', () => {
-  const t = au.currentTime, d = au.duration || 1, x = cur >= 0 && Q[cur].x;
+  const t = au.currentTime, d = au.duration || 1;
   if (last != null && t > last && t - last < 1.5) { const was = heard; heard += t - last; if (was < 30 && heard >= 30 && cur < T.length) goal('listen_30s', { трек: Q[cur].n }); }
   last = t;
   $('#tm').textContent = mmss(t); $('#sk').value = t / d * 1000; $('#sk').style.setProperty('--p', t / d * 100 + '%');
-  let line = '';
-  if (x && !x.b) { const k = x.l.findLastIndex(l => l[0] <= t + .1), L = x.l[k]; if (L && t < L[1] + 1) line = L[2]; }
-  say(line);
 });
 au.addEventListener('ended', () => play(cur + 1));
 function state() { $('#pp').textContent = au.paused ? 'играть' : 'пауза'; $('#txp').textContent = cur === tx && !au.paused ? 'пауза' : 'включить'; }
@@ -232,8 +228,6 @@ $('#knf').onsubmit = async e => {
 const h = T.findIndex((_, i) => '#' + id(i) === location.hash);
 if (h >= 0) { start = h; text(h, false); }
 else if (location.hash === '#zapiski') notes(false);
-/* телефон: под заглавным фото строка трека, нажатие включает его; дальше на её месте идёт текст песни */
-$('#str').append(el('button', { className: 'st', onclick: () => play(start, null, 'строка') }, el('span', { textContent: Q[start].n }), el('i', { textContent: mmss(T[start].s) })));
 document.querySelectorAll('a[href="https://t.me/nozomifilediary"]').forEach(a => a.addEventListener('click', () => goal('channel')));
 if (window.__introE != null) run();
 window.__s = { au, play, text, view, notes, get cur() { return cur; } };

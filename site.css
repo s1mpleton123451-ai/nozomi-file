@@ -75,7 +75,6 @@ h2{font-size:28px;line-height:1.25;font-weight:400;padding:64px 0 32px;overflow-
 #vwb button:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 body.op{overflow:hidden}
 #pt{padding:10px 0;color:#9a9a9a}#pt:hover{color:#fff}
-#str{display:none}
 /* в самом низу слева: маленький снимок, под ним столбиком #ax и две ссылки на телеграм-каналы */
 #konec{background:#000;padding:120px var(--g) calc(var(--pl,0px) + 28px);position:relative}
 #konec img{display:block;width:180px;height:auto;margin-bottom:12px}
@@ -180,14 +179,11 @@ html.intro{overflow:hidden}
 #nachalo img{object-position:50% 70%}
 /* на широком окне кадр держится за головы, а не за низ */
 @media (min-aspect-ratio:3/2){#nachalo img{object-position:50% -15.6vw}}
-/* на телефоне снимок целиком по высоте не растягиваем: под ним крупно идёт строка песни */
+/* на телефоне все три снимка целиком, без обрезки; под заглавным сразу список треков */
 @media (orientation:portrait){
-  .f:not(#nachalo){position:relative;height:68svh}
-  .f:not(#nachalo) img{object-position:52% 50%}
-  #arhiv .n1{height:68svh}
-  #arhiv .n1 img{object-position:48% 50%}
-  #go{height:68%}
-  #nachalo img{object-position:47% 50%}
-  .st{display:flex;width:100%;justify-content:space-between;gap:16px;color:#9a9a9a;font-size:16px;padding:9px 0}.st i{font-style:normal;color:var(--d)}
-  #str{display:block;padding:18px var(--g) 0;font-size:24px;line-height:1.25}
+  .f{position:relative;height:auto}
+  .f img,#go{display:block;height:auto}
+  .f:not(#nachalo) img{aspect-ratio:4/3}
+  #treki{padding-top:20px;scroll-margin-top:44px}
+  #arhiv .n1{height:auto;aspect-ratio:4/3}
 }
